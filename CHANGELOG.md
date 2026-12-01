@@ -7,7 +7,9 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.2.0] - 2026-11-27
+## [0.2.0] - 2026-12-01
+
+Everything since the first beta (`v0.1.0-beta`, 30 September 2026).
 
 ### Added
 
@@ -18,6 +20,19 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
 - Sign-in for the apps: `POST /api/v1/mobile/auth/login` returns a bearer
   token accepted by the whole API; `GET /mobile/auth/session` and
   `POST /mobile/auth/logout` complete it.
+- The new interface under `/app`, built for phones first and opened after
+  sign-in: daily logging from every screen, a colour for each module and
+  a page backdrop.
+- Weekly training plan: a location and equipment for each day, marking a
+  day done, and a generated plan for Premium.
+- Telegram bot: a Today card with quick entries for food and sleep, and
+  the bot in English, Ukrainian, Polish and Russian.
+- The privacy policy page and an explicit consent to processing health
+  data; a download of one's own data.
+- Step-by-step registration with one list of profile options.
+- The versioned JSON API (`/api/v1`) with one error format and an OpenAPI
+  description.
+- An analytics dashboard for administrators.
 - Version numbers: this changelog, a release on GitHub for every version,
   and the version in the settings, in `/healthz`, in the `NosiFit-Version`
   header of API responses and in the apps' profile.
@@ -27,15 +42,32 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
 - Signed-in pages show their content 26-38% sooner on a phone: the page's
   code, language and data are requested together instead of one after
   another, and only the page's language is loaded.
-- Server texts stay in the browser cache until they change.
-- Responses are compressed with brotli first, 8-11% smaller than before.
-- The dashboard recommendation and the recovery day details analyse the
-  training history once per request instead of twice.
+- Pages and their files are cached and compressed (brotli first); server
+  texts stay in the browser cache until they change.
+- The dashboard heatmap loads in a few queries instead of about a
+  thousand; the dashboard recommendation and the recovery day details
+  analyse the training history once per request.
+- Nutrition: diet quality, water and goals with their history, and new
+  recommendations.
+- English is the default language.
+- Sign-in survives restarts and deploys; the logo leads to the home page;
+  a picked exercise can be unpicked.
 
 ### Fixed
 
 - Clients that accept only gzip received the website's files uncompressed.
 - `/api/dashboard/today` read each meal's items with a separate query.
+- Google and GitHub sign-in no longer depends on the case of the email.
+- A bad date in the training day view answers 400 instead of 500.
+
+### Security
+
+- Closed guessing of emailed codes (email change, account deletion,
+  Telegram disconnect), an open redirect on the consent page and a timing
+  difference at sign-in that told which emails are registered.
+- Password reset no longer signs in by itself and sends a notice.
+- react-router updated to 8.5.3 for two security advisories; stricter
+  checks of API input.
 
 ## [0.1.0] - 2026-09-30
 

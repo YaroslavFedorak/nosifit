@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import re
 import shutil
 
 import pytest
@@ -106,7 +107,9 @@ def test_a_new_version_gets_a_changelog_section_on_top(tmp_path):
 
 def test_release_notes_come_from_the_changelog():
     notes = tool.notes(app_version())
-    assert notes.startswith("### ")
+    # Kept a Changelog: an optional intro, then "### Added" and the like, with bullets.
+    assert re.search(r"^### (Added|Changed|Fixed|Removed|Security)$", notes, re.M)
+    assert re.search(r"^- \S", notes, re.M)
     with pytest.raises(tool.VersionError):
         tool.notes("99.0.0")
 
