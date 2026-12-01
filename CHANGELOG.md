@@ -7,6 +7,13 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.2] - 2026-12-01
+
+### Changed
+
+- Each web worker runs 8 threads instead of 4, so the dozen API calls
+  Today sends at once no longer wait in line.
+
 ## [0.2.1] - 2026-12-01
 
 ### Fixed
