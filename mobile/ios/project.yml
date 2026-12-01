@@ -9,8 +9,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "0.2.0"
-    CURRENT_PROJECT_VERSION: "2000"
+    MARKETING_VERSION: "0.2.1"
+    CURRENT_PROJECT_VERSION: "2001"
     SWIFT_VERSION: "5.9"
     DEVELOPMENT_TEAM: ""
 targets:
@@ -30,7 +30,7 @@ targets:
         Debug:
           NOSIFIT_API_URL: "http://localhost:5000/"
         Release:
-          NOSIFIT_API_URL: "https://nosifit-production.up.railway.app/"
+          NOSIFIT_API_URL: "https://web-production-e18aee.up.railway.app/"
   NosiFitTests:
     type: bundle.unit-test
     platform: iOS

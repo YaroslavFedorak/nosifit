@@ -25,8 +25,10 @@ Two native apps that use the same JSON API as the website and the Telegram bot.
 - Profile: who is signed in, and signing out (the token is revoked on the server).
 - English and Ukrainian, following the phone's language.
 
-The server address is set at build time (debug: a local server, release:
-production). It can also be changed on the sign-in screen under "Server".
+The server address is set at build time: a local server for a debug build
+made on your computer, production (`https://web-production-e18aee.up.railway.app/`) for a release
+build and for the APK that GitHub Actions builds. It can also be changed on
+the sign-in screen under "Server".
 
 ## How sign-in works on the server
 
@@ -60,8 +62,9 @@ the sign-in screen, enter your computer's address on the same Wi-Fi, e.g.
 at build time: `./gradlew assembleDebug -Pnosifit.debugApiUrl=http://192.168.1.20:5000/`.
 
 Every push that changes `mobile/` builds a debug APK on GitHub Actions
-(workflow **Mobile apps**, artifact `nosifit-android-debug-apk`). Download it,
-unzip it, and install the `.apk` on your phone.
+(workflow **Mobile apps**, artifact `nosifit-android-debug-apk`) that talks to
+the production server. Download it, unzip it, and install the `.apk` on your
+phone.
 
 ### Release build for Google Play
 
@@ -74,7 +77,7 @@ unzip it, and install the `.apk` on your phone.
    keyAlias=upload
    keyPassword=...
    ```
-3. `./gradlew bundleRelease -Pnosifit.apiUrl=https://your-domain/` gives
+3. `./gradlew bundleRelease` (add `-Pnosifit.apiUrl=https://your-domain/` for another server) gives
    `app/build/outputs/bundle/release/app-release.aab`, the file Google Play takes.
 4. In the Google Play Console ($25 once), create the app, fill in the store
    listing, the data safety form (the app sends health data to your server) and
