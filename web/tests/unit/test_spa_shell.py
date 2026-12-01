@@ -81,3 +81,36 @@ def test_signed_in_pages_allow_the_barcode_scanner(client, user):
     response = client.get("/app/recovery")
     assert "camera=(self)" in response.headers["Permissions-Policy"]
     assert "'wasm-unsafe-eval'" in response.headers["Content-Security-Policy"]
+
+
+def _preloads(html):
+    modules = re.findall(r'rel="modulepreload"\s+href="([^"]+)"', html)
+    fonts = re.findall(r'rel="preload"\s+as="font"[^>]*href="([^"]+)"', html, re.S)
+    return modules, fonts
+
+
+def test_shell_preloads_the_page_chunk_and_everything_it_imports(app, client, user):
+    _login(client, user)
+    html = client.get("/app/dashboard").get_data(as_text=True)
+    modules, fonts = _preloads(html)
+    names = {m.rsplit("/", 1)[-1] for m in modules}
+    assert {"app.js", "Dashboard.js", "Button.js", "Calendar.js"} <= names
+    assert "Training.js" not in names
+    assert any(f.endswith("inter-latin-opsz-normal.woff2") for f in fonts)
+    version = app.config["ASSET_VERSION"]
+    for url in modules + fonts:
+        assert url.startswith(f"/static/{version}/app/assets/")
+        assert client.get(url).status_code == 200, url
+
+
+def test_shell_preloads_only_the_pages_language(client):
+    client.set_cookie("nosifit_locale", "uk")
+    modules, fonts = _preloads(client.get("/app/welcome").get_data(as_text=True))
+    names = {m.rsplit("/", 1)[-1] for m in modules}
+    assert "uk.js" in names and "pl.js" not in names and "ru.js" not in names
+    assert any(f.endswith("inter-cyrillic-opsz-normal.woff2") for f in fonts)
+
+    client.set_cookie("nosifit_locale", "en")
+    modules, fonts = _preloads(client.get("/app/welcome").get_data(as_text=True))
+    assert not {"uk.js", "pl.js", "ru.js"} & {m.rsplit("/", 1)[-1] for m in modules}
+    assert not any("cyrillic" in f for f in fonts)

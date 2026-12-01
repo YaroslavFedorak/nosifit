@@ -14,6 +14,7 @@ export default defineConfig({
     emptyOutDir: true,
     cssCodeSplit: false,
     sourcemap: false,
+    manifest: true,
     target: "es2022",
     // Browsers that read oklch() themselves, the same floor Tailwind 4 has. Converting the
     // colours for older ones rounds differently on Windows and Linux, and the committed

@@ -10,6 +10,7 @@ import os
 from flask import Blueprint, abort, current_app, g, redirect, render_template, url_for
 from flask_login import current_user
 
+from web.app.routes.spa.preload import shell_preloads
 from web.app.security import allow_barcode_scanner
 
 spa_pages_bp = Blueprint("spa_pages", __name__, url_prefix="/app")
@@ -65,4 +66,5 @@ def shell(page):
         "app/spa.html",
         locale=g.locale,
         bootstrap={"locale": g.locale, "user": user, "features": features},
+        preloads=shell_preloads(current_app.static_folder, name, g.locale),
     )

@@ -13,6 +13,25 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='app/assets/app.css') }}"
     />
+    {% for font in preloads.fonts %}
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="{{ url_for('static', filename='app/' ~ font) }}"
+    />
+    {% endfor %}
+    <link
+      rel="modulepreload"
+      href="{{ url_for('static', filename='app/assets/app.js') }}"
+    />
+    {% for module in preloads.modules %}
+    <link
+      rel="modulepreload"
+      href="{{ url_for('static', filename='app/' ~ module) }}"
+    />
+    {% endfor %}
   </head>
   <body>
     <div id="root"></div>
