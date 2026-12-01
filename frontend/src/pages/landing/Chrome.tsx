@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { useT } from "../../i18n";
+import { bootstrap } from "../../lib/bootstrap";
 import { buttonClass } from "../../ui/Button";
 import { brand } from "../../brand";
 
-/** Header of the public pages: the logo, then sign-in and sign-up. */
+/** Header of the public pages: the logo, then sign-in and sign-up, or the way back in for a signed-in visitor. */
 export function LandingHeader() {
   const { t } = useT();
   return (
@@ -13,12 +14,20 @@ export function LandingHeader() {
           <img src={brand.lockup} alt="" className="h-7 w-auto" />
         </Link>
         <nav aria-label={t("lp.nav.label")} className="flex items-center gap-1">
-          <a href="/auth/login" className={buttonClass({ variant: "quiet" })}>
-            {t("lp.nav.login")}
-          </a>
-          <a href="/auth/register" className={buttonClass()}>
-            {t("lp.nav.signup")}
-          </a>
+          {bootstrap.user ? (
+            <Link to="/dashboard" className={buttonClass({ variant: "primary" })}>
+              {t("lp.nav.open")}
+            </Link>
+          ) : (
+            <>
+              <a href="/auth/login" className={buttonClass({ variant: "quiet" })}>
+                {t("lp.nav.login")}
+              </a>
+              <a href="/auth/register" className={buttonClass()}>
+                {t("lp.nav.signup")}
+              </a>
+            </>
+          )}
         </nav>
       </div>
     </header>

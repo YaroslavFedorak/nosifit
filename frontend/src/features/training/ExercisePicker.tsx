@@ -44,13 +44,15 @@ const useGroupExercises = (group: Group | null) =>
 
 /**
  * Finds an exercise: by name, among the ones done recently, or by muscle
- * group. The sheet stays open while several are picked.
+ * group. The sheet stays open while several are picked, and a pick made by
+ * mistake is taken back by tapping it again.
  */
 export function ExercisePicker({
   title,
   taken,
   busy = false,
   onPick,
+  onUnpick,
   onClose,
 }: {
   title: string;
@@ -58,12 +60,16 @@ export function ExercisePicker({
   taken: Set<string>;
   busy?: boolean;
   onPick: (option: ExerciseOption) => void;
+  onUnpick?: (id: string) => void;
   onClose: () => void;
 }) {
   const { t } = useT();
   const text = useServerText();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("recent");
+  // Only picks made in this sheet can be undone here: an exercise that was in
+  // the list before may already hold logged sets.
+  const [pickedHere, setPickedHere] = useState<ReadonlySet<string>>(() => new Set());
   const input = useRef<HTMLInputElement>(null);
   const search = useDebounced(query.trim());
   const searching = search.length > 0;
@@ -141,21 +147,37 @@ export function ExercisePicker({
         ) : (
           <ul className="-mx-4 divide-y divide-rule border-y border-rule">
             {options.map((option) => {
-              const added = taken.has(String(option.id));
+              const id = String(option.id);
+              const added = taken.has(id);
+              const undoable = added && Boolean(onUnpick) && pickedHere.has(id);
               const last = lastTime(option);
               return (
                 <li key={option.id}>
                   <button
                     type="button"
-                    disabled={added || busy}
-                    onClick={() => onPick({ ...option, id: String(option.id) })}
-                    className="flex min-h-[3.25rem] w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-150 hover:bg-paper-3 disabled:cursor-not-allowed"
+                    disabled={(added && !undoable) || busy}
+                    aria-pressed={undoable || undefined}
+                    title={undoable ? t("exercise.undoPick") : undefined}
+                    onClick={() => {
+                      if (undoable) {
+                        setPickedHere((set) => new Set([...set].filter((item) => item !== id)));
+                        onUnpick?.(id);
+                      } else {
+                        setPickedHere((set) => new Set(set).add(id));
+                        onPick({ ...option, id });
+                      }
+                    }}
+                    className="flex min-h-[3.25rem] w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 ease-out hover:bg-paper-3 disabled:cursor-not-allowed"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate font-medium", added && "text-muted")}>{text.exercise(option.slug, option.name)}</span>
+                      <span className={cn("block truncate font-medium", added && !undoable && "text-muted")}>{text.exercise(option.slug, option.name)}</span>
                       {last && <span className="block truncate text-sm text-muted">{last}</span>}
                     </span>
-                    {added ? <Check size={18} className="anim-tick text-tone" aria-label={t("exercise.added")} /> : <Plus size={18} className="text-muted" aria-hidden="true" />}
+                    {added ? (
+                      <Check size={18} className="anim-tick text-tone" aria-label={t(undoable ? "exercise.undoPick" : "exercise.added")} />
+                    ) : (
+                      <Plus size={18} className="text-muted" aria-hidden="true" />
+                    )}
                   </button>
                 </li>
               );

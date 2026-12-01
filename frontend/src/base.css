@@ -23,6 +23,21 @@ body {
   overscroll-behavior-y: none;
   caret-color: var(--color-accent);
 }
+/* The backdrop: a soft lift of light at the top and a fine dot grid that
+   fades out towards the edges, so the page is never a flat black. It sits
+   behind everything and costs no layout. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 1px 1px, oklch(100% 0 0 / 0.12) 1px, transparent 1.6px) 0 0 / 24px 24px,
+    radial-gradient(110% 70% at 50% -15%, oklch(30% 0.03 260), transparent 75%),
+    radial-gradient(80% 60% at 100% 100%, oklch(22% 0.025 260), transparent 70%);
+  mask-image: radial-gradient(150% 110% at 50% 0%, #000 45%, oklch(0% 0 0 / 0.35) 100%);
+}
 ::selection { background: color-mix(in oklab, var(--color-accent) 26%, var(--color-paper)); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 a { color: inherit; text-decoration: none; }
