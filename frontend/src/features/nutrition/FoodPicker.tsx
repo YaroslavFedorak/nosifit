@@ -270,7 +270,7 @@ export function FoodPicker({
   const meals: Option<MealCategory>[] = MEAL_CATEGORIES.map((id) => ({ id, label: t(`meal.${id}`) }));
 
   const quickButton = (key: string, label: string, onClick: () => void) => (
-    <IconButton tonal label={label} disabled={log.isPending} onClick={onClick} className={cn("mr-2", fresh === key && "bg-tone-soft text-ink")}>
+    <IconButton tonal label={label} disabled={log.isPending} onClick={onClick} className={cn("mr-2 group-hover:bg-paper-4", fresh === key && "bg-tone-soft text-ink")}>
       {fresh === key ? <Check size={18} className="anim-tick" /> : <Plus size={18} />}
     </IconButton>
   );
@@ -377,8 +377,8 @@ export function FoodPicker({
             ) : (
               <ul className="-mx-4 divide-y divide-rule border-y border-rule">
                 {(dishes.data ?? []).map((dish) => (
-                  <li key={dish.id} className="flex items-center">
-                    <button type="button" onClick={() => setView({ name: "dish", dish })} className="min-h-[3.25rem] min-w-0 flex-1 px-4 py-2 text-left hover:bg-paper-3">
+                  <li key={dish.id} className="group flex items-center transition-colors duration-200 ease-out hover:bg-paper-3">
+                    <button type="button" onClick={() => setView({ name: "dish", dish })} className="min-h-[3.25rem] min-w-0 flex-1 px-4 py-2 text-left">
                       <span className="block truncate font-medium">{dish.name}</span>
                       <span className="block text-sm text-muted">
                         {t("dish.summary", { n: dish.items.length, kcal: num(dish.totals.calories, 0) })}
@@ -406,11 +406,11 @@ export function FoodPicker({
                   const unit = product.default_unit;
                   const amount = defaultAmount(unit);
                   return (
-                    <li key={product.id} className="flex items-center">
+                    <li key={product.id} className="group flex items-center transition-colors duration-200 ease-out hover:bg-paper-3">
                       <button
                         type="button"
                         onClick={() => setView({ name: "portion", product })}
-                        className="min-h-[3.25rem] min-w-0 flex-1 px-4 py-2 text-left hover:bg-paper-3"
+                        className="min-h-[3.25rem] min-w-0 flex-1 px-4 py-2 text-left"
                       >
                         <span className="block truncate font-medium">{product.name}</span>
                         <span className="block truncate text-sm text-muted">

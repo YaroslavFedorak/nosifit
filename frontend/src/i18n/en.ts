@@ -291,6 +291,7 @@ export const en = {
 
   "exercise.add": "Add an exercise",
   "exercise.added": "Added",
+  "exercise.undoPick": "Added, tap to remove",
   "exercise.search": "Find an exercise",
   "exercise.groups": "Muscle groups",
   "exercise.recent": "Recent",
@@ -459,6 +460,7 @@ export const en = {
   "lp.nav.label": "Account",
   "lp.nav.login": "Sign in",
   "lp.nav.signup": "Sign up",
+  "lp.nav.open": "Open Today",
   "lp.hero.title": "Your day in one clear picture",
   "lp.hero.text": "Log workouts, meals and sleep. NosiFit tells you what to do next instead of showing a wall of numbers.",
   "lp.hero.cta": "Create a free account",

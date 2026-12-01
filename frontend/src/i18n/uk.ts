@@ -303,6 +303,7 @@ export const uk: Record<TKey, string> & Record<string, string> = {
 
   "exercise.add": "Додати вправу",
   "exercise.added": "Додано",
+  "exercise.undoPick": "Додано, натисніть, щоб прибрати",
   "exercise.search": "Знайти вправу",
   "exercise.groups": "Групи м'язів",
   "exercise.recent": "Нещодавні",
@@ -471,6 +472,7 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "lp.nav.label": "Акаунт",
   "lp.nav.login": "Увійти",
   "lp.nav.signup": "Реєстрація",
+  "lp.nav.open": "Відкрити «Сьогодні»",
   "lp.hero.title": "Ваш день на одній зрозумілій картинці",
   "lp.hero.text": "Записуйте тренування, їжу й сон. NosiFit підкаже, що робити далі, замість стіни цифр.",
   "lp.hero.cta": "Створити безкоштовний акаунт",
