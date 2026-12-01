@@ -7,6 +7,16 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.1] - 2026-12-01
+
+### Fixed
+
+- The release builds of the Android and iOS apps pointed to a server
+  address that is not NosiFit's; they now use the live one,
+  `web-production-e18aee.up.railway.app`.
+- The Android APK built by GitHub Actions now signs in to the live server
+  instead of looking for a local one.
+
 ## [0.2.0] - 2026-12-01
 
 Everything since the first beta (`v0.1.0-beta`, 30 September 2026).

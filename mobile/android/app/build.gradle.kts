@@ -18,7 +18,7 @@ val appVersionCode = appVersion.split(".").map { it.toInt() }.let { (major, mino
 
 // The server the app talks to unless the user changes it on the sign-in
 // screen. Override per build: ./gradlew assembleRelease -Pnosifit.apiUrl=https://your.domain/
-val releaseApiUrl = (findProperty("nosifit.apiUrl") as String?) ?: "https://nosifit-production.up.railway.app/"
+val releaseApiUrl = (findProperty("nosifit.apiUrl") as String?) ?: "https://web-production-e18aee.up.railway.app/"
 // The Android emulator reaches the computer's localhost as 10.0.2.2 (flask run on port 5000).
 val debugApiUrl = (findProperty("nosifit.debugApiUrl") as String?) ?: "http://10.0.2.2:5000/"
 

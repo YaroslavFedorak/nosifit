@@ -24,7 +24,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug
+      # The APK people download from here talks to the live server, not to
+      # the emulator's localhost (the default of a local debug build).
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug -Pnosifit.debugApiUrl=https://web-production-e18aee.up.railway.app/
       # Install on a phone: download the artifact, unzip, open the .apk.
       - uses: actions/upload-artifact@v4
         with:
