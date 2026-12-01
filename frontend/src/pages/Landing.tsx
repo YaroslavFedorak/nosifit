@@ -1,7 +1,9 @@
 import { Dumbbell, HeartPulse, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import type { Tone } from "../design/tokens";
+import { Link } from "react-router";
 import { useT } from "../i18n";
 import type { TKey } from "../i18n/en";
+import { bootstrap } from "../lib/bootstrap";
 import { useTitle } from "../lib/useTitle";
 import { buttonClass } from "../ui/Button";
 import { LandingFooter, LandingHeader } from "./landing/Chrome";
@@ -16,9 +18,15 @@ function Actions() {
   const { t } = useT();
   return (
     <div className="flex flex-wrap gap-2">
-      <a href="/auth/register" className={buttonClass({ variant: "primary", size: "lg" })}>
-        {t("lp.hero.cta")}
-      </a>
+      {bootstrap.user ? (
+        <Link to="/dashboard" className={buttonClass({ variant: "primary", size: "lg" })}>
+          {t("lp.nav.open")}
+        </Link>
+      ) : (
+        <a href="/auth/register" className={buttonClass({ variant: "primary", size: "lg" })}>
+          {t("lp.hero.cta")}
+        </a>
+      )}
       <a href="/demo" className={buttonClass({ size: "lg" })}>
         {t("lp.hero.demo")}
       </a>
@@ -39,7 +47,7 @@ export default function Landing() {
             <h1 className="max-w-[16ch] text-3xl leading-[1.08] desk:text-[3.25rem]">{t("lp.hero.title")}</h1>
             <p className="mb-8 mt-5 max-w-[46ch] text-lg text-ink-2">{t("lp.hero.text")}</p>
             <Actions />
-            <p className="mt-4 text-sm text-muted">{t("lp.hero.note")}</p>
+            {!bootstrap.user && <p className="mt-4 text-sm text-muted">{t("lp.hero.note")}</p>}
           </div>
 
           <dl className="divide-y divide-rule border-y border-rule desk:col-span-6" aria-label={t("lp.mod.title")}>

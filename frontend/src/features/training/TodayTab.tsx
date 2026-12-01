@@ -126,6 +126,7 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
   const taken = new Set(exercises.map((exercise) => exercise.id));
   const editingExercise = editing ? exercises.find((exercise) => exercise.id === editing) : undefined;
   const add = (option: ExerciseOption) => void workout.persist([...exercises, exerciseFromOption(option)]).catch(() => undefined);
+  const remove = (id: string) => void workout.persist(exercises.filter((exercise) => exercise.id !== id)).catch(() => undefined);
   const unfinishedPlan = planned.length > 0 && planned.some((entry) => !taken.has(String(entry.exercise.id)));
 
   return (
@@ -206,7 +207,7 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
         <Suggestions taken={taken} busy={workout.busy} onAdd={add} />
       </div>
 
-      {picking && <ExercisePicker title={t("exercise.add")} taken={taken} busy={workout.busy} onPick={add} onClose={() => setPicking(false)} />}
+      {picking && <ExercisePicker title={t("exercise.add")} taken={taken} busy={workout.busy} onPick={add} onUnpick={remove} onClose={() => setPicking(false)} />}
       {editingExercise && (
         <ExerciseSheet
           key={editingExercise.id}

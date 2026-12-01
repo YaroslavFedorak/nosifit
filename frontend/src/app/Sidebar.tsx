@@ -30,7 +30,7 @@ export function Sidebar() {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-[300] hidden w-rail flex-col gap-4 border-r border-rule bg-paper px-2 py-4 tab:flex desk:w-sidebar desk:px-4 desk:py-6">
-      <Link to="/dashboard" aria-label={t("app.name")} className="flex h-10 items-center justify-center desk:justify-start desk:px-2">
+      <Link to="/welcome" aria-label={t("app.name")} className="flex h-10 items-center justify-center desk:justify-start desk:px-2">
         <img src="/static/img/brand/nosifit-mark-on-dark.svg" alt="" className="h-8 w-auto desk:hidden" />
         <img src="/static/img/brand/nosifit-lockup-on-dark.svg" alt="" className="hidden h-7 w-auto desk:block" />
       </Link>

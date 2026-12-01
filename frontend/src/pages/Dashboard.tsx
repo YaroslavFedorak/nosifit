@@ -117,13 +117,14 @@ function NextStepBlock({ step, fresh }: { step: NextStep; fresh: boolean }) {
 function TodayLog({ state }: { state: DayState }) {
   const { t, tn } = useT();
   const log = useLog();
-  const rowClass = "flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-paper-3";
+  const rowBase = "flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 px-4 py-2.5";
+  const rowClass = `${rowBase} transition-colors duration-150 hover:bg-paper-3`;
 
   return (
     <Group>
       {state.food && (
-        <div className="flex items-center" data-tone="nutrition">
-          <Link to="/nutrition" className={rowClass}>
+        <div className="group flex items-center transition-colors duration-200 ease-out hover:bg-paper-3" data-tone="nutrition">
+          <Link to="/nutrition" className={rowBase}>
             <Glyph icon={UtensilsCrossed} tone="nutrition" />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-3">
@@ -135,7 +136,7 @@ function TodayLog({ state }: { state: DayState }) {
               {state.food.goal ? <Progress value={ratio(state.food.kcal, state.food.goal)} label={t("nav.nutrition")} className="mt-2" /> : null}
             </span>
           </Link>
-          <IconButton tonal label={t("next.meal.cta")} className="mr-2" onClick={() => log.open({ kind: "food", category: mealForNow() })}>
+          <IconButton tonal label={t("next.meal.cta")} className="mr-2 group-hover:bg-paper-4" onClick={() => log.open({ kind: "food", category: mealForNow() })}>
             <Plus size={18} />
           </IconButton>
         </div>

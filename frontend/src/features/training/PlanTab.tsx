@@ -44,10 +44,14 @@ function DayEditor({ plan, day, status, onClose }: { plan: Plan; day: Weekday; s
     setEntries((list) => [...list, planEntryFromOption(option)]);
     setDirty(true);
   };
+  const remove = (id: string) => {
+    setEntries((list) => list.filter((entry) => String(entry.exercise.id) !== id));
+    setDirty(true);
+  };
   const canComplete = Boolean(status && !status.completed && status.date <= isoDay() && entries.length > 0 && !dirty);
 
   if (picking) {
-    return <ExercisePicker title={t("exercise.add")} taken={new Set(entries.map((entry) => String(entry.exercise.id)))} onPick={add} onClose={() => setPicking(false)} />;
+    return <ExercisePicker title={t("exercise.add")} taken={new Set(entries.map((entry) => String(entry.exercise.id)))} onPick={add} onUnpick={remove} onClose={() => setPicking(false)} />;
   }
 
   return (

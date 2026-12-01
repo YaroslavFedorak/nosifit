@@ -303,6 +303,7 @@ export const pl: Record<TKey, string> & Record<string, string> = {
 
   "exercise.add": "Dodaj ćwiczenie",
   "exercise.added": "Dodano",
+  "exercise.undoPick": "Dodano, dotknij, aby usunąć",
   "exercise.search": "Znajdź ćwiczenie",
   "exercise.groups": "Grupy mięśni",
   "exercise.recent": "Ostatnie",
@@ -471,6 +472,7 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "lp.nav.label": "Konto",
   "lp.nav.login": "Zaloguj",
   "lp.nav.signup": "Rejestracja",
+  "lp.nav.open": "Otwórz „Dziś”",
   "lp.hero.title": "Twój dzień na jednym czytelnym obrazie",
   "lp.hero.text": "Zapisuj treningi, posiłki i sen. NosiFit podpowie, co robić dalej, zamiast pokazywać ścianę liczb.",
   "lp.hero.cta": "Utwórz darmowe konto",
