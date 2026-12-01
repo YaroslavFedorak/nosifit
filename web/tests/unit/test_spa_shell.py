@@ -83,34 +83,70 @@ def test_signed_in_pages_allow_the_barcode_scanner(client, user):
     assert "'wasm-unsafe-eval'" in response.headers["Content-Security-Policy"]
 
 
-def _preloads(html):
-    modules = re.findall(r'rel="modulepreload"\s+href="([^"]+)"', html)
-    fonts = re.findall(r'rel="preload"\s+as="font"[^>]*href="([^"]+)"', html, re.S)
-    return modules, fonts
+def _preloaded(html):
+    return re.findall(r'<link rel="modulepreload" href="/static/[0-9a-f]+/app/(assets/[^"]+)"', html)
 
 
-def test_shell_preloads_the_page_chunk_and_everything_it_imports(app, client, user):
+def test_shell_asks_for_the_page_code_together_with_the_bundle(app, client, user):
+    """The page's chunks and its language are preloaded, so the browser does
+    not find them one round trip after another (web/app/routes/spa/bundle.py)."""
+    from pathlib import Path
+
+    from web.app.routes.spa.bundle import _manifest
+
+    manifest = _manifest(app.static_folder, app.config["ASSET_VERSION"])
+    assert manifest, "npm --prefix frontend run build writes .vite/manifest.json"
+
     _login(client, user)
-    html = client.get("/app/dashboard").get_data(as_text=True)
-    modules, fonts = _preloads(html)
-    names = {m.rsplit("/", 1)[-1] for m in modules}
-    assert {"app.js", "Dashboard.js", "Button.js", "Calendar.js"} <= names
-    assert "Training.js" not in names
-    assert any(f.endswith("inter-latin-opsz-normal.woff2") for f in fonts)
-    version = app.config["ASSET_VERSION"]
-    for url in modules + fonts:
-        assert url.startswith(f"/static/{version}/app/assets/")
-        assert client.get(url).status_code == 200, url
+    for page, module in (("dashboard", "src/pages/Dashboard.tsx"), ("training", "src/pages/Training.tsx")):
+        html = client.get(f"/app/{page}", headers={"Accept-Language": "uk"}).get_data(as_text=True)
+        files = _preloaded(html)
+        assert manifest[module]["file"] in files, page
+        assert manifest["src/i18n/uk.ts"]["file"] in files
+        assert manifest["src/i18n/en.ts"]["file"] not in files
+        # The entry is loaded by its <script>, and every listed file exists.
+        assert "assets/app.js" not in files
+        assert all((Path(app.static_folder) / "app" / name).is_file() for name in files)
+        assert len(files) == len(set(files))
 
 
-def test_shell_preloads_only_the_pages_language(client):
-    client.set_cookie("nosifit_locale", "uk")
-    modules, fonts = _preloads(client.get("/app/welcome").get_data(as_text=True))
-    names = {m.rsplit("/", 1)[-1] for m in modules}
-    assert "uk.js" in names and "pl.js" not in names and "ru.js" not in names
-    assert any(f.endswith("inter-cyrillic-opsz-normal.woff2") for f in fonts)
+def test_shell_hands_the_interface_the_version_of_the_server_texts(client):
+    from shared.i18n import translations_version
 
-    client.set_cookie("nosifit_locale", "en")
-    modules, fonts = _preloads(client.get("/app/welcome").get_data(as_text=True))
-    assert not {"uk.js", "pl.js", "ru.js"} & {m.rsplit("/", 1)[-1] for m in modules}
-    assert not any("cyrillic" in f for f in fonts)
+    assert _bootstrap(client.get("/app/welcome"))["text_version"] == translations_version()
+
+
+def test_shell_works_without_a_manifest(app, client, monkeypatch):
+    from web.app.routes.spa import bundle
+
+    monkeypatch.setattr(bundle, "MANIFEST", "missing/manifest.json")
+    bundle._manifest.cache_clear()
+    try:
+        response = client.get("/app/welcome")
+        assert response.status_code == 200
+        assert _preloaded(response.get_data(as_text=True)) == []
+    finally:
+        bundle._manifest.cache_clear()
+
+
+def test_every_page_has_its_module_listed():
+    """A page missing from PAGE_MODULES would still work, only load slower."""
+    from pathlib import Path
+
+    from web.app.routes.spa.bundle import PAGE_MODULES
+    from web.app.routes.spa.pages import PUBLIC_PAGES, USER_PAGES
+
+    assert set(PAGE_MODULES) == PUBLIC_PAGES | USER_PAGES
+    frontend = Path(__file__).resolve().parents[3] / "frontend"
+    app_routes = (frontend / "src" / "App.tsx").read_text(encoding="utf-8")
+    for module in PAGE_MODULES.values():
+        assert (frontend / module).is_file(), module
+        assert f'import("./{module.removeprefix("src/").removesuffix(".tsx")}")' in app_routes, module
+
+
+def test_shell_hands_the_interface_the_app_version(client):
+    from shared.version import app_version, release_stage
+
+    data = _bootstrap(client.get("/app/welcome"))
+    assert data["version"] == app_version()
+    assert data["stage"] == release_stage()

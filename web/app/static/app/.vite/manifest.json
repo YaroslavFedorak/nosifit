@@ -1,74 +1,80 @@
 {
-  "_Button.js": {
-    "file": "assets/Button.js",
-    "name": "Button",
-    "dynamicImports": [
-      "src/i18n/uk.ts",
-      "src/i18n/pl.ts",
-      "src/i18n/ru.ts"
-    ]
-  },
   "_Calendar.js": {
     "file": "assets/Calendar.js",
     "name": "Calendar",
     "imports": [
-      "_Button.js",
-      "_Sidebar.js"
+      "_brand.js",
+      "src/main.tsx"
+    ]
+  },
+  "_Choice.js": {
+    "file": "assets/Choice.js",
+    "name": "Choice",
+    "imports": [
+      "_brand.js"
     ]
   },
   "_Chrome.js": {
     "file": "assets/Chrome.js",
     "name": "Chrome",
     "imports": [
-      "_Button.js"
+      "_brand.js"
     ]
   },
   "_HabitList.js": {
     "file": "assets/HabitList.js",
     "name": "HabitList",
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
-      "_server.js"
+      "_brand.js",
+      "_Choice.js",
+      "src/main.tsx"
     ]
   },
   "_Page.js": {
     "file": "assets/Page.js",
     "name": "Page",
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
+      "_brand.js",
+      "src/main.tsx",
       "_useTitle.js"
     ]
   },
-  "_Sidebar.js": {
-    "file": "assets/Sidebar.js",
-    "name": "Sidebar",
-    "imports": [
-      "_Button.js",
-      "_utensils-crossed.js"
+  "_brand.js": {
+    "file": "assets/brand.js",
+    "name": "brand",
+    "dynamicImports": [
+      "src/i18n/en.ts",
+      "src/i18n/uk.ts",
+      "src/i18n/pl.ts",
+      "src/i18n/ru.ts"
     ]
   },
-  "_server.js": {
-    "file": "assets/server.js",
-    "name": "server",
+  "_search.js": {
+    "file": "assets/search.js",
+    "name": "search",
     "imports": [
-      "_Button.js",
-      "_Sidebar.js"
+      "_brand.js"
+    ]
+  },
+  "_units.js": {
+    "file": "assets/units.js",
+    "name": "units",
+    "imports": [
+      "_brand.js"
+    ]
+  },
+  "_useDebounced.js": {
+    "file": "assets/useDebounced.js",
+    "name": "useDebounced",
+    "imports": [
+      "_brand.js"
     ]
   },
   "_useTitle.js": {
     "file": "assets/useTitle.js",
     "name": "useTitle",
     "imports": [
-      "_Button.js"
-    ]
-  },
-  "_utensils-crossed.js": {
-    "file": "assets/utensils-crossed.js",
-    "name": "utensils-crossed",
-    "imports": [
-      "_Button.js"
+      "_brand.js"
     ]
   },
   "node_modules/@fontsource-variable/inter/files/inter-cyrillic-opsz-normal.woff2": {
@@ -82,6 +88,26 @@
   "node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2": {
     "file": "assets/inter-latin-opsz-normal.woff2",
     "src": "node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2"
+  },
+  "src/features/nutrition/FoodPicker.tsx": {
+    "file": "assets/FoodPicker.js",
+    "name": "FoodPicker",
+    "src": "src/features/nutrition/FoodPicker.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_brand.js",
+      "_Choice.js",
+      "_units.js",
+      "_search.js",
+      "src/main.tsx",
+      "_useDebounced.js"
+    ]
+  },
+  "src/i18n/en.ts": {
+    "file": "assets/en.js",
+    "name": "en",
+    "src": "src/i18n/en.ts",
+    "isDynamicEntry": true
   },
   "src/i18n/pl.ts": {
     "file": "assets/pl.js",
@@ -107,11 +133,10 @@
     "src": "src/main.tsx",
     "isEntry": true,
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
-      "_server.js"
+      "_brand.js"
     ],
     "dynamicImports": [
+      "src/features/nutrition/FoodPicker.tsx",
       "src/pages/Dashboard.tsx",
       "src/pages/Nutrition.tsx",
       "src/pages/Training.tsx",
@@ -133,11 +158,9 @@
     "src": "src/pages/Dashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
-      "_server.js",
+      "_brand.js",
       "_Calendar.js",
-      "_utensils-crossed.js",
+      "src/main.tsx",
       "_Page.js",
       "_HabitList.js"
     ]
@@ -148,7 +171,7 @@
     "src": "src/pages/HowItWorks.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
+      "_brand.js",
       "_useTitle.js",
       "_Chrome.js"
     ]
@@ -159,8 +182,8 @@
     "src": "src/pages/Landing.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
-      "_utensils-crossed.js",
+      "_brand.js",
+      "src/main.tsx",
       "_useTitle.js",
       "_Chrome.js"
     ]
@@ -171,10 +194,11 @@
     "src": "src/pages/Nutrition.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
-      "_server.js",
+      "_brand.js",
       "_Calendar.js",
+      "_units.js",
+      "_search.js",
+      "src/main.tsx",
       "_Page.js"
     ]
   },
@@ -184,9 +208,9 @@
     "src": "src/pages/Profile.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
-      "_server.js",
+      "_brand.js",
+      "_Choice.js",
+      "src/main.tsx",
       "_Page.js"
     ]
   },
@@ -196,10 +220,10 @@
     "src": "src/pages/Recovery.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
-      "_server.js",
+      "_brand.js",
       "_Calendar.js",
+      "_Choice.js",
+      "src/main.tsx",
       "_Page.js",
       "_HabitList.js"
     ]
@@ -210,8 +234,9 @@
     "src": "src/pages/Settings.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
+      "_brand.js",
+      "_Choice.js",
+      "src/main.tsx",
       "_Page.js"
     ]
   },
@@ -221,10 +246,12 @@
     "src": "src/pages/Training.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Button.js",
-      "_Sidebar.js",
-      "_server.js",
+      "_brand.js",
       "_Calendar.js",
+      "_Choice.js",
+      "_search.js",
+      "src/main.tsx",
+      "_useDebounced.js",
       "_Page.js"
     ]
   },
