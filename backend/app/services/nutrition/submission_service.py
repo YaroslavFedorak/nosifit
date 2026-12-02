@@ -341,3 +341,46 @@ def reject_submission(submission_id, reviewer_id, reason: str | None = None) -> 
     submission.reviewed_by_user_id = reviewer_id
     submission.reviewed_at = datetime.utcnow()
     db.session.commit()
+
+
+# --- review queue ---------------------------------------------------------------
+
+MAX_QUEUE_ROWS = 300
+
+
+def pending_groups() -> list[dict]:
+    """Pending submissions grouped by barcode. Barcodes suggested by more
+    distinct people and with fewer flags come first, then the oldest."""
+    rows = (
+        ProductSubmission.query
+        .filter_by(status="pending")
+        .order_by(ProductSubmission.created_at, ProductSubmission.id)
+        .limit(MAX_QUEUE_ROWS)
+        .all()
+    )
+    groups: dict[str, list[ProductSubmission]] = {}
+    for row in rows:
+        groups.setdefault(row.barcode, []).append(row)
+
+    result = [
+        {
+            "barcode": barcode,
+            "submissions": items,
+            "people": len({item.user_id for item in items}),
+            "flags": sorted({flag for item in items for flag in item.flags or []}),
+            "oldest": items[0].created_at,
+        }
+        for barcode, items in groups.items()
+    ]
+    result.sort(key=lambda group: (-group["people"], len(group["flags"]), group["oldest"]))
+    return result
+
+
+def recently_reviewed(limit=20) -> list[ProductSubmission]:
+    return (
+        ProductSubmission.query
+        .filter(ProductSubmission.status.in_(("approved", "rejected")))
+        .order_by(ProductSubmission.reviewed_at.desc(), ProductSubmission.id.desc())
+        .limit(limit)
+        .all()
+    )

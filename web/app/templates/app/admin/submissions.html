@@ -1,0 +1,124 @@
+{% macro plural(n, one, few, many) %}{{ n }} {{ one if n % 10 == 1 and n % 100 != 11 else (few if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else many) }}{% endmacro %}
+{% macro num(value, digits=1) %}{{ '—' if value is none else ('%g' % (value|round(digits))) }}{% endmacro %}
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    {% include "components/brand_head.html" %}
+    <title>Заявки на продукти · nosifit</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/reset.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/variables.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin/analytics.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin/submissions.css') }}" />
+  </head>
+  <body class="admin-page">
+    <main class="adm">
+      <header class="adm-head">
+        <h1 class="adm-title">Заявки на продукти</h1>
+        <p class="adm-sub">
+          Користувачі пропонують продукти, яких немає в базі. Звір назву й цифри з етикеткою (пошук за штрихкодом),
+          потім схвали, виправ або відхили. Схвалений продукт одразу бачать усі; автор не вказується.
+        </p>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <p class="sub-flash sub-flash-{{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+      {% endwith %}
+
+      <section class="adm-section">
+        <h2>На перевірці <span class="adm-badge">{{ plural(groups|length, 'штрихкод', 'штрихкоди', 'штрихкодів') }}</span></h2>
+        {% if not groups %}
+        <p class="adm-empty">Нових заявок немає.</p>
+        {% endif %}
+
+        {% for group in groups %}
+        <article class="adm-card sub-group">
+          <header class="sub-group-head">
+            <h3><span class="sub-code">{{ group.barcode }}</span></h3>
+            <span class="sub-people">{{ plural(group.people, 'людина', 'людини', 'людей') }}</span>
+            <a class="sub-link" href="https://www.google.com/search?q={{ group.barcode }}" target="_blank" rel="noopener noreferrer">Google</a>
+            <a class="sub-link" href="https://world.openfoodfacts.org/product/{{ group.barcode }}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>
+          </header>
+
+          {% for item in group.submissions %}
+          <div class="sub-item">
+            <p class="sub-name">
+              <strong>{{ item.name }}</strong>
+              {% if item.brand %}<span class="sub-brand">{{ item.brand }}</span>{% endif %}
+              <span class="sub-meta">{{ item.locale }} · {{ item.created_at.strftime('%d.%m.%Y') }}</span>
+            </p>
+            <dl class="sub-values">
+              <div><dt>ккал</dt><dd>{{ num(item.kcal_per_100g, 0) }}</dd></div>
+              <div><dt>білки</dt><dd>{{ num(item.protein_per_100g) }}</dd></div>
+              <div><dt>жири</dt><dd>{{ num(item.fat_per_100g) }}</dd></div>
+              <div><dt>вуглеводи</dt><dd>{{ num(item.carbs_per_100g) }}</dd></div>
+              <div><dt>клітковина</dt><dd>{{ num(item.fiber_per_100g) }}</dd></div>
+              <div><dt>цукор</dt><dd>{{ num(item.sugar_per_100g) }}</dd></div>
+              <div><dt>насич. жири</dt><dd>{{ num(item.saturated_fat_per_100g) }}</dd></div>
+              <div><dt>сіль</dt><dd>{{ num(item.salt_per_100g, 2) }}</dd></div>
+            </dl>
+            <p class="sub-meta">на 100 г · одиниця {{ item.default_unit }}{% if item.default_unit != 'g' %} ({{ num(item.grams_per_unit) }} г){% endif %}</p>
+            {% if item.flags %}
+            <ul class="sub-flags">
+              {% for flag in item.flags %}<li>{{ flag_labels.get(flag, flag) }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="sub-actions">
+              <form method="post" action="{{ url_for('admin_submissions.approve', submission_id=item.id) }}">
+                <button type="submit" class="sub-btn sub-btn-approve">Схвалити</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_submissions.reject', submission_id=item.id) }}" class="sub-reject">
+                <input type="text" name="reason" maxlength="200" placeholder="Причина (необов'язково)" aria-label="Причина відхилення" />
+                <button type="submit" class="sub-btn sub-btn-reject">Відхилити</button>
+              </form>
+            </div>
+
+            <details class="sub-edit">
+              <summary>Виправити й схвалити</summary>
+              <form method="post" action="{{ url_for('admin_submissions.approve', submission_id=item.id) }}">
+                <input type="hidden" name="edit" value="1" />
+                <div class="sub-fields">
+                  {% for field, label in editable_fields.items() %}
+                  {% set value = item[field] %}
+                  <label>
+                    <span>{{ label }}</span>
+                    {% if field in ('name', 'brand') %}
+                    <input type="text" name="{{ field }}" value="{{ value or '' }}" maxlength="120" />
+                    {% else %}
+                    <input type="number" name="{{ field }}" value="{{ '' if value is none else value }}" step="any" min="0" placeholder="невідомо" />
+                    {% endif %}
+                  </label>
+                  {% endfor %}
+                </div>
+                <button type="submit" class="sub-btn sub-btn-approve">Зберегти й схвалити</button>
+              </form>
+            </details>
+          </div>
+          {% endfor %}
+        </article>
+        {% endfor %}
+      </section>
+
+      {% if reviewed %}
+      <section class="adm-section">
+        <h2>Нещодавно перевірені</h2>
+        <ul class="sub-history">
+          {% for item in reviewed %}
+          <li>
+            <span class="sub-status sub-status-{{ item.status }}">{{ 'додано' if item.status == 'approved' else 'відхилено' }}</span>
+            <span class="sub-code">{{ item.barcode }}</span> {{ item.name }}
+            {% if item.reject_reason %}<span class="sub-meta">— {{ item.reject_reason }}</span>{% endif %}
+            <span class="sub-meta">{{ item.reviewed_at.strftime('%d.%m.%Y') }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </main>
+  </body>
+</html>

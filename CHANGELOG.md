@@ -17,6 +17,9 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
   snapshot; automatic checks only flag suspicious values for the reviewer.
   An approved product joins the catalog for everyone, unverified and without
   any link to its author.
+- `/admin/submissions`: the owner reviews suggested products grouped by
+  barcode (most people first, flags shown) and approves, corrects and
+  approves, or rejects them with a reason.
 
 ### Changed
 
