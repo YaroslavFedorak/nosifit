@@ -244,6 +244,13 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
                                                    "fat_per_100g": 15, "carbs_per_100g": 60})
     found = check.call("nutrition_api.api_products", query={"q": "Oat"})
     assert found["products"], "the search should find the product just created"
+    own = client.post("/api/v1/nutrition/products", json={"name": "Grapes", "barcode": "4006381333931",
+                                                         "kcal_per_100g": 69, "protein_per_100g": 0.7,
+                                                         "fat_per_100g": 0.2, "carbs_per_100g": 16}).get_json()
+    own_path = f"{SERVER_URL}/nutrition/products/{own['id']}"
+    check.call("nutrition_api.api_product_submission", path=f"{own_path}/submission")
+    check.call("nutrition_api.api_submit_product", path=f"{own_path}/submit")
+    check.call("nutrition_api.api_product_submission", path=f"{own_path}/submission")
     check.call("dashboard_api.today")
     heatmap = check.call("dashboard_api.heatmap")
     assert heatmap["days"], "the meal makes today a day with data"

@@ -44,6 +44,7 @@ from .questionnaire.questionnaire import questionnaire_bp
 from .tracker.pages import tracker_pages_bp
 
 from .admin.analytics import admin_analytics_bp
+from .admin.submissions import admin_submissions_bp
 from .legal.pages import legal_bp
 
 from .spa.pages import spa_pages_bp
@@ -85,6 +86,7 @@ PAGE_BLUEPRINTS = (
     questionnaire_bp,
     tracker_pages_bp,
     admin_analytics_bp,
+    admin_submissions_bp,
     legal_bp,
     spa_pages_bp,
 )

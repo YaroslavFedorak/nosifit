@@ -15,6 +15,7 @@ import { Stepper, controlClass } from "../../ui/Field";
 import { Sheet } from "../../ui/Sheet";
 import { BarcodeScanner } from "./BarcodeScanner";
 import { ProductForm } from "./ProductForm";
+import { SubmissionStatus } from "./SubmissionStatus";
 import { unitLabel } from "./units";
 
 type Shelf = Exclude<ProductSource, "search"> | "dishes";
@@ -125,6 +126,7 @@ function PortionView({
         <Button variant="primary" size="lg" block disabled={!valid} busy={busy} onClick={() => valid && onAdd(clamp(parsed, 0.1, MAX_AMOUNT), unit)}>
           {t("food.addTo", { meal: mealName })}
         </Button>
+        {product.is_own && product.barcode && <SubmissionStatus product={product} />}
         {product.is_own &&
           (confirming ? (
             <div className="flex gap-2">

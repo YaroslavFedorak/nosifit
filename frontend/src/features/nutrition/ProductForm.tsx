@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { useCreateProduct } from "../../api/mutations";
+import { useCreateProduct, useSubmitProduct } from "../../api/mutations";
 import type { FoodUnit, Product } from "../../api/types";
 import { useT } from "../../i18n";
 import { errorCode } from "../../lib/api";
 import { parseDecimal } from "../../lib/format";
+import { toast } from "../../lib/toast";
 import { Button } from "../../ui/Button";
-import { Chips } from "../../ui/Choice";
+import { Chips, Switch } from "../../ui/Choice";
 import { TextField } from "../../ui/Field";
+import { submitErrorKey } from "./SubmissionStatus";
 
 const amount = (text: string): number | null => {
   if (text.trim() === "") return 0;
@@ -21,6 +23,8 @@ const amount = (text: string): number | null => {
 export function ProductForm({ initialName = "", barcode, onCreated }: { initialName?: string; barcode?: string; onCreated: (product: Product) => void }) {
   const { t } = useT();
   const create = useCreateProduct();
+  const suggest = useSubmitProduct();
+  const [share, setShare] = useState(false);
   const [name, setName] = useState(initialName);
   const [kcal, setKcal] = useState("");
   const [protein, setProtein] = useState("");
@@ -57,7 +61,18 @@ export function ProductForm({ initialName = "", barcode, onCreated }: { initialN
         grams_per_unit: piece ?? 1,
         ...(barcode ? { barcode } : {}),
       },
-      { onSuccess: onCreated },
+      {
+        onSuccess: (product) => {
+          if (barcode && share) {
+            // The form closes right away, so the per-call callbacks of mutate() would never run.
+            suggest.mutateAsync(product.id).then(
+              () => toast(t("submission.sent")),
+              (error: unknown) => toast(t(submitErrorKey(error)), "error"),
+            );
+          }
+          onCreated(product);
+        },
+      },
     );
   };
 
@@ -121,6 +136,7 @@ export function ProductForm({ initialName = "", barcode, onCreated }: { initialN
           </p>
         )}
       </fieldset>
+      {barcode && <Switch checked={share} onChange={setShare} label={t("submission.share")} hint={t("submission.shareHint")} />}
       {create.isError && !duplicate && (
         <p role="alert" className="text-sm text-error">
           {t("product.error.save")}

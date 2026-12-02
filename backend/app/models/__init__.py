@@ -21,6 +21,7 @@ from backend.app.models.nutrition.product_name import ProductName
 from backend.app.models.nutrition.product_favorite import ProductFavorite
 from backend.app.models.nutrition.dish import Dish, DishItem
 from backend.app.models.nutrition.barcode_lookup import BarcodeLookup
+from backend.app.models.nutrition.product_submission import ProductSubmission
 
 # Training Session Engine
 from backend.app.models.training_session import TrainingSession, SessionExercise
