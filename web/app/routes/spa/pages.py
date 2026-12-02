@@ -10,6 +10,7 @@ import os
 from flask import Blueprint, abort, current_app, g, redirect, render_template, url_for
 from flask_login import current_user
 
+from backend.app.utils.admin import is_admin
 from shared.i18n import translations_version
 from shared.version import app_version, release_stage
 from web.app.routes.spa.bundle import page_chunks
@@ -57,7 +58,11 @@ def shell(page):
         user = {"id": current_user.id, "name": current_user.username}
         # What the account may use. The API checks each one itself; this only
         # keeps the interface from offering what would be refused.
-        features = {"plan_generation": bool(current_user.is_premium)}
+        features = {
+            "plan_generation": bool(current_user.is_premium),
+            # Only shows the links to the admin pages; they check access themselves.
+            "admin": is_admin(current_user, current_app.config.get("ADMIN_EMAILS")),
+        }
 
     if name in USER_PAGES:
         # The food picker, with its barcode scanner, opens from every signed-in

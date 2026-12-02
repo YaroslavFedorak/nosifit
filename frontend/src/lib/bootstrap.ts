@@ -13,7 +13,7 @@ export interface Bootstrap {
   locale: Locale;
   user: { id: number; name: string } | null;
   /** What this account may use; the server enforces each one as well. */
-  features: { planGeneration: boolean };
+  features: { planGeneration: boolean; admin: boolean };
   /** Version of the server texts: part of their URL, so the browser can keep them. */
   textVersion: string;
   /** The app's version ("0.2.0") and its stage ("beta" before 1.0.0). */
@@ -21,7 +21,7 @@ export interface Bootstrap {
   stage: "beta" | null;
 }
 
-const FALLBACK: Bootstrap = { locale: "en", user: null, features: { planGeneration: false }, textVersion: "", version: "", stage: null };
+const FALLBACK: Bootstrap = { locale: "en", user: null, features: { planGeneration: false, admin: false }, textVersion: "", version: "", stage: null };
 
 /** The page the server rendered: language, the signed-in user (if any) and their features. */
 function read(): Bootstrap {
@@ -31,7 +31,7 @@ function read(): Bootstrap {
     const raw = JSON.parse(node.textContent) as {
       locale?: string;
       user?: Bootstrap["user"];
-      features?: { plan_generation?: boolean };
+      features?: { plan_generation?: boolean; admin?: boolean };
       text_version?: string;
       version?: string;
       stage?: string | null;
@@ -40,7 +40,7 @@ function read(): Bootstrap {
     return {
       locale,
       user: raw.user ?? null,
-      features: { planGeneration: raw.features?.plan_generation === true },
+      features: { planGeneration: raw.features?.plan_generation === true, admin: raw.features?.admin === true },
       textVersion: typeof raw.text_version === "string" ? raw.text_version : "",
       version: typeof raw.version === "string" ? raw.version : "",
       stage: raw.stage === "beta" ? "beta" : null,

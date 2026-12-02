@@ -71,7 +71,19 @@ def test_profile_and_settings_are_user_pages(client, user):
 def test_shell_tells_the_interface_what_the_account_may_use(client, user):
     assert _bootstrap(client.get("/app/welcome"))["features"] == {}
     _login(client, user)
-    assert _bootstrap(client.get("/app/dashboard"))["features"] == {"plan_generation": bool(user.is_premium)}
+    assert _bootstrap(client.get("/app/dashboard"))["features"] == {
+        "plan_generation": bool(user.is_premium),
+        "admin": False,
+    }
+
+
+def test_only_an_administrator_is_offered_the_admin_links(app, client, user):
+    app.config["ADMIN_EMAILS"] = "boss@example.com"
+    _login(client, user)
+    assert _bootstrap(client.get("/app/settings"))["features"]["admin"] is False
+
+    app.config["ADMIN_EMAILS"] = user.email
+    assert _bootstrap(client.get("/app/settings"))["features"]["admin"] is True
 
 
 def test_signed_in_pages_allow_the_barcode_scanner(client, user):

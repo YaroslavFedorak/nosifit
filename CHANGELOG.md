@@ -7,6 +7,14 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.2] - 2026-12-03
+
+### Added
+
+- Settings show an "Administration" section with links to the product
+  suggestions and the analytics, only to accounts in `ADMIN_EMAILS`.
+- Both admin pages link back to the settings.
+
 ## [0.3.1] - 2026-12-03
 
 ### Added

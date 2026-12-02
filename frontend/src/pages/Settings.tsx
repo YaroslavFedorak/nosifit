@@ -130,6 +130,15 @@ export default function Settings() {
             </Group>
           </Section>
 
+          {bootstrap.features.admin && (
+            <Section title={t("settings.admin")}>
+              <Group>
+                <Row title={t("settings.admin.submissions")} chevron href="/admin/submissions" />
+                <Row title={t("settings.admin.analytics")} chevron href="/admin/analytics" />
+              </Group>
+            </Section>
+          )}
+
           <Section title={t("settings.session")}>
             <div className="flex flex-wrap gap-2">
               <a href="/auth/logout" className={buttonClass()}>

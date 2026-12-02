@@ -416,6 +416,9 @@ export const en = {
   "settings.signInNote": "What you can sign in with",
   "settings.data": "My data",
   "settings.dataNote": "Download it, read the policy, withdraw consent",
+  "settings.admin": "Administration",
+  "settings.admin.submissions": "Product suggestions",
+  "settings.admin.analytics": "Analytics",
   "settings.session": "Session",
 
   "account.email": "Email",
