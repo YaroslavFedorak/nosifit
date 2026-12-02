@@ -20,6 +20,9 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
 - `/admin/submissions`: the owner reviews suggested products grouped by
   barcode (most people first, flags shown) and approves, corrects and
   approves, or rejects them with a reason.
+- Creating a food for a scanned barcode offers "Suggest for the shared
+  database" (off by default), and an own barcode food shows where its
+  suggestion stands or a button to send one. In four languages.
 
 ### Changed
 

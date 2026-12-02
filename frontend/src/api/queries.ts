@@ -20,6 +20,7 @@ import type {
   Plan,
   PlanWeek,
   Product,
+  ProductSubmission,
   RecoveryDayDetails,
   RecoveryHeatmapDay,
   RecoverySnapshot,
@@ -202,6 +203,14 @@ export const useProducts = (source: ProductSource, query: string, enabled: boole
     enabled,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
+  });
+
+export const useProductSubmission = (productId: number, enabled: boolean) =>
+  useQuery({
+    queryKey: ["nutrition", "submission", productId],
+    queryFn: async () =>
+      (await api.get<{ submission: ProductSubmission | null }>(`/api/nutrition/products/${productId}/submission`)).submission,
+    enabled,
   });
 
 export const useDishes = (enabled: boolean) =>

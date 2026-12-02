@@ -279,6 +279,16 @@ export interface Product {
   is_own: boolean;
 }
 
+/** The newest suggestion of an own barcode product for the shared catalog. */
+export interface ProductSubmission {
+  id: number;
+  status: "pending" | "approved" | "rejected" | "superseded";
+  barcode: string;
+  created_at: string;
+  reviewed_at: string | null;
+  reject_reason: string | null;
+}
+
 export interface NewProduct {
   name: string;
   brand?: string;

@@ -17,6 +17,7 @@ import type {
   PlanDraft,
   PlanEntry,
   Product,
+  ProductSubmission,
   Weekday,
 } from "./types";
 
@@ -150,6 +151,16 @@ export function useCreateProduct() {
   return useMutation({
     mutationFn: (product: NewProduct) => api.post<Product>("/api/nutrition/products", { ...product, locale: locale() }),
     onSuccess: () => refresh(client, "nutrition"),
+  });
+}
+
+/** Suggest an own barcode product for the shared catalog; the owner reviews it by hand. */
+export function useSubmitProduct() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (productId: number) =>
+      (await api.post<{ submission: ProductSubmission }>(`/api/nutrition/products/${productId}/submit`)).submission,
+    onSuccess: (submission, productId) => client.setQueryData(["nutrition", "submission", productId], submission),
   });
 }
 
