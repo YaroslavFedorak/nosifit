@@ -7,6 +7,21 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-02
+
+### Added
+
+- A user can suggest their own barcode product for the shared catalog
+  (`POST /api/nutrition/products/<id>/submit`, at most 10 a day) and see its
+  status (`GET …/submission`). The values are taken from the database as a
+  snapshot; automatic checks only flag suspicious values for the reviewer.
+  An approved product joins the catalog for everyone, unverified and without
+  any link to its author.
+
+### Changed
+
+- The privacy policy describes suggested products.
+
 ## [0.2.2] - 2026-12-01
 
 ### Changed

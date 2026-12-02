@@ -14,7 +14,7 @@ from datetime import datetime
 from backend.app.extensions import db
 
 CONSENT_VERSION = "2026-10-18"
-POLICY_DATE = "2026-10-18"
+POLICY_DATE = "2026-12-02"
 
 
 def has_current_consent(user) -> bool:

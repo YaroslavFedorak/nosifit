@@ -183,6 +183,18 @@ SCHEMAS = {
         source=STR,
     ),
     "ProductList": obj(["products", "has_more"], products=arr(ref("Product")), has_more=BOOL),
+    "ProductSubmission": obj(
+        ["submission"],
+        submission=nullable(obj(
+            ["id", "status", "barcode", "created_at"],
+            id=INT,
+            status=STR,
+            barcode=STR,
+            created_at=STR,
+            reviewed_at=nullable(STR),
+            reject_reason=nullable(STR),
+        )),
+    ),
     "DashboardDay": obj(
         ["date", "daily_score", "training", "nutrition", "recovery"],
         date=DATE,
@@ -331,6 +343,18 @@ OPERATIONS = {
         "errors": [400],
     },
     "nutrition_api.api_products": {"summary": "Search the product catalog.", "response": ref("ProductList")},
+    "nutrition_api.api_submit_product": {
+        "summary": "Suggest an own barcode product for the shared catalog (reviewed by hand; 10 a day). "
+                   "201 for a new suggestion, 200 when it refreshes the pending one.",
+        "status": 201,
+        "response": ref("ProductSubmission"),
+        "errors": [400, 404, 409, 429],
+    },
+    "nutrition_api.api_product_submission": {
+        "summary": "Status of the newest suggestion of an own product.",
+        "response": ref("ProductSubmission"),
+        "errors": [404],
+    },
     # Training
     "training_api.plans": {"summary": "The user's training plans.", "response": arr(ref("TrainingPlan"))},
     "training_api.create_plan": {

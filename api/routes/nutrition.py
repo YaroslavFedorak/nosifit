@@ -45,6 +45,11 @@ from backend.app.services.nutrition.product_service import (
 )
 from backend.app.services.nutrition.recommendation_service import get_nutrition_recommendations
 from backend.app.services.nutrition.serializers import serialize_meal
+from backend.app.services.nutrition.submission_service import (
+    SubmissionError,
+    latest_submission,
+    submit_product,
+)
 from backend.app.services.nutrition.stats_service import get_day_details, get_stats, get_year_heatmap
 from backend.app.services.nutrition.water_service import (
     WaterValidationError,
@@ -68,6 +73,8 @@ MAX_BULK_ITEMS = 50
 # outbound budget is enforced separately in the service).
 BARCODE_LOOKUPS_PER_MINUTE = 30
 BARCODE_IMPORTS_PER_MINUTE = 10
+# Per user and day: every suggestion lands in the owner's weekly review.
+PRODUCT_SUBMISSIONS_PER_DAY = 10
 
 
 def _error(message, code, status=400):
@@ -304,6 +311,30 @@ def api_delete_product(product_id):
     if not archive_user_product(current_user.id, product_id):
         return _error("User product not found", "product_not_found", 404)
     return jsonify({"status": "ok"})
+
+
+@nutrition_api.post("/products/<int:product_id>/submit")
+@login_required
+def api_submit_product(product_id):
+    """Suggest the user's own barcode product for the shared catalog. Only
+    the product id is taken from the client; values come from the database."""
+    if hit_limit("product_submit", current_user.id, PRODUCT_SUBMISSIONS_PER_DAY, 86400):
+        return too_many_requests()
+    try:
+        submission, created = submit_product(current_user.id, product_id)
+    except SubmissionError as exc:
+        return _error(str(exc), exc.code, exc.status)
+    return jsonify({"submission": submission}), 201 if created else 200
+
+
+@nutrition_api.get("/products/<int:product_id>/submission")
+@login_required
+def api_product_submission(product_id):
+    try:
+        submission = latest_submission(current_user.id, product_id)
+    except SubmissionError as exc:
+        return _error(str(exc), exc.code, exc.status)
+    return jsonify({"submission": submission})
 
 
 @nutrition_api.post("/products/<int:product_id>/favorite")
