@@ -7,6 +7,13 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.3] - 2026-12-03
+
+### Security
+
+- Mako 1.3.12 → 1.4.2 (used by the database migrations), which closes a
+  moderate Dependabot alert.
+
 ## [0.3.2] - 2026-12-03
 
 ### Added
