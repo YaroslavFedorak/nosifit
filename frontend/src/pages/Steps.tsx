@@ -10,6 +10,7 @@ import { addDays, capitalize, dateText, isoDay, longDay, num, parseDay, weekdayL
 import { Button } from "../ui/Button";
 import { Bars, type BarDatum } from "../ui/Chart";
 import { Chips, type Option } from "../ui/Choice";
+import { DotNumber } from "../ui/DotNumber";
 import { Empty, ErrorNote, Skeleton } from "../ui/Feedback";
 import { Stepper, TextField } from "../ui/Field";
 import { Panel, Section, Stat } from "../ui/Layout";
@@ -193,8 +194,13 @@ export default function Steps() {
             <Empty title={t("steps.emptyTitle")} text={t("steps.emptyText")} />
           ) : (
             <Panel className="grid gap-6">
-              <div className="grid grid-cols-2 gap-x-8 gap-y-5 desk:grid-cols-4">
-                <Stat value={data.average != null ? num(data.average, 0) : "—"} label={t("steps.average")} />
+              {data.average != null && (
+                <div>
+                  <DotNumber value={num(data.average, 0)} height={48} />
+                  <p className="mt-2 text-sm text-muted">{t("steps.average")}</p>
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-x-6 gap-y-5 tab:grid-cols-3">
                 <Stat value={num(data.total, 0)} label={t("steps.total")} />
                 <Stat value={goal ? `${data.days_at_goal}/${data.days_logged}` : tn("count.days", data.days_logged)} label={t(goal ? "steps.atGoal" : "steps.logged")} />
                 <Stat value={data.best ? num(data.best.steps, 0) : "—"} label={t("steps.bestNone")} />

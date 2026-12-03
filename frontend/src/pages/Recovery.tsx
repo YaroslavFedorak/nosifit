@@ -15,6 +15,7 @@ import { Button, IconButton } from "../ui/Button";
 import { CalendarSheet, type CalendarDay } from "../ui/Calendar";
 import { Progress } from "../ui/Chart";
 import { Empty, ErrorNote, Skeleton } from "../ui/Feedback";
+import { DotNumber } from "../ui/DotNumber";
 import { Group, Panel, Section } from "../ui/Layout";
 
 const TIP_LIMIT = 2;
@@ -56,10 +57,12 @@ function SleepBlock({ snapshot }: { snapshot: RecoverySnapshot | null }) {
       <div className="min-w-0">
         <h2 className="text-sm font-normal tracking-normal text-muted">{t("sleep.night")}</h2>
         <p className="mt-1">
-          <span className="figure text-3xl">{h}</span>
-          <span className="ml-1 mr-2 text-sm text-muted">{t("unit.h")}</span>
-          <span className="figure text-3xl">{m}</span>
-          <span className="ml-1 text-sm text-muted">{t("unit.min")}</span>
+          <span className="inline-flex items-end gap-1.5">
+            <DotNumber value={String(h)} height={40} />
+            <span className="mr-2 text-sm text-muted">{t("unit.h")}</span>
+            <DotNumber value={String(m).padStart(2, "0")} height={40} />
+            <span className="text-sm text-muted">{t("unit.min")}</span>
+          </span>
         </p>
         {today.sleep_start && today.sleep_end && (
           <p className="figure mt-1.5 text-sm font-normal text-ink-2">
