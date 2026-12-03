@@ -23,9 +23,9 @@ export function LandingHeader() {
               <a href="/auth/login" className={buttonClass({ variant: "quiet" })}>
                 {t("lp.nav.login")}
               </a>
-              <a href="/auth/register" className={buttonClass()}>
+              <Link to="/start" className={buttonClass()}>
                 {t("lp.nav.signup")}
-              </a>
+              </Link>
             </>
           )}
         </nav>

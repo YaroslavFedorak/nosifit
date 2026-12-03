@@ -221,6 +221,7 @@
 
     {% include "auth/_lang.html" %}
 
+    <script type="module" src="{{ url_for('static', filename='js/auth/onboarding-prefill.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/auth/wizard.js') }}"></script>
     <script nonce="{{ csp_nonce() }}">
       // toggle password visibility

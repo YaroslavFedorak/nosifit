@@ -19,7 +19,7 @@ from web.app.security import allow_barcode_scanner
 spa_pages_bp = Blueprint("spa_pages", __name__, url_prefix="/app")
 
 # Pages anyone may open; the others need a signed-in user.
-PUBLIC_PAGES = frozenset({"welcome", "how-it-works"})
+PUBLIC_PAGES = frozenset({"welcome", "how-it-works", "start"})
 USER_PAGES = frozenset({"dashboard", "training", "nutrition", "recovery", "profile", "settings"})
 
 BUNDLE = os.path.join("app", "assets", "app.js")
@@ -48,6 +48,10 @@ def shell(page):
 
     if name in USER_PAGES and not current_user.is_authenticated:
         return current_app.login_manager.unauthorized()
+
+    # The onboarding leads to sign-up; an account has nothing to do there.
+    if name == "start" and current_user.is_authenticated:
+        return redirect(app_home())
 
     if not _bundle_is_built():
         abort(503, description="The interface is not built: run `npm --prefix frontend run build`.")

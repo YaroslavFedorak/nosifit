@@ -145,6 +145,7 @@
       </form>
     </div>
 
+    <script type="module" src="{{ url_for('static', filename='js/auth/onboarding-prefill.js') }}"></script>
     <script nonce="{{ csp_nonce() }}">
       window.addEventListener("load", () => {
         document.querySelectorAll("[data-anim]").forEach((el, i) => {

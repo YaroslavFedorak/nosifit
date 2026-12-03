@@ -23,9 +23,9 @@ function Actions() {
           {t("lp.nav.open")}
         </Link>
       ) : (
-        <a href="/auth/register" className={buttonClass({ variant: "primary", size: "lg" })}>
+        <Link to="/start" className={buttonClass({ variant: "primary", size: "lg" })}>
           {t("lp.hero.cta")}
-        </a>
+        </Link>
       )}
       <a href="/demo" className={buttonClass({ size: "lg" })}>
         {t("lp.hero.demo")}
