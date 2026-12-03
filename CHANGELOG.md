@@ -7,6 +7,20 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.0] - 2026-12-03
+
+### Added
+
+- A weigh-in reminder from the Telegram bot. Settings turn it on with a time
+  and the weekdays; the message comes in the interface language with a
+  "Log weight" button that opens the bot's weight entry. It is not sent on a
+  day the weight is already logged, without a connected Telegram or after
+  logging out of the bot, and a reminder more than two hours late is dropped.
+- The web process sends due reminders once a minute (a thread started from
+  `gunicorn.conf.py`, like the email outbox). It needs `TELEGRAM_BOT_TOKEN` on
+  the web service; without it nothing is sent.
+- `GET /api/reminders` and `PUT /api/reminders/weigh_in`.
+
 ## [0.7.0] - 2026-12-03
 
 ### Added
