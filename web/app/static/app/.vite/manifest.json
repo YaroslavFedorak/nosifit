@@ -161,7 +161,8 @@
       "src/pages/Settings.tsx",
       "src/pages/Landing.tsx",
       "src/pages/HowItWorks.tsx",
-      "src/pages/Onboarding.tsx"
+      "src/pages/Onboarding.tsx",
+      "src/pages/Steps.tsx"
     ],
     "assets": [
       "assets/inter-cyrillic-opsz-normal.woff2",
@@ -262,6 +263,18 @@
     "file": "assets/Settings.js",
     "name": "Settings",
     "src": "src/pages/Settings.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_brand.js",
+      "src/main.tsx",
+      "_Choice.js",
+      "_Page.js"
+    ]
+  },
+  "src/pages/Steps.tsx": {
+    "file": "assets/Steps.js",
+    "name": "Steps",
+    "src": "src/pages/Steps.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_brand.js",

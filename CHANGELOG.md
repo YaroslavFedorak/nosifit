@@ -7,6 +7,21 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0] - 2026-12-03
+
+### Added
+
+- Steps. A new page, `/app/steps`, keeps one number a day, entered by hand
+  from a phone or a watch, and shows it over a week, a month, a year or a
+  chosen period: the average, the total, the days at the goal, the best day
+  and a chart with the goal as a line (one bar a day, or the average of each
+  week or month for longer periods). Days without a record have no bar. The
+  daily goal can be set and changed there.
+- Steps on Today: a row with today's steps and the goal once they are
+  logged, otherwise a "Steps" button; also in the "+" menu.
+- `GET /api/steps?from=&to=` and `PUT /api/steps/<date>` (0 clears the day);
+  a new `daily_steps` table, removed with the account.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added
