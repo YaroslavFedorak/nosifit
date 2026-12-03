@@ -7,6 +7,26 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.1] - 2026-12-03
+
+### Added
+
+- Short addresses `/login`, `/register` and `/signup` lead to the sign-in and
+  registration pages instead of "Not Found".
+- `/favicon.ico`, `/apple-touch-icon.png` and `/robots.txt` at the site root,
+  so browsers, iOS and search engines stop getting 404.
+
+### Fixed
+
+- The landing, About, Demo, Contact and sign-in pages now draw Inter, the
+  same typeface as the app, instead of whatever font the device has.
+- About: the title no longer hides under the top bar, and on a phone the
+  text keeps its side margins.
+- Demo: exercises, meals, foods, habits, units and tooltips were in English
+  in every language; they now follow the page language.
+- Bot: when Telegram refuses the Today card in a chat, the bot sends its
+  buttons in a plain message instead of nothing.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added
