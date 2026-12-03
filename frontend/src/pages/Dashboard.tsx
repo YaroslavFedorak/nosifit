@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, Dumbbell, Moon, Plus, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChevronRight, Dumbbell, Footprints, Moon, Plus, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import {
@@ -8,6 +8,7 @@ import {
   useHabits,
   useNutritionStats,
   useRecoverySnapshot,
+  useSteps,
   useTrainingHeatmap,
   useTrainingSession,
   useTrainingToday,
@@ -31,6 +32,11 @@ import { CalendarSheet, type CalendarDay } from "../ui/Calendar";
 import { Bars, Progress, type BarDatum } from "../ui/Chart";
 import { ErrorNote, Skeleton } from "../ui/Feedback";
 import { Group, Section } from "../ui/Layout";
+
+interface Steps {
+  today: number | null;
+  goal: number | null;
+}
 
 const HABITS_SHOWN = 5;
 const WEEK = 7;
@@ -114,7 +120,7 @@ function NextStepBlock({ step, fresh }: { step: NextStep; fresh: boolean }) {
 }
 
 /** What is recorded today, each line leading to its module. Nothing appears here before it is recorded. */
-function TodayLog({ state }: { state: DayState }) {
+function TodayLog({ state, steps }: { state: DayState; steps: Steps }) {
   const { t, tn } = useT();
   const log = useLog();
   const rowBase = "flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 px-4 py-2.5";
@@ -159,6 +165,25 @@ function TodayLog({ state }: { state: DayState }) {
           <ChevronRight size={18} className="text-muted" aria-hidden="true" />
         </Link>
       )}
+      {steps.today != null && (
+        <div className="group flex items-center transition-colors duration-200 ease-out hover:bg-paper-3" data-tone="warn">
+          <Link to="/steps" className={rowBase}>
+            <Glyph icon={Footprints} tone="warn" />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="font-medium">{t("steps.title")}</span>
+                <span className="figure text-sm font-normal text-ink-2">
+                  {steps.goal ? t("steps.ofGoal", { n: num(steps.today, 0), goal: num(steps.goal, 0) }) : tn("count.steps", steps.today)}
+                </span>
+              </span>
+              {steps.goal ? <Progress value={ratio(steps.today, steps.goal)} label={t("steps.title")} className="mt-2" /> : null}
+            </span>
+          </Link>
+          <IconButton tonal label={t("log.steps")} className="mr-2 group-hover:bg-paper-4" onClick={() => log.open({ kind: "steps" })}>
+            <Plus size={18} />
+          </IconButton>
+        </div>
+      )}
       {state.workout ? (
         <Link to="/training" className={rowClass}>
           <Glyph icon={Dumbbell} tone="training" />
@@ -183,7 +208,7 @@ function TodayLog({ state }: { state: DayState }) {
 }
 
 /** The areas with nothing recorded today, as quiet offers: names, not zeros. */
-function MoreToLog({ state, weight }: { state: DayState; weight: number | null }) {
+function MoreToLog({ state, weight, steps }: { state: DayState; weight: number | null; steps: Steps }) {
   const { t } = useT();
   const log = useLog();
   const chip = buttonClass({ variant: "secondary" });
@@ -207,6 +232,13 @@ function MoreToLog({ state, weight }: { state: DayState; weight: number | null }
       <Link key="workout" to="/training?sheet=exercise" className={chip}>
         <Dumbbell size={16} aria-hidden="true" /> {t("log.workout")}
       </Link>,
+    );
+  }
+  if (steps.today == null) {
+    offers.push(
+      <button key="steps" type="button" className={chip} onClick={() => log.open({ kind: "steps" })}>
+        <Footprints size={16} aria-hidden="true" /> {t("steps.title")}
+      </button>,
     );
   }
   offers.push(
@@ -233,6 +265,12 @@ export default function Dashboard() {
   const stats = useNutritionStats(WEEK);
   const trainingDays = useTrainingHeatmap();
   const weight = useWeight();
+  const todayKey = isoDay(now);
+  const stepsWeek = useSteps(isoDay(addDays(now, -(WEEK - 1))), todayKey);
+  const steps: Steps = {
+    today: stepsWeek.data?.days.find((day) => day.date === todayKey)?.steps ?? null,
+    goal: stepsWeek.data?.goal ?? null,
+  };
   const [calendar, setCalendar] = useState(false);
 
   const week = useMemo(() => {
@@ -301,9 +339,9 @@ export default function Dashboard() {
             <NextStepBlock step={step} fresh={fresh} />
 
             <Section title={t("today.title")}>
-              <TodayLog state={state} />
+              <TodayLog state={state} steps={steps} />
               <div className="mt-3">
-                <MoreToLog state={state} weight={weight.data?.weight ?? null} />
+                <MoreToLog state={state} weight={weight.data?.weight ?? null} steps={steps} />
               </div>
             </Section>
 

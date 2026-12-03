@@ -27,7 +27,7 @@ def test_public_pages_render_the_shell_for_visitors(client):
 
 
 def test_user_pages_send_visitors_to_sign_in(client):
-    for path in ("/app/dashboard", "/app/training", "/app/nutrition", "/app/recovery"):
+    for path in ("/app/dashboard", "/app/training", "/app/nutrition", "/app/recovery", "/app/steps"):
         response = client.get(path)
         assert response.status_code == 302, path
         assert "/auth/login" in response.headers["Location"]

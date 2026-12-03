@@ -34,6 +34,7 @@ PAGE_MODULES = {
     "nutrition": "src/pages/Nutrition.tsx",
     "training": "src/pages/Training.tsx",
     "recovery": "src/pages/Recovery.tsx",
+    "steps": "src/pages/Steps.tsx",
     "profile": "src/pages/Profile.tsx",
     "settings": "src/pages/Settings.tsx",
 }

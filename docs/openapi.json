@@ -39,6 +39,9 @@
       "name": "sports"
     },
     {
+      "name": "steps"
+    },
+    {
       "name": "telegram"
     },
     {
@@ -4287,6 +4290,133 @@
         }
       }
     },
+    "/steps": {
+      "get": {
+        "operationId": "steps_api.get_steps",
+        "tags": [
+          "steps"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "Daily steps between from and to (default: the last seven days), with totals and the goal.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepsRange"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/steps/{day}": {
+      "put": {
+        "operationId": "steps_api.set_steps",
+        "tags": [
+          "steps"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "Set one day's steps; 0 clears the day.",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "steps"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepsDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
     "/telegram/link-token": {
       "post": {
         "operationId": "telegram_api.link_token",
@@ -6668,6 +6798,104 @@
         "required": [
           "amount",
           "recommended"
+        ]
+      },
+      "StepsDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "steps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "steps"
+        ]
+      },
+      "StepsRange": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "goal": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "steps": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "steps"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "average": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "days_logged": {
+            "type": "integer"
+          },
+          "days_at_goal": {
+            "type": "integer"
+          },
+          "best": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "steps": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "average",
+          "best",
+          "days",
+          "days_at_goal",
+          "days_logged",
+          "from",
+          "goal",
+          "to",
+          "total"
         ]
       },
       "SportActivity": {

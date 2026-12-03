@@ -1,10 +1,10 @@
-import { Dumbbell, ListChecks, Moon, Scale, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { Dumbbell, Footprints, ListChecks, Moon, Scale, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useHabits, useTrainingSession, useWeight } from "../../api/queries";
+import { useHabits, useSteps, useTrainingSession, useWeight } from "../../api/queries";
 import type { Tone } from "../../design/tokens";
 import { mealForNow } from "../../domain/nutrition";
 import { useT } from "../../i18n";
-import { num } from "../../lib/format";
+import { addDays, isoDay, num } from "../../lib/format";
 import { Row } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
 import { WaterQuick } from "../nutrition/WaterQuick";
@@ -28,6 +28,9 @@ export function QuickLogSheet({ onClose, onPick }: { onClose: () => void; onPick
   const session = useTrainingSession();
   const habits = useHabits();
   const weight = useWeight();
+  const today = isoDay();
+  const steps = useSteps(isoDay(addDays(new Date(), -6)), today);
+  const stepsToday = steps.data?.days.find((day) => day.date === today)?.steps ?? null;
   const meal = mealForNow();
   const list = habits.data ?? [];
   const done = list.filter((habit) => habit.completed).length;
@@ -67,6 +70,13 @@ export function QuickLogSheet({ onClose, onPick }: { onClose: () => void; onPick
             onClick={() => go("/recovery")}
           />
         )}
+        <Row
+          leading={<Glyph icon={Footprints} tone="warn" />}
+          title={t("log.steps")}
+          subtitle={stepsToday != null ? tn("count.steps", stepsToday) : t("log.stepsHint")}
+          chevron
+          onClick={() => onPick({ kind: "steps" })}
+        />
         <Row
           leading={<Glyph icon={Scale} tone="nutrition" />}
           title={t("log.weight")}

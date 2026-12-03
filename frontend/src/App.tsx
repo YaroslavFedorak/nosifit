@@ -14,6 +14,7 @@ const Settings = lazy(() => import("./pages/Settings"));
 const Landing = lazy(() => import("./pages/Landing"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Steps = lazy(() => import("./pages/Steps"));
 
 function PageFallback() {
   return (
@@ -49,6 +50,7 @@ export function App() {
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="training" element={<Training />} />
           <Route path="recovery" element={<Recovery />} />
+          <Route path="steps" element={<Steps />} />
           <Route path="profile" element={<Profile />} />
           <Route path="settings" element={<Settings />} />
         </Route>

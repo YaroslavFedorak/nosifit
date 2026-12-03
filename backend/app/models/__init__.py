@@ -27,6 +27,7 @@ from backend.app.models.nutrition.product_submission import ProductSubmission
 from backend.app.models.training_session import TrainingSession, SessionExercise
 from backend.app.training.models.user_pref import UserPreference
 from backend.app.models.sport_activity import SportActivity
+from backend.app.models.daily_steps import DailySteps
 
 # Onboarding subsystem
 from backend.app.models.user_profile import UserProfile

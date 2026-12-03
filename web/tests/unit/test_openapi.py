@@ -286,6 +286,9 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
     run = check.call("sports_api.add_activity", body={"sport": "run", "duration_min": 30, "distance_km": 5.2})
     check.call("sports_api.list_activities", path=f"{SERVER_URL}/sports/run/activities")
     check.call("sports_api.delete_activity", path=f"{SERVER_URL}/sports/activities/{run['id']}")
+    today = clock.today().isoformat()
+    check.call("steps_api.set_steps", path=f"{SERVER_URL}/steps/{today}", body={"steps": 8400})
+    check.call("steps_api.get_steps")
 
     check.call("recovery.get_habits_list")
     check.call("recovery.get_snapshot", path=f"{SERVER_URL}/recovery/snapshot/{user.id}",

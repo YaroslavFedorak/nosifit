@@ -58,6 +58,7 @@ TAGS = {
     "mobile_auth_api": "mobile",
     "training_api": "training",
     "sports_api": "sports",
+    "steps_api": "steps",
     "consent_api": "consent",
 }
 
@@ -152,6 +153,20 @@ SCHEMAS = {
         date=DATE,
         kind=STR,
         status=STR,
+    ),
+    "StepsDay": obj(["date", "steps"], date=DATE, steps=nullable(INT)),
+    "StepsRange": obj(
+        ["from", "to", "goal", "days", "total", "average", "days_logged", "days_at_goal", "best"],
+        **{"from": DATE},
+        to=DATE,
+        goal=nullable(INT),
+        # Only the days with a record.
+        days=arr(obj(["date", "steps"], date=DATE, steps=INT)),
+        total=INT,
+        average=nullable(INT),
+        days_logged=INT,
+        days_at_goal=INT,
+        best={"type": ["object", "null"], "properties": {"date": DATE, "steps": INT}},
     ),
     "SportActivity": obj(
         ["id", "sport", "date", "duration_min", "distance_km", "note"],
@@ -355,6 +370,17 @@ OPERATIONS = {
         "errors": [400],
     },
     "nutrition_api.api_get_weight": {"summary": "Latest body weight and BMI.", "response": ref("Weight")},
+    "steps_api.get_steps": {
+        "summary": "Daily steps between from and to (default: the last seven days), with totals and the goal.",
+        "response": ref("StepsRange"),
+        "errors": [400],
+    },
+    "steps_api.set_steps": {
+        "summary": "Set one day's steps; 0 clears the day.",
+        "request": obj(["steps"], steps=INT),
+        "response": ref("StepsDay"),
+        "errors": [400],
+    },
     "sports_api.list_activities": {
         "summary": "The latest sessions of one sport and its totals for the last eight weeks.",
         "response": ref("SportActivities"),
