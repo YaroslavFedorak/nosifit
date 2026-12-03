@@ -6,6 +6,7 @@
 }
 .adm { max-width: 960px; margin: 0 auto; padding: 16px; }
 .adm-head { margin-bottom: 16px; }
+.adm-back { display: inline-block; color: var(--nf-text-muted); font-size: 0.85rem; padding: 6px 0; margin-bottom: 6px; text-decoration: none; }
 .adm-title { font-size: 1.4rem; margin: 0 0 12px; }
 .adm-ranges { display: flex; flex-wrap: wrap; gap: 8px; }
 .adm-range, .adm-refresh {

@@ -428,6 +428,9 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "settings.signInNote": "Чем можно войти в аккаунт",
   "settings.data": "Мои данные",
   "settings.dataNote": "Скачать, прочитать политику, отозвать согласие",
+  "settings.admin": "Администрирование",
+  "settings.admin.submissions": "Заявки на продукты",
+  "settings.admin.analytics": "Аналитика",
   "settings.session": "Сеанс",
 
   "account.email": "Email",

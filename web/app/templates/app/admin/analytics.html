@@ -13,6 +13,7 @@
   <body class="admin-page">
     <main class="adm" id="adm" data-url="{{ url_for('admin_analytics.analytics_data') }}">
       <header class="adm-head">
+        <a class="adm-back" href="/app/settings">← До налаштувань</a>
         <h1 class="adm-title">Аналітика nosifit</h1>
         <nav class="adm-ranges" aria-label="Період">
           {% for key in ranges %}
