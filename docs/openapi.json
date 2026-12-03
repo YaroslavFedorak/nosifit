@@ -36,6 +36,9 @@
       "name": "recovery"
     },
     {
+      "name": "sports"
+    },
+    {
       "name": "telegram"
     },
     {
@@ -4098,6 +4101,192 @@
         }
       }
     },
+    "/sports/{sport}/activities": {
+      "get": {
+        "operationId": "sports_api.list_activities",
+        "tags": [
+          "sports"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "The latest sessions of one sport and its totals for the last eight weeks.",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SportActivities"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/sports/activities": {
+      "post": {
+        "operationId": "sports_api.add_activity",
+        "tags": [
+          "sports"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "Log a session of a sport: date (default today), minutes, and distance for distance sports.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sport": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "duration_min": {
+                    "type": "integer"
+                  },
+                  "distance_km": {
+                    "type": "number"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "duration_min",
+                  "sport"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SportActivity"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/sports/activities/{activity_id}": {
+      "delete": {
+        "operationId": "sports_api.delete_activity",
+        "tags": [
+          "sports"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "Delete one of the user's sport sessions.",
+        "parameters": [
+          {
+            "name": "activity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Not described yet."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
     "/telegram/link-token": {
       "post": {
         "operationId": "telegram_api.link_token",
@@ -6479,6 +6668,97 @@
         "required": [
           "amount",
           "recommended"
+        ]
+      },
+      "SportActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "sport": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "duration_min": {
+            "type": "integer"
+          },
+          "distance_km": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "distance_km",
+          "duration_min",
+          "id",
+          "note",
+          "sport"
+        ]
+      },
+      "SportActivities": {
+        "type": "object",
+        "properties": {
+          "sport": {
+            "type": "string"
+          },
+          "has_distance": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SportActivity"
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "sessions": {
+                  "type": "integer"
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "distance_km": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "distance_km",
+                "minutes",
+                "sessions",
+                "start"
+              ]
+            }
+          }
+        },
+        "required": [
+          "has_distance",
+          "items",
+          "sport",
+          "weeks"
         ]
       },
       "Weight": {

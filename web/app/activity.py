@@ -40,6 +40,7 @@ TRACKED_ENDPOINTS = {
     "training_api.complete_plan_day": "workout",
     "training_dashboard_api.start_session": "workout",
     "training_dashboard_api.finish_session": "workout",
+    "sports_api.add_activity": "workout",
     "recovery.add_sleep": "sleep",
     "recovery.log_habit": "habit",
 }

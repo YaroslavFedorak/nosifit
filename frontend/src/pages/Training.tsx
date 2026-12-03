@@ -1,32 +1,62 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
+import { useAccount } from "../api/queries";
 import { Page } from "../app/Page";
 import { HistoryTab } from "../features/training/HistoryTab";
 import { PlanTab } from "../features/training/PlanTab";
+import { SportPicker } from "../features/training/SportPicker";
+import { GYM_SPORTS, SportTab } from "../features/training/SportTab";
 import { TodayTab } from "../features/training/TodayTab";
 import { useT } from "../i18n";
+import type { TKey } from "../i18n/en";
 import { Tabs, type Option } from "../ui/Choice";
 
-type TabId = "today" | "plan" | "history";
-const TAB_IDS: TabId[] = ["today", "plan", "history"];
+const FIXED = ["today", "plan", "history"];
+const ADD = "add-sport";
 
 export default function Training() {
   const { t } = useT();
   const [params, setParams] = useSearchParams();
-  const requested = params.get("tab");
-  const tab: TabId = TAB_IDS.find((id) => id === requested) ?? "today";
+  const account = useAccount();
+  const [picking, setPicking] = useState(false);
 
-  const options: Option<TabId>[] = [
+  const chosen = account.data?.profile.sports ?? [];
+  const sports = chosen.filter((sport) => !GYM_SPORTS.includes(sport));
+  const requested = params.get("tab") ?? "today";
+  const tab = FIXED.includes(requested) || sports.includes(requested) ? requested : "today";
+
+  const go = (id: string) => setParams(id === "today" ? {} : { tab: id }, { replace: true });
+
+  const options: Option<string>[] = [
     { id: "today", label: t("training.tab.today") },
     { id: "plan", label: t("training.tab.plan") },
     { id: "history", label: t("training.tab.history") },
+    ...sports.map((sport) => ({ id: sport, label: t(`sport.${sport}` as TKey) })),
+    { id: ADD, label: t(sports.length ? "training.sport.edit" : "training.sport.add") },
   ];
 
   return (
     <Page title={t("nav.training")} tone="training">
-      <Tabs options={options} value={tab} label={t("training.tabs")} onChange={(id) => setParams(id === "today" ? {} : { tab: id }, { replace: true })} className="mb-6" />
+      <Tabs options={options} value={tab} label={t("training.tabs")} onChange={(id) => (id === ADD ? setPicking(true) : go(id))} className="mb-6" />
       <div role="tabpanel">
-        {tab === "today" ? <TodayTab openPicker={params.get("sheet") === "exercise"} /> : tab === "plan" ? <PlanTab /> : <HistoryTab />}
+        {tab === "today" ? (
+          <TodayTab openPicker={params.get("sheet") === "exercise"} />
+        ) : tab === "plan" ? (
+          <PlanTab />
+        ) : tab === "history" ? (
+          <HistoryTab />
+        ) : (
+          <SportTab key={tab} sport={tab} />
+        )}
       </div>
+      <SportPicker
+        open={picking}
+        chosen={chosen}
+        onClose={() => setPicking(false)}
+        onSaved={(added) => {
+          if (added && !GYM_SPORTS.includes(added)) go(added);
+        }}
+      />
     </Page>
   );
 }

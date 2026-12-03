@@ -423,3 +423,35 @@ export interface AccountSummary {
     method_count: number;
   };
 }
+
+export interface SportActivity {
+  id: number;
+  sport: string;
+  date: string;
+  duration_min: number;
+  distance_km: number | null;
+  note: string | null;
+}
+
+export interface SportWeek {
+  start: string;
+  sessions: number;
+  minutes: number;
+  distance_km: number | null;
+}
+
+export interface SportActivities {
+  sport: string;
+  has_distance: boolean;
+  items: SportActivity[];
+  /** Oldest week first, eight of them, Monday to Sunday. */
+  weeks: SportWeek[];
+}
+
+export interface NewSportActivity {
+  sport: string;
+  date: string;
+  duration_min: number;
+  distance_km?: number;
+  note?: string;
+}

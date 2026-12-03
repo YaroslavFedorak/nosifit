@@ -24,6 +24,7 @@ import type {
   RecoveryDayDetails,
   RecoveryHeatmapDay,
   RecoverySnapshot,
+  SportActivities,
   TrainingDayDetails,
   TrainingHeatmapDay,
   TrainingRecommendations,
@@ -118,6 +119,12 @@ export const trainingHeatmapQuery = () =>
     queryFn: () => recentYears<TrainingHeatmapDay>((year) => `/api/training/heatmap?year=${year}`),
   });
 export const useTrainingHeatmap = () => useQuery(trainingHeatmapQuery());
+
+export const useSportActivities = (sport: string) =>
+  useQuery({
+    queryKey: ["training", "sport", sport],
+    queryFn: () => api.get<SportActivities>(`/api/sports/${sport}/activities`),
+  });
 
 export const useExerciseOptions = (query: string, enabled: boolean) =>
   useQuery({
