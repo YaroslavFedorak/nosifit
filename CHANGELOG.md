@@ -16,6 +16,12 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
 - `/favicon.ico`, `/apple-touch-icon.png` and `/robots.txt` at the site root,
   so browsers, iOS and search engines stop getting 404.
 
+### Changed
+
+- The website runs one gunicorn worker with eight threads instead of two
+  workers: the traffic fits easily, and the server keeps about 100 MB less
+  memory on Railway.
+
 ### Fixed
 
 - The landing, About, Demo, Contact and sign-in pages now draw Inter, the
