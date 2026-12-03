@@ -1,6 +1,6 @@
 from datetime import date
 
-from flask import Blueprint, current_app, g, redirect, render_template, request, url_for
+from flask import Blueprint, Response, current_app, g, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from backend.app.services.telegram_auth import clean_bot_username
@@ -41,3 +41,34 @@ def landing():
         telegram_bot=clean_bot_username(current_app.config.get("TELEGRAM_BOT_USERNAME")),
         current_year=date.today().year,
     )
+
+
+# Short addresses people type from a video or a post.
+@root_bp.route("/login")
+def short_login():
+    return redirect(url_for("auth.login"), code=301)
+
+
+@root_bp.route("/register")
+@root_bp.route("/signup")
+def short_register():
+    return redirect(url_for("auth.register"), code=301)
+
+
+# Browsers and iOS ask for these at the site root, whatever the page links to.
+# A temporary redirect: the static URL carries a version that changes on deploy.
+@root_bp.route("/favicon.ico")
+def favicon():
+    return redirect(url_for("static", filename="img/brand/favicon.ico"))
+
+
+@root_bp.route("/apple-touch-icon.png")
+@root_bp.route("/apple-touch-icon-precomposed.png")
+def apple_touch_icon():
+    return redirect(url_for("static", filename="img/brand/apple-touch-icon.png"))
+
+
+@root_bp.route("/robots.txt")
+def robots():
+    body = "User-agent: *\nDisallow: /app/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\n"
+    return Response(body, mimetype="text/plain")
