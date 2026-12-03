@@ -66,6 +66,10 @@ export function dateText(locale: Locale, date: Date, options: Intl.DateTimeForma
   return format.format(date);
 }
 
+/** Short weekday names from Monday ("Пн" … "Нд"); 1 January 2024 was a Monday. */
+export const weekdayNames = (locale: Locale): string[] =>
+  Array.from({ length: 7 }, (_, day) => capitalize(dateText(locale, new Date(2024, 0, 1 + day), { weekday: "short" })));
+
 /** "Четвер, 12 листопада" */
 export const longDay = (locale: Locale, date: Date): string =>
   capitalize(dateText(locale, date, { weekday: "long", day: "numeric", month: "long" }));

@@ -36,6 +36,9 @@
       "name": "recovery"
     },
     {
+      "name": "reminders"
+    },
+    {
       "name": "sports"
     },
     {
@@ -4140,6 +4143,126 @@
         }
       }
     },
+    "/reminders": {
+      "get": {
+        "operationId": "reminders_api.get_reminders",
+        "tags": [
+          "reminders"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "The Telegram reminders and whether the bot can reach the person.",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminders"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/reminders/{kind}": {
+      "put": {
+        "operationId": "reminders_api.save_reminder",
+        "tags": [
+          "reminders"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "Turn a reminder (weigh_in) on or off: local time HH:MM, weekdays 0 = Monday.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "time": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "locale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "days",
+                  "enabled",
+                  "time"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
     "/sports/{sport}/activities": {
       "get": {
         "operationId": "sports_api.list_activities",
@@ -6925,6 +7048,43 @@
         "required": [
           "available",
           "big_days"
+        ]
+      },
+      "Reminder": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "enabled",
+          "time"
+        ]
+      },
+      "Reminders": {
+        "type": "object",
+        "properties": {
+          "telegram": {
+            "type": "boolean"
+          },
+          "weigh_in": {
+            "$ref": "#/components/schemas/Reminder"
+          }
+        },
+        "required": [
+          "telegram",
+          "weigh_in"
         ]
       },
       "StepsDay": {

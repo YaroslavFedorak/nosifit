@@ -94,3 +94,11 @@ async def cancel(callback: CallbackQuery, state: FSMContext) -> None:
         await callback.message.edit_text(t("common.cancelled"))
     except TelegramBadRequest:
         pass
+
+
+# The button under the weigh-in reminder that the web app sends
+# (backend/app/services/reminder_service.py, WEIGHT_CALLBACK).
+@router.callback_query(F.data == "weight:ask")
+async def from_reminder(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
+    await ask_weight(callback.message, state, callback.from_user.id)

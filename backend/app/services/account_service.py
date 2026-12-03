@@ -11,6 +11,7 @@ from backend.app.models.nutrition.user_goals import UserGoals
 from backend.app.models.nutrition.user_water import UserWater
 from backend.app.models.nutrition.user_weight import UserWeight
 from backend.app.models.daily_steps import DailySteps
+from backend.app.models.reminder import Reminder
 from backend.app.models.sport_activity import SportActivity
 from backend.app.models.telegram import TelegramIdentity
 from backend.app.models.user_goals import UserTrainingGoals
@@ -24,6 +25,7 @@ from backend.app.models.verification_code import VerificationCode
 _UNCASCADED = (
     SportActivity,
     DailySteps,
+    Reminder,
     UserWater,
     UserWeight,
     UserGoals,

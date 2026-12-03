@@ -3,6 +3,7 @@ import { useDisconnectProvider } from "../api/mutations";
 import { useAccount } from "../api/queries";
 import { Page } from "../app/Page";
 import { DeleteAccountSheet, EmailSheet, PasswordSheet, TelegramSheet } from "../features/account/AccountSheets";
+import { RemindersSection } from "../features/account/Reminders";
 import { useT } from "../i18n";
 import { errorCode } from "../lib/api";
 import { LANGUAGE_NAMES, LOCALES, bootstrap, switchLocale, type Locale } from "../lib/bootstrap";
@@ -120,6 +121,7 @@ export default function Settings() {
         </div>
 
         <div className="space-y-8 desk:col-span-5">
+          {data && <RemindersSection />}
           <Section title={t("settings.data")} note={t("settings.dataNote")}>
             <Group>
               <a href="/privacy/my-data" download className="flex min-h-[3.25rem] items-center px-4 py-2 font-medium transition-colors duration-150 hover:bg-paper-3">

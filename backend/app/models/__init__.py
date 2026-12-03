@@ -28,6 +28,7 @@ from backend.app.models.training_session import TrainingSession, SessionExercise
 from backend.app.training.models.user_pref import UserPreference
 from backend.app.models.sport_activity import SportActivity
 from backend.app.models.daily_steps import DailySteps
+from backend.app.models.reminder import Reminder
 
 # Onboarding subsystem
 from backend.app.models.user_profile import UserProfile

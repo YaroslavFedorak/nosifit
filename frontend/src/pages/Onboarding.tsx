@@ -32,7 +32,7 @@ import { useT } from "../i18n";
 import type { TKey } from "../i18n/en";
 import { bootstrap } from "../lib/bootstrap";
 import { cn } from "../lib/cn";
-import { capitalize, dateText, num } from "../lib/format";
+import { num, weekdayNames } from "../lib/format";
 import { useTitle } from "../lib/useTitle";
 import { brand } from "../brand";
 import { buttonClass } from "../ui/Button";
@@ -95,13 +95,9 @@ function feetText(cm: number): string {
   return `${Math.floor(inches / 12)} ${inches % 12}`;
 }
 
-/** Short weekday names from Monday; 1 January 2024 was a Monday. */
 function useWeekdays(): string[] {
   const { locale } = useT();
-  return useMemo(
-    () => Array.from({ length: 7 }, (_, day) => capitalize(dateText(locale, new Date(2024, 0, 1 + day), { weekday: "short" }))),
-    [locale],
-  );
+  return useMemo(() => weekdayNames(locale), [locale]);
 }
 
 export default function Onboarding() {
