@@ -7,6 +7,19 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-12-03
+
+### Added
+
+- Sport tabs in Training. Every sport chosen in the onboarding or with
+  "+ Sport" gets its own tab next to Today, Plan and History (gym training
+  stays in Today). A tab logs sessions with the date, the time and, for
+  distance sports, the kilometres, and shows this week, a chart of the last
+  eight weeks and the recent sessions, which can be deleted.
+- `GET /api/sports/<sport>/activities`, `POST /api/sports/activities` and
+  `DELETE /api/sports/activities/<id>`; a new `sport_activities` table,
+  removed with the account and included in the data export.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
