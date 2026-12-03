@@ -129,8 +129,14 @@ async def send_today(bot: Bot, chat_id: int, user_id: int) -> None:
             )
         )
     except TelegramAPIError as exc:
-        # The rest of the bot works without the card.
+        # Some chats and clients refuse widgets (INPUT_MEDIA_WIDGET_NOT_ALLOWED).
+        # The same buttons in a plain message still answer the tap.
         logger.warning("Today card was not sent: %s", exc)
+        await bot.send_message(
+            chat_id,
+            day_caption(local_now().date()),
+            reply_markup=card_keyboard(_step(state)),
+        )
         return
     if not isinstance(sent, Message):
         return

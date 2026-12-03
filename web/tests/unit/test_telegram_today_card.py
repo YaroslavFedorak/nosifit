@@ -177,3 +177,28 @@ def test_cards_outside_the_private_chat_change_nothing(api):
 )
 def test_the_first_button_under_the_card_is_the_steps_own(uk, step, first):
     assert today.card_keyboard(step).inline_keyboard[0][0].callback_data == first
+
+
+class WidgetRefusingBot:
+    def __init__(self):
+        self.messages = []
+
+    async def __call__(self, method):
+        from aiogram.exceptions import TelegramBadRequest
+
+        raise TelegramBadRequest(method=method, message="Bad Request: INPUT_MEDIA_WIDGET_NOT_ALLOWED")
+
+    async def send_message(self, chat_id, text, reply_markup=None):
+        self.messages.append((chat_id, text, reply_markup))
+
+
+def test_a_chat_that_refuses_the_card_gets_the_buttons_in_a_plain_message(uk, monkeypatch):
+    monkeypatch.setattr(today, "get_api", lambda user_id: FakeAPI())
+    bot = WidgetRefusingBot()
+
+    asyncio.run(today.send_today(bot, 111, 111))
+
+    [(chat_id, text, keyboard)] = bot.messages
+    assert chat_id == 111
+    assert text
+    assert keyboard.inline_keyboard[0][0].callback_data

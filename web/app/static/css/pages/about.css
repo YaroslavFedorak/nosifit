@@ -473,3 +473,14 @@
     .about-lead { font-size: 16px; }
     .about-flow-row { flex-wrap: wrap; }
 }
+
+/* The public navbar is fixed, so the page starts below it, like Contact. */
+.public-layout .about-root {
+    padding: 150px var(--nf-page-padding-x) 64px;
+}
+
+@media (max-width: 900px) {
+    .public-layout .about-root {
+        padding: 120px 18px 56px;
+    }
+}
