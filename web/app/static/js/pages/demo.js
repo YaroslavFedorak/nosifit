@@ -1,28 +1,28 @@
 import { demo_t, getLocale, loadTranslations } from "../i18n/index.js";
 import { ICONS } from "../icons/index.js";
 
-const t = (key) => demo_t(key);
+const t = (key, params) => demo_t(key, params);
 
 const trainingData = [
-  { name: "Bench Press", sets: 3, reps: 10, weight: 50, completed: true },
-  { name: "Lat Pulldown", sets: 3, reps: 12, weight: 45, completed: true },
-  { name: "Shoulder Press", sets: 3, reps: 10, weight: 20, completed: false },
-  { name: "Biceps Curl", sets: 3, reps: 12, weight: 12, completed: false },
+  { key: "benchPress", sets: 3, reps: 10, weight: 50, completed: true },
+  { key: "latPulldown", sets: 3, reps: 12, weight: 45, completed: true },
+  { key: "shoulderPress", sets: 3, reps: 10, weight: 20, completed: false },
+  { key: "bicepsCurl", sets: 3, reps: 12, weight: 12, completed: false },
 ];
 
 const meals = [
-  { name: "Breakfast", calories: 420, protein: 24, fat: 12, carbs: 52, items: ["Oatmeal · 260 kcal", "Banana · 105 kcal", "Greek yogurt · 55 kcal"] },
-  { name: "Lunch", calories: 640, protein: 46, fat: 18, carbs: 70, items: ["Chicken · 280 kcal", "Rice · 230 kcal", "Vegetables · 130 kcal"] },
-  { name: "Dinner", calories: 510, protein: 34, fat: 16, carbs: 58, items: ["Tuna pasta · 390 kcal", "Salad · 120 kcal"] },
-  { name: "Snack", calories: 270, protein: 9, fat: 14, carbs: 25, items: ["Fruit · 120 kcal", "Nuts · 150 kcal"] },
+  { key: "breakfast", calories: 420, protein: 24, fat: 12, carbs: 52, items: [["oatmeal", 260], ["banana", 105], ["greekYogurt", 55]] },
+  { key: "lunch", calories: 640, protein: 46, fat: 18, carbs: 70, items: [["chicken", 280], ["rice", 230], ["vegetables", 130]] },
+  { key: "dinner", calories: 510, protein: 34, fat: 16, carbs: 58, items: [["tunaPasta", 390], ["salad", 120]] },
+  { key: "snack", calories: 270, protein: 9, fat: 14, carbs: 25, items: [["fruit", 120], ["nuts", 150]] },
 ];
 
 const habits = [
-  { name: "Sleep on schedule", category: "sleep", reason: "Supports consistent recovery", points: 10, icon: "bed", completed: true },
-  { name: "Enough water", category: "hydration", reason: "Supports hydration through the day", points: 8, icon: "droplet", completed: true },
-  { name: "Light mobility", category: "activity", reason: "Keeps movement comfortable", points: 6, icon: "walk", completed: true },
-  { name: "Recovery session", category: "recovery", reason: "Creates space for recovery", points: 10, icon: "rest", completed: true },
-  { name: "Screen-free rest", category: "stress", reason: "Helps reduce evening stimulation", points: 7, icon: "breathing", completed: false },
+  { key: "sleep", category: "sleep", points: 10, icon: "bed", completed: true },
+  { key: "water", category: "hydration", points: 8, icon: "droplet", completed: true },
+  { key: "mobility", category: "activity", points: 6, icon: "walk", completed: true },
+  { key: "recovery", category: "recovery", points: 10, icon: "rest", completed: true },
+  { key: "stress", category: "stress", points: 7, icon: "breathing", completed: false },
 ];
 
 const monthNames = [
@@ -78,17 +78,17 @@ function renderTraining() {
     name.className = "db-session-ex-name-wrap";
     const nameText = document.createElement("div");
     nameText.className = "db-session-ex-name";
-    nameText.textContent = exercise.name;
+    nameText.textContent = t("data.exercises." + exercise.key);
     name.appendChild(nameText);
 
-    const sets = createInput(exercise, exercise.sets, "sets");
-    const reps = createInput(exercise, exercise.reps, "reps");
-    const weight = createInput(exercise, exercise.weight + " kg", "load");
+    const sets = createInput(exercise, exercise.sets, t("data.sets"));
+    const reps = createInput(exercise, exercise.reps, t("data.reps"));
+    const weight = createInput(exercise, t("data.weight", { n: exercise.weight }), t("data.weightLabel"));
 
     const check = document.createElement("button");
     check.type = "button";
     check.className = "db-ex-check" + (exercise.completed ? " checked" : "");
-    check.setAttribute("aria-label", "Toggle exercise");
+    check.setAttribute("aria-label", t("data.toggleExercise"));
     check.addEventListener("click", () => {
       exercise.completed = !exercise.completed;
       renderTraining();
@@ -117,7 +117,7 @@ function createMealCard(meal) {
 
   const title = document.createElement("span");
   title.className = "meal-title";
-  title.textContent = meal.name;
+  title.textContent = t("data.meals." + meal.key);
 
   const icon = document.createElement("span");
   icon.className = "meal-expand-icon";
@@ -127,7 +127,7 @@ function createMealCard(meal) {
 
   const meta = document.createElement("div");
   meta.className = "meal-meta-large";
-  meta.textContent = meal.calories + " kcal · P " + meal.protein + " · F " + meal.fat + " · C " + meal.carbs;
+  meta.textContent = t("data.macros", { kcal: meal.calories, p: meal.protein, f: meal.fat, c: meal.carbs });
 
   info.append(titleRow, meta);
 
@@ -136,12 +136,12 @@ function createMealCard(meal) {
   const items = document.createElement("div");
   items.className = "meal-items-large";
 
-  meal.items.forEach((value) => {
+  meal.items.forEach(([food, kcal]) => {
     const row = document.createElement("div");
     row.className = "meal-item-row-large";
     const name = document.createElement("div");
     name.className = "meal-item-name-large";
-    name.textContent = value;
+    name.textContent = t("data.foods." + food) + " · " + t("data.kcal", { n: kcal });
     row.appendChild(name);
     items.appendChild(row);
   });
@@ -176,18 +176,18 @@ function createHabitItem(habit) {
 
   const title = document.createElement("div");
   title.className = "habit-title";
-  title.textContent = habit.name;
+  title.textContent = t("habits." + habit.key);
 
   const meta = document.createElement("div");
   meta.className = "habit-meta-row";
 
   const category = document.createElement("div");
   category.className = "habit-category-badge";
-  category.textContent = habit.category;
+  category.textContent = t("data.categories." + habit.category);
 
   const reason = document.createElement("div");
   reason.className = "habit-reason";
-  reason.textContent = habit.reason;
+  reason.textContent = t("data.reasons." + habit.key);
 
   meta.appendChild(category);
   text.append(title, meta, reason);
@@ -198,12 +198,12 @@ function createHabitItem(habit) {
 
   const impact = document.createElement("div");
   impact.className = "habit-recovery-impact";
-  impact.textContent = "Recovery +" + habit.points;
+  impact.textContent = t("data.recoveryImpact", { n: habit.points });
 
   const check = document.createElement("button");
   check.type = "button";
   check.className = "habit-check" + (habit.completed ? " habit-check-completed" : "");
-  check.setAttribute("aria-label", "Toggle habit");
+  check.setAttribute("aria-label", t("data.toggleHabit"));
   check.addEventListener("click", () => {
     habit.completed = !habit.completed;
     item.classList.toggle("habit-completed");
@@ -256,13 +256,13 @@ function renderHeatmap() {
     dateText.textContent = date.toLocaleDateString(getLocale(), { day: "numeric", month: "long" });
 
     const balance = document.createElement("span");
-    balance.textContent = "Balance " + Math.max(58, 60 + level * 6);
+    balance.textContent = t("data.tooltip.balance", { n: Math.max(58, 60 + level * 6) });
 
     const training = document.createElement("span");
-    training.textContent = "Training " + Math.max(48, 55 + level * 5);
+    training.textContent = t("data.tooltip.training", { n: Math.max(48, 55 + level * 5) });
 
     const recovery = document.createElement("span");
-    recovery.textContent = "Recovery " + Math.max(52, 58 + level * 4);
+    recovery.textContent = t("data.tooltip.recovery", { n: Math.max(52, 58 + level * 4) });
 
     tooltip.append(dateText, balance, training, recovery);
     cell.appendChild(tooltip);

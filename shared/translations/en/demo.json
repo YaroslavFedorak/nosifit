@@ -57,7 +57,7 @@
         "eyebrow": "Training",
         "title": "Today's workout",
         "status": "Saved",
-        "plan": "Upper Body",
+        "plan": "Upper body",
         "duration": "42 min",
         "load": "Load 64",
         "progress": "Workout progress",
@@ -70,7 +70,9 @@
         "carbs": "Carbs",
         "water": "Water",
         "description": "Meals open the same way as the dashboard widget: a compact summary first, then individual foods and macros.",
-        "waterGoal": "1 650 of 2 000 ml"
+        "waterGoal": "1 650 of 2 000 ml",
+        "total": "1,840 kcal",
+        "waterValue": "1,650 ml"
     },
     "recovery": {
         "eyebrow": "Recovery",
@@ -82,7 +84,8 @@
         "stress": "Stress",
         "stressValue": "Low",
         "stressStatus": "no sharp changes",
-        "description": "Recovery is more than one number. nosifit places sleep, energy and stress next to training load."
+        "description": "Recovery is more than one number. nosifit places sleep, energy and stress next to training load.",
+        "sleepValue": "7 h 42 min"
     },
     "habits": {
         "eyebrow": "Recovery habits",
@@ -144,5 +147,59 @@
             "title": "The heatmap shows history",
             "text": "Day by day, your balance becomes a history. That makes changes easier to notice than judging progress from a single day."
         }
+    },
+    "data": {
+        "exercises": {
+            "benchPress": "Bench press",
+            "latPulldown": "Lat pulldown",
+            "shoulderPress": "Shoulder press",
+            "bicepsCurl": "Biceps curl"
+        },
+        "sets": "sets",
+        "reps": "reps",
+        "weightLabel": "weight",
+        "weight": "{n} kg",
+        "meals": {
+            "breakfast": "Breakfast",
+            "lunch": "Lunch",
+            "dinner": "Dinner",
+            "snack": "Snack"
+        },
+        "foods": {
+            "oatmeal": "Oatmeal",
+            "banana": "Banana",
+            "greekYogurt": "Greek yogurt",
+            "chicken": "Chicken",
+            "rice": "Rice",
+            "vegetables": "Vegetables",
+            "tunaPasta": "Tuna pasta",
+            "salad": "Salad",
+            "fruit": "Fruit",
+            "nuts": "Nuts"
+        },
+        "kcal": "{n} kcal",
+        "macros": "{kcal} kcal · P {p} · F {f} · C {c}",
+        "reasons": {
+            "sleep": "Supports consistent recovery",
+            "water": "Keeps you hydrated through the day",
+            "mobility": "Keeps movement comfortable",
+            "recovery": "Leaves room for recovery",
+            "stress": "Calmer evenings"
+        },
+        "categories": {
+            "sleep": "sleep",
+            "hydration": "water",
+            "activity": "activity",
+            "recovery": "recovery",
+            "stress": "stress"
+        },
+        "recoveryImpact": "Recovery +{n}",
+        "tooltip": {
+            "balance": "Balance {n}",
+            "training": "Training {n}",
+            "recovery": "Recovery {n}"
+        },
+        "toggleExercise": "Mark the exercise as done",
+        "toggleHabit": "Mark the habit as done"
     }
 }

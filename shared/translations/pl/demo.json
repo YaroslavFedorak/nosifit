@@ -57,7 +57,7 @@
         "eyebrow": "Trening",
         "title": "Dzisiejszy trening",
         "status": "Zapisano",
-        "plan": "Upper Body",
+        "plan": "Góra ciała",
         "duration": "42 min",
         "load": "Obciążenie 64",
         "progress": "Postęp treningu",
@@ -70,7 +70,9 @@
         "carbs": "Węglowodany",
         "water": "Woda",
         "description": "Posiłki rozwijają się tak jak w panelu: najpierw podsumowanie, potem produkty i makroskładniki.",
-        "waterGoal": "1 650 z 2 000 ml"
+        "waterGoal": "1 650 z 2 000 ml",
+        "total": "1 840 kcal",
+        "waterValue": "1 650 ml"
     },
     "recovery": {
         "eyebrow": "Regeneracja",
@@ -82,7 +84,8 @@
         "stress": "Stres",
         "stressValue": "Niski",
         "stressStatus": "bez nagłych zmian",
-        "description": "Regeneracja to więcej niż jedna liczba. nosifit pokazuje sen, energię i stres obok obciążenia treningowego."
+        "description": "Regeneracja to więcej niż jedna liczba. nosifit pokazuje sen, energię i stres obok obciążenia treningowego.",
+        "sleepValue": "7 godz. 42 min"
     },
     "habits": {
         "eyebrow": "Nawyki regeneracyjne",
@@ -144,5 +147,59 @@
             "title": "Heatmapa pokazuje historię",
             "text": "Dzień po dniu bilans tworzy historię. Dzięki temu łatwiej zauważyć zmiany niż oceniać postęp na podstawie jednego dnia."
         }
+    },
+    "data": {
+        "exercises": {
+            "benchPress": "Wyciskanie na ławce",
+            "latPulldown": "Ściąganie drążka",
+            "shoulderPress": "Wyciskanie nad głowę",
+            "bicepsCurl": "Uginanie na biceps"
+        },
+        "sets": "serie",
+        "reps": "powt.",
+        "weightLabel": "ciężar",
+        "weight": "{n} kg",
+        "meals": {
+            "breakfast": "Śniadanie",
+            "lunch": "Obiad",
+            "dinner": "Kolacja",
+            "snack": "Przekąska"
+        },
+        "foods": {
+            "oatmeal": "Owsianka",
+            "banana": "Banan",
+            "greekYogurt": "Jogurt grecki",
+            "chicken": "Kurczak",
+            "rice": "Ryż",
+            "vegetables": "Warzywa",
+            "tunaPasta": "Makaron z tuńczykiem",
+            "salad": "Sałatka",
+            "fruit": "Owoce",
+            "nuts": "Orzechy"
+        },
+        "kcal": "{n} kcal",
+        "macros": "{kcal} kcal · B {p} · T {f} · W {c}",
+        "reasons": {
+            "sleep": "Wspiera równą regenerację",
+            "water": "Utrzymuje nawodnienie przez cały dzień",
+            "mobility": "Ruch pozostaje komfortowy",
+            "recovery": "Daje ciału czas na regenerację",
+            "stress": "Spokojniejszy wieczór"
+        },
+        "categories": {
+            "sleep": "sen",
+            "hydration": "woda",
+            "activity": "aktywność",
+            "recovery": "regeneracja",
+            "stress": "stres"
+        },
+        "recoveryImpact": "Regeneracja +{n}",
+        "tooltip": {
+            "balance": "Bilans {n}",
+            "training": "Trening {n}",
+            "recovery": "Regeneracja {n}"
+        },
+        "toggleExercise": "Oznacz ćwiczenie jako wykonane",
+        "toggleHabit": "Oznacz nawyk jako wykonany"
     }
 }
