@@ -57,6 +57,7 @@ TAGS = {
     "telegram_api": "telegram",
     "mobile_auth_api": "mobile",
     "training_api": "training",
+    "sports_api": "sports",
     "consent_api": "consent",
 }
 
@@ -151,6 +152,24 @@ SCHEMAS = {
         date=DATE,
         kind=STR,
         status=STR,
+    ),
+    "SportActivity": obj(
+        ["id", "sport", "date", "duration_min", "distance_km", "note"],
+        id=INT,
+        sport=STR,
+        date=DATE,
+        duration_min=INT,
+        distance_km=nullable(NUM),
+        note=nullable(STR),
+    ),
+    "SportActivities": obj(
+        ["sport", "has_distance", "items", "weeks"],
+        sport=STR,
+        has_distance=BOOL,
+        items=arr(ref("SportActivity")),
+        # Oldest week first; distance is null for sports without one.
+        weeks=arr(obj(["start", "sessions", "minutes", "distance_km"], start=DATE, sessions=INT, minutes=INT,
+                      distance_km=nullable(NUM))),
     ),
     "Weight": obj(
         ["weight"],
@@ -336,6 +355,23 @@ OPERATIONS = {
         "errors": [400],
     },
     "nutrition_api.api_get_weight": {"summary": "Latest body weight and BMI.", "response": ref("Weight")},
+    "sports_api.list_activities": {
+        "summary": "The latest sessions of one sport and its totals for the last eight weeks.",
+        "response": ref("SportActivities"),
+        "errors": [400],
+    },
+    "sports_api.add_activity": {
+        "summary": "Log a session of a sport: date (default today), minutes, and distance for distance sports.",
+        "request": obj(["sport", "duration_min"], sport=STR, date=DATE, duration_min=INT, distance_km=NUM, note=STR),
+        "status": 201,
+        "response": ref("SportActivity"),
+        "errors": [400],
+    },
+    "sports_api.delete_activity": {
+        "summary": "Delete one of the user's sport sessions.",
+        "response": ref("Status"),
+        "errors": [404],
+    },
     "nutrition_api.api_update_weight": {
         "summary": "Record today's body weight (kg).",
         "request": obj(["weight"], weight=NUM),

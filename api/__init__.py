@@ -18,6 +18,7 @@ def api_blueprints():
     from api.routes.nutrition import nutrition_api
     from api.routes.onboarding import onboarding_api
     from api.routes.recovery import recovery_bp
+    from api.routes.sports import sports_api
     from api.routes.telegram import telegram_api_bp
     from api.routes.training import training_api_bp
 
@@ -28,6 +29,7 @@ def api_blueprints():
         dashboard_api_bp,
         training_dashboard_api_bp,
         training_api_bp,
+        sports_api,
         nutrition_api,
         recovery_bp,
         equipment_api,

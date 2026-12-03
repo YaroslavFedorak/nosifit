@@ -585,6 +585,7 @@ NOT_TRACKED = {
     "recovery.add_habit",
     "recovery.remove_habit",
     "recovery.unlog_habit",
+    "sports_api.delete_activity",
     "training_api.create_plan",
     "training_api.delete_plan",
     "training_api.generate_plan",
@@ -594,7 +595,7 @@ NOT_TRACKED = {
     "training_dashboard_api.add_exercise",
     "training_dashboard_api.update_exercise",
 }
-TRACKED_BLUEPRINTS = {"nutrition_api", "training_api", "training_dashboard_api", "recovery"}
+TRACKED_BLUEPRINTS = {"nutrition_api", "training_api", "training_dashboard_api", "recovery", "sports_api"}
 
 
 def _rules_for(app, endpoint):

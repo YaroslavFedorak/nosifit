@@ -13,6 +13,7 @@ import type {
   LoggedExercise,
   MealCategory,
   NewProduct,
+  NewSportActivity,
   Plan,
   PlanDraft,
   PlanEntry,
@@ -39,6 +40,33 @@ function useDefaults(...roots: Root[]) {
 const locale = (): string => bootstrap.locale;
 
 /* Training */
+
+export function useAddSportActivity() {
+  return useMutation({
+    mutationFn: (input: NewSportActivity) => api.post("/api/sports/activities", input),
+    ...useDefaults("training"),
+  });
+}
+
+export function useDeleteSportActivity() {
+  return useMutation({
+    mutationFn: (id: number) => api.del(`/api/sports/activities/${id}`),
+    ...useDefaults("training"),
+  });
+}
+
+/** The sports that get a tab in Training; saved on the profile. */
+export function useSaveSports() {
+  const client = useQueryClient();
+  const { t } = useT();
+  return useMutation({
+    mutationFn: (sports: string[]) => api.post<{ status: string; account: AccountSummary }>("/profile/onboarding", { sports }),
+    onSuccess: (data) => {
+      if (data?.account) client.setQueryData(["account"], data.account);
+    },
+    onError: () => toast(t("common.failed"), "error"),
+  });
+}
 
 export function useSaveSession() {
   return useMutation({

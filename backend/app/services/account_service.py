@@ -10,6 +10,7 @@ from backend.app.models.nutrition.saved_meal import SavedMeal
 from backend.app.models.nutrition.user_goals import UserGoals
 from backend.app.models.nutrition.user_water import UserWater
 from backend.app.models.nutrition.user_weight import UserWeight
+from backend.app.models.sport_activity import SportActivity
 from backend.app.models.telegram import TelegramIdentity
 from backend.app.models.user_goals import UserTrainingGoals
 from backend.app.models.user_injury import UserInjury
@@ -20,6 +21,7 @@ from backend.app.models.verification_code import VerificationCode
 # Without this the final DELETE fails on a foreign key (or, for backref
 # relationships, on NOT NULL) and the account can never be removed.
 _UNCASCADED = (
+    SportActivity,
     UserWater,
     UserWeight,
     UserGoals,
