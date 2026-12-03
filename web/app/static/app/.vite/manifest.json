@@ -22,6 +22,13 @@
       "_brand.js"
     ]
   },
+  "_DotNumber.js": {
+    "file": "assets/DotNumber.js",
+    "name": "DotNumber",
+    "imports": [
+      "_brand.js"
+    ]
+  },
   "_HabitList.js": {
     "file": "assets/HabitList.js",
     "name": "HabitList",
@@ -218,7 +225,8 @@
       "_search.js",
       "src/main.tsx",
       "_Choice.js",
-      "_Page.js"
+      "_Page.js",
+      "_DotNumber.js"
     ]
   },
   "src/pages/Onboarding.tsx": {
@@ -231,6 +239,7 @@
       "_check.js",
       "src/main.tsx",
       "_useTitle.js",
+      "_DotNumber.js",
       "_icons.js"
     ]
   },
@@ -257,7 +266,8 @@
       "_check.js",
       "src/main.tsx",
       "_Page.js",
-      "_HabitList.js"
+      "_HabitList.js",
+      "_DotNumber.js"
     ]
   },
   "src/pages/Settings.tsx": {
@@ -281,7 +291,8 @@
       "_brand.js",
       "src/main.tsx",
       "_Choice.js",
-      "_Page.js"
+      "_Page.js",
+      "_DotNumber.js"
     ]
   },
   "src/pages/Training.tsx": {
@@ -298,6 +309,7 @@
       "_useDebounced.js",
       "_Choice.js",
       "_Page.js",
+      "_DotNumber.js",
       "_icons.js"
     ]
   },

@@ -215,7 +215,6 @@ export const en = {
   "budget.over": "Over the week's budget",
   "budget.of": "of {n} kcal",
   "budget.today": "Today: up to {n} kcal",
-  "budget.onPlan": "As planned for today.",
   "budget.less": "{n} kcal less than planned, to even out the earlier days.",
   "budget.extra": "{n} kcal more than planned: the earlier days left room.",
   "budget.dayPlan": "plan {n}",

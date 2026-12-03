@@ -6,10 +6,11 @@ import type { SportActivity } from "../../api/types";
 import { SportIcon } from "../../design/icons";
 import { useT } from "../../i18n";
 import type { TKey } from "../../i18n/en";
-import { dateText, isoDay, longDay, num, parseDay, parseDecimal, splitMinutes } from "../../lib/format";
+import { capitalize, dateText, isoDay, longDay, num, parseDay, parseDecimal, splitMinutes } from "../../lib/format";
 import { toast } from "../../lib/toast";
 import { Button, IconButton } from "../../ui/Button";
 import { Bars } from "../../ui/Chart";
+import { DotNumber } from "../../ui/DotNumber";
 import { Empty, ErrorNote, Skeleton, SkeletonRows } from "../../ui/Feedback";
 import { TextField } from "../../ui/Field";
 import { Group, Panel, Row, Section, Stat } from "../../ui/Layout";
@@ -209,17 +210,28 @@ export function SportTab({ sport }: { sport: string }) {
         <>
           <Section title={t("training.sport.thisWeek")}>
             <Panel className="grid gap-5">
-              <div className="flex flex-wrap gap-x-10 gap-y-4">
-                <Stat value={thisWeek?.sessions || "—"} label={t("training.sport.sessions")} />
-                <Stat value={thisWeek?.sessions ? duration(thisWeek.minutes) : "—"} label={t("training.sport.time")} />
-                {data.has_distance && (
-                  <Stat
-                    value={thisWeek?.distance_km ? num(thisWeek.distance_km, 1) : "—"}
-                    unit={thisWeek?.distance_km ? t("unit.km") : undefined}
-                    label={t("training.sport.distanceLabel")}
-                  />
-                )}
-              </div>
+              {thisWeek?.sessions ? (
+                <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+                  {thisWeek.distance_km ? (
+                    <div>
+                      <span className="flex items-end gap-2">
+                        <DotNumber value={num(thisWeek.distance_km, 1)} height={44} />
+                        <span className="text-sm text-muted">{t("unit.km")}</span>
+                      </span>
+                      <p className="mt-2 text-sm text-muted">{t("training.sport.distanceLabel")}</p>
+                    </div>
+                  ) : (
+                    <div>
+                      <DotNumber value={`${Math.floor(thisWeek.minutes / 60)}:${String(thisWeek.minutes % 60).padStart(2, "0")}`} height={44} />
+                      <p className="mt-2 text-sm text-muted">{t("training.sport.time")}</p>
+                    </div>
+                  )}
+                  <Stat value={thisWeek.sessions} label={t("training.sport.sessions")} />
+                  {thisWeek.distance_km ? <Stat value={duration(thisWeek.minutes)} label={t("training.sport.time")} /> : null}
+                </div>
+              ) : (
+                <p className="text-sm text-muted">{capitalize(t("training.sport.noSessions"))}</p>
+              )}
               <div>
                 <p className="mb-2 text-sm text-muted">{t(byDistance ? "training.sport.chartDistance" : "training.sport.chartTime")}</p>
                 <Bars data={bars} label={t(byDistance ? "training.sport.chartDistance" : "training.sport.chartTime")} />

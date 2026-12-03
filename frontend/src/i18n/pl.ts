@@ -231,7 +231,6 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "budget.over": "Ponad budżet tygodnia",
   "budget.of": "z {n} kcal",
   "budget.today": "Dziś: do {n} kcal",
-  "budget.onPlan": "Tyle, ile zaplanowano na dziś.",
   "budget.less": "O {n} kcal mniej niż w planie, by wyrównać wcześniejsze dni.",
   "budget.extra": "O {n} kcal więcej niż w planie: wcześniejsze dni zostawiły zapas.",
   "budget.dayPlan": "plan {n}",

@@ -8,6 +8,7 @@ import { isoDay, longDay, num, parseDay, weekdayLetter, weekdayNames } from "../
 import { cn } from "../../lib/cn";
 import { Button } from "../../ui/Button";
 import { Bars, Progress, type BarDatum } from "../../ui/Chart";
+import { DotNumber } from "../../ui/DotNumber";
 import { Chips } from "../../ui/Choice";
 import { Section } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
@@ -132,8 +133,9 @@ export function WeekBudget({ onPick }: { onPick: (date: string) => void }) {
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm text-muted">{t(over ? "budget.over" : "budget.left")}</p>
-            <p className="figure text-2xl font-semibold">
-              {num(Math.abs(budget.left), 0)} <span className="text-base font-normal text-muted">{t("unit.kcal")}</span>
+            <p className="mt-1.5 flex items-end gap-2">
+              <DotNumber value={num(Math.abs(budget.left), 0)} height={32} tone={over ? "warn" : undefined} />
+              <span className="text-sm text-muted">{t("unit.kcal")}</span>
             </p>
           </div>
           <p className="shrink-0 text-right text-sm text-muted">{t("budget.of", { n: num(budget.total, 0) })}</p>
@@ -141,9 +143,9 @@ export function WeekBudget({ onPick }: { onPick: (date: string) => void }) {
         <Progress value={(budget.total - budget.left) / budget.total} label={t("budget.title")} tone={over ? "warn" : "nutrition"} />
         <div>
           <p className="font-medium">{t("budget.today", { n: num(budget.today.target, 0) })}</p>
-          <p className="mt-0.5 text-sm text-muted">
-            {Math.abs(shift) < 10 ? t("budget.onPlan") : t(shift < 0 ? "budget.less" : "budget.extra", { n: num(Math.abs(shift), 0) })}
-          </p>
+          {Math.abs(shift) >= 10 && (
+            <p className="mt-0.5 text-sm text-muted">{t(shift < 0 ? "budget.less" : "budget.extra", { n: num(Math.abs(shift), 0) })}</p>
+          )}
         </div>
         {logged && (
           <div className="border-t border-rule pt-4">

@@ -4,7 +4,7 @@ import { Navigate } from "react-router";
 import { SportIcon } from "../design/icons";
 import { figure, line } from "../design/icons/kit";
 import { SPORT_ICONS } from "../design/icons/sports";
-import { DotNumber, OptionCard, Ruler, UnitSwitch, Wheel } from "../features/onboarding/controls";
+import { OptionCard, Ruler, UnitSwitch, Wheel } from "../features/onboarding/controls";
 import "../features/onboarding/onboarding.css";
 import {
   ACTIVITIES,
@@ -36,6 +36,7 @@ import { num, weekdayNames } from "../lib/format";
 import { useTitle } from "../lib/useTitle";
 import { brand } from "../brand";
 import { buttonClass } from "../ui/Button";
+import { DotNumber } from "../ui/DotNumber";
 
 const STEPS = ["welcome", "goal", "sex", "age", "height", "weight", "activity", "sports", "workouts", "steps", "budget", "split", "loading", "result"] as const;
 type Step = (typeof STEPS)[number];

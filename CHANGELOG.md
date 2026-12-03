@@ -7,6 +7,19 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.0] - 2026-12-03
+
+### Changed
+
+- The main number of each page is a large dot-matrix figure with less text
+  around it: the day's calories in Nutrition, what is left of the week's
+  budget (in the warning colour when it is over), sleep hours and minutes in
+  Recovery, the daily average in Steps, and the week's distance or time on a
+  sport tab.
+- The week's budget mentions the day's plan only when it differs from the
+  usual day by 10 kcal or more.
+- Steps show their figures in two columns on a phone, so the labels fit.
+
 ## [0.8.0] - 2026-12-03
 
 ### Added

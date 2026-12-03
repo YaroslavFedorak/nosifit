@@ -4,6 +4,7 @@ import { useT } from "../../i18n";
 import { cn } from "../../lib/cn";
 import { num, ratio } from "../../lib/format";
 import { Progress } from "../../ui/Chart";
+import { DotNumber } from "../../ui/DotNumber";
 
 function Macro({ label, value, goal }: { label: string; value: number; goal: number }) {
   const { t } = useT();
@@ -52,9 +53,9 @@ export function DaySummary({ day, className }: { day: DiaryDay; className?: stri
   return (
     <div data-tone="nutrition" className={className}>
       <div className="flex items-end justify-between gap-4">
-        <p>
-          <span className="figure text-figure text-ink">{num(day.kcal, 0)}</span>
-          <span className="ml-1.5 text-sm text-muted">{day.hasGoals ? t("food.kcalOfGoal", { goal: num(day.kcalGoal, 0) }) : t("unit.kcal")}</span>
+        <p className="flex flex-wrap items-end gap-x-2 gap-y-1">
+          <DotNumber value={num(day.kcal, 0)} height={40} />
+          <span className="text-sm text-muted">{day.hasGoals ? t("food.kcalOfGoal", { goal: num(day.kcalGoal, 0) }) : t("unit.kcal")}</span>
         </p>
         {day.hasGoals && (
           <p className={cn("pb-1 text-right text-sm", left < 0 ? "text-warn" : "text-ink-2")}>
