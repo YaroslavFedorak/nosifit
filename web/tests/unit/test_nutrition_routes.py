@@ -30,7 +30,7 @@ def nutrition_rules(app):
 
 def test_every_nutrition_route_requires_signing_in(app, client):
     rules = nutrition_rules(app)
-    assert len(rules) == 40
+    assert len(rules) == 41
 
     values = {"date_string": "2026-01-01", "code": "4006381333931"}
     for rule, methods in rules:
