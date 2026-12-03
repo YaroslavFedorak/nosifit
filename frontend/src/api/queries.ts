@@ -24,6 +24,7 @@ import type {
   RecoveryDayDetails,
   RecoveryHeatmapDay,
   RecoverySnapshot,
+  Reminders,
   SportActivities,
   StepsRange,
   TrainingDayDetails,
@@ -196,6 +197,8 @@ export const nutritionStatsQuery = (days = 7) =>
     queryFn: () => api.get<NutritionStats>(`/api/nutrition/stats?days=${days}`),
   });
 export const useNutritionStats = (days = 7) => useQuery(nutritionStatsQuery(days));
+
+export const useReminders = () => useQuery({ queryKey: ["account", "reminders"], queryFn: () => api.get<Reminders>("/api/reminders") });
 
 export const useWeekBudget = () =>
   useQuery({ queryKey: ["nutrition", "budget"], queryFn: () => api.get<WeekBudget>("/api/nutrition/budget") });

@@ -290,6 +290,9 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
     today = clock.today().isoformat()
     check.call("steps_api.set_steps", path=f"{SERVER_URL}/steps/{today}", body={"steps": 8400})
     check.call("steps_api.get_steps")
+    check.call("reminders_api.save_reminder", path=f"{SERVER_URL}/reminders/weigh_in",
+               body={"enabled": True, "time": "07:30", "days": [0, 2, 4], "locale": "en"})
+    check.call("reminders_api.get_reminders")
 
     check.call("recovery.get_habits_list")
     check.call("recovery.get_snapshot", path=f"{SERVER_URL}/recovery/snapshot/{user.id}",

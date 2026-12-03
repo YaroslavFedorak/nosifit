@@ -4,7 +4,7 @@ import { useSaveBigDays } from "../../api/mutations";
 import { useWeekBudget } from "../../api/queries";
 import type { WeekBudget as Budget } from "../../api/types";
 import { useT } from "../../i18n";
-import { addDays, capitalize, dateText, isoDay, longDay, num, parseDay, weekdayLetter } from "../../lib/format";
+import { isoDay, longDay, num, parseDay, weekdayLetter, weekdayNames } from "../../lib/format";
 import { cn } from "../../lib/cn";
 import { Button } from "../../ui/Button";
 import { Bars, Progress, type BarDatum } from "../../ui/Chart";
@@ -23,7 +23,7 @@ function SplitSheet({ budget, onClose }: { budget: Extract<Budget, { available: 
   const save = useSaveBigDays();
   const [split, setSplit] = useState<Split>(budget.big_days.length ? "more" : "even");
   const [days, setDays] = useState<number[]>(budget.big_days.length ? budget.big_days : [5]);
-  const monday = parseDay(budget.from);
+  const names = weekdayNames(locale);
   const daily = Math.round(budget.total / 7);
   const chosen = split === "more" ? days : [];
   const valid = split === "even" || (days.length > 0 && days.length < 7);
@@ -71,10 +71,10 @@ function SplitSheet({ budget, onClose }: { budget: Extract<Budget, { available: 
                     onClick={() => toggle(day)}
                     className={cn(
                       "press min-h-control rounded-control border text-sm font-medium",
-                      on ? "border-tone-soft bg-tone-soft text-ink" : "border-rule text-ink-2 hover:bg-paper-3",
+                      on ? "border-tone bg-tone-soft text-ink" : "border-rule text-ink-2 hover:bg-paper-3",
                     )}
                   >
-                    {capitalize(dateText(locale, addDays(monday, day), { weekday: "short" }))}
+                    {names[day]}
                   </button>
                 );
               })}

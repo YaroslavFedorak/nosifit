@@ -59,6 +59,7 @@ TAGS = {
     "training_api": "training",
     "sports_api": "sports",
     "steps_api": "steps",
+    "reminders_api": "reminders",
     "consent_api": "consent",
 }
 
@@ -167,6 +168,13 @@ SCHEMAS = {
         unknown_days=INT,
         today=obj(["date", "plan", "target", "eaten"], date=DATE, plan=INT, target=INT, eaten=nullable(INT)),
         days=arr(obj(["date", "plan", "eaten"], date=DATE, plan=INT, eaten=nullable(INT))),
+    ),
+    "Reminder": obj(["enabled", "time", "days"], enabled=BOOL, time=STR, days=arr(INT)),
+    "Reminders": obj(
+        ["telegram", "weigh_in"],
+        # Whether the bot can reach the person: Telegram connected and not logged out of the bot.
+        telegram=BOOL,
+        weigh_in=ref("Reminder"),
     ),
     "StepsDay": obj(["date", "steps"], date=DATE, steps=nullable(INT)),
     "StepsRange": obj(
@@ -387,6 +395,16 @@ OPERATIONS = {
     "nutrition_api.api_budget": {
         "summary": "This week's calories as one budget: each day's share, what was eaten and today's share.",
         "response": ref("WeekBudget"),
+    },
+    "reminders_api.get_reminders": {
+        "summary": "The Telegram reminders and whether the bot can reach the person.",
+        "response": ref("Reminders"),
+    },
+    "reminders_api.save_reminder": {
+        "summary": "Turn a reminder (weigh_in) on or off: local time HH:MM, weekdays 0 = Monday.",
+        "request": obj(["enabled", "time", "days"], enabled=BOOL, time=STR, days=arr(INT), locale=STR),
+        "response": ref("Reminder"),
+        "errors": [400],
     },
     "steps_api.get_steps": {
         "summary": "Daily steps between from and to (default: the last seven days), with totals and the goal.",

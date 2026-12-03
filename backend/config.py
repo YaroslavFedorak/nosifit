@@ -117,6 +117,8 @@ class Config:
     TELEGRAM_BOT_API_SECRET = os.getenv("TELEGRAM_BOT_API_SECRET") or None
     # Bot username without "@", for the "Connect Telegram" button (optional).
     TELEGRAM_BOT_USERNAME = (os.getenv("TELEGRAM_BOT_USERNAME") or "").lstrip("@") or None
+    # Only for the reminders the web process sends (reminder_service); without it none go out.
+    TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or None
     TELEGRAM_LINK_TOKEN_TTL = int(os.getenv("TELEGRAM_LINK_TOKEN_TTL", "600"))
 
     # Canonical address used in emailed links. Building them from the

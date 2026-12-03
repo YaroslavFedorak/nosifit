@@ -263,6 +263,20 @@ export interface NutritionStats {
   weight_trend_detail?: { change_kg?: number | null };
 }
 
+export interface ReminderSettings {
+  enabled: boolean;
+  /** Local time, HH:MM. */
+  time: string;
+  /** Weekdays, 0 = Monday. */
+  days: number[];
+}
+
+export interface Reminders {
+  /** Whether the bot can reach the person: Telegram connected and not logged out of the bot. */
+  telegram: boolean;
+  weigh_in: ReminderSettings;
+}
+
 export interface BudgetDay {
   date: string;
   plan: number;
