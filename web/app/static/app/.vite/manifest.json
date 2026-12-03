@@ -11,7 +11,8 @@
     "file": "assets/Choice.js",
     "name": "Choice",
     "imports": [
-      "_brand.js"
+      "_brand.js",
+      "_check.js"
     ]
   },
   "_Chrome.js": {
@@ -26,8 +27,8 @@
     "name": "HabitList",
     "imports": [
       "_brand.js",
-      "_Choice.js",
-      "src/main.tsx"
+      "src/main.tsx",
+      "_Choice.js"
     ]
   },
   "_Page.js": {
@@ -47,6 +48,20 @@
       "src/i18n/uk.ts",
       "src/i18n/pl.ts",
       "src/i18n/ru.ts"
+    ]
+  },
+  "_check.js": {
+    "file": "assets/check.js",
+    "name": "check",
+    "imports": [
+      "_brand.js"
+    ]
+  },
+  "_icons.js": {
+    "file": "assets/icons.js",
+    "name": "icons",
+    "imports": [
+      "_brand.js"
     ]
   },
   "_search.js": {
@@ -96,11 +111,12 @@
     "isDynamicEntry": true,
     "imports": [
       "_brand.js",
-      "_Choice.js",
+      "_check.js",
       "_units.js",
       "_search.js",
       "src/main.tsx",
-      "_useDebounced.js"
+      "_useDebounced.js",
+      "_Choice.js"
     ]
   },
   "src/i18n/en.ts": {
@@ -144,7 +160,8 @@
       "src/pages/Profile.tsx",
       "src/pages/Settings.tsx",
       "src/pages/Landing.tsx",
-      "src/pages/HowItWorks.tsx"
+      "src/pages/HowItWorks.tsx",
+      "src/pages/Onboarding.tsx"
     ],
     "assets": [
       "assets/inter-cyrillic-opsz-normal.woff2",
@@ -202,6 +219,19 @@
       "_Page.js"
     ]
   },
+  "src/pages/Onboarding.tsx": {
+    "file": "assets/Onboarding.js",
+    "name": "Onboarding",
+    "src": "src/pages/Onboarding.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_brand.js",
+      "_check.js",
+      "src/main.tsx",
+      "_useTitle.js",
+      "_icons.js"
+    ]
+  },
   "src/pages/Profile.tsx": {
     "file": "assets/Profile.js",
     "name": "Profile",
@@ -209,8 +239,8 @@
     "isDynamicEntry": true,
     "imports": [
       "_brand.js",
-      "_Choice.js",
       "src/main.tsx",
+      "_Choice.js",
       "_Page.js"
     ]
   },
@@ -222,7 +252,7 @@
     "imports": [
       "_brand.js",
       "_Calendar.js",
-      "_Choice.js",
+      "_check.js",
       "src/main.tsx",
       "_Page.js",
       "_HabitList.js"
@@ -235,8 +265,8 @@
     "isDynamicEntry": true,
     "imports": [
       "_brand.js",
-      "_Choice.js",
       "src/main.tsx",
+      "_Choice.js",
       "_Page.js"
     ]
   },
@@ -248,11 +278,13 @@
     "imports": [
       "_brand.js",
       "_Calendar.js",
-      "_Choice.js",
+      "_check.js",
       "_search.js",
       "src/main.tsx",
       "_useDebounced.js",
-      "_Page.js"
+      "_Choice.js",
+      "_Page.js",
+      "_icons.js"
     ]
   },
   "style.css": {

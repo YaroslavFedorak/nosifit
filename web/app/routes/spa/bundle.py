@@ -29,6 +29,7 @@ ENTRY = "src/main.tsx"
 PAGE_MODULES = {
     "welcome": "src/pages/Landing.tsx",
     "how-it-works": "src/pages/HowItWorks.tsx",
+    "start": "src/pages/Onboarding.tsx",
     "dashboard": "src/pages/Dashboard.tsx",
     "nutrition": "src/pages/Nutrition.tsx",
     "training": "src/pages/Training.tsx",

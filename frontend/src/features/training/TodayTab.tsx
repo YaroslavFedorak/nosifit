@@ -17,6 +17,7 @@ import { ExercisePicker } from "./ExercisePicker";
 import { ExerciseSheet } from "./ExerciseSheet";
 import { WorkoutPlayer, type PlayerItem } from "./WorkoutPlayer";
 import { planLabel, setsLabel, useWorkout } from "./useWorkout";
+import { ExerciseBadge } from "./ExerciseBadge";
 
 /** The plan's exercises with what is already logged today folded in, so a workout can be resumed. */
 function resume(planned: PlanEntry[], logged: LoggedExercise[]): PlayerItem[] {
@@ -76,8 +77,9 @@ function Suggestions({ taken, busy, onAdd }: { taken: Set<string>; busy: boolean
       {exercises.length > 0 && (
         <Group>
           {exercises.map((item) => (
-            <div key={item.slug} className="flex items-center">
-              <div className="min-w-0 flex-1 px-4 py-2.5">
+            <div key={item.slug} className="flex items-center gap-3 pl-4">
+              <ExerciseBadge slug={item.slug} />
+              <div className="min-w-0 flex-1 py-2.5">
                 <p className="truncate font-medium">{text.exercise(item.slug, item.exercise)}</p>
                 <p className="truncate text-sm text-muted">
                   {planLabel(item, t)}, {item.target_muscles.slice(0, 2).map((muscle) => text.muscle(muscle).toLocaleLowerCase()).join(", ")}
@@ -153,6 +155,7 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
               {exercises.map((exercise) => (
                 <Row
                   key={exercise.id}
+                  leading={<ExerciseBadge slug={exercise.slug} />}
                   title={text.exercise(exercise.slug, exercise.name)}
                   subtitle={setsLabel(exercise, t)}
                   chevron
@@ -181,7 +184,7 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
             </div>
             <Group className="mt-6">
               {planned.map((entry) => (
-                <Row key={String(entry.exercise.id)} title={text.exercise(entry.exercise.slug, entry.exercise.name)} trailing={<span className="figure font-normal">{planLabel(entry, t)}</span>} />
+                <Row key={String(entry.exercise.id)} leading={<ExerciseBadge slug={entry.exercise.slug} />} title={text.exercise(entry.exercise.slug, entry.exercise.name)} trailing={<span className="figure font-normal">{planLabel(entry, t)}</span>} />
               ))}
             </Group>
           </section>

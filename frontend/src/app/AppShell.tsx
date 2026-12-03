@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 import { LogProvider } from "../features/log/LogProvider";
+import { useSendAnswers } from "../features/onboarding/useSendAnswers";
 import { useT } from "../i18n";
 import { ServerTextProvider } from "../i18n/server";
 import { ToastHost } from "../ui/Feedback";
@@ -15,6 +16,7 @@ import { TabBar } from "./TabBar";
 export function AppShell() {
   const { t } = useT();
   const { pathname } = useLocation();
+  useSendAnswers();
 
   useEffect(() => {
     window.scrollTo(0, 0);

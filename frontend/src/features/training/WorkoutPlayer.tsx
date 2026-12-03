@@ -13,6 +13,7 @@ import { Stat } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
 import { ExercisePicker } from "./ExercisePicker";
 import { setLabel } from "./useWorkout";
+import { ExerciseBadge } from "./ExerciseBadge";
 
 export interface PlayerItem {
   exercise: LoggedExercise;
@@ -212,8 +213,13 @@ export function WorkoutPlayer({
               />
             ))}
           </div>
-          <p className="mt-3 text-sm text-muted">{t("player.position", { n: index + 1, total: items.length })}</p>
-          <h3 className="mt-1 text-xl">{name}</h3>
+          <div className="mt-3 flex items-center gap-4">
+            <ExerciseBadge slug={item?.exercise.slug} large />
+            <div className="min-w-0">
+              <p className="text-sm text-muted">{t("player.position", { n: index + 1, total: items.length })}</p>
+              <h3 className="mt-1 text-xl">{name}</h3>
+            </div>
+          </div>
         </div>
 
         {current ? (

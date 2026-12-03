@@ -58,6 +58,19 @@ _ACTIVITY_LABELS = {
 
 WORKOUTS_PER_WEEK = tuple(range(0, 8))
 
+# The sports a person may pick in the onboarding (frontend/src/features/onboarding/plan.ts).
+SPORTS = (
+    "free", "strength", "functional", "hiit", "climb",
+    "run", "walk", "cycle", "hike", "ski", "skate",
+    "swim", "row",
+    "football", "basketball", "volleyball", "handball",
+    "tennis", "padel", "badminton", "tabletennis",
+    "boxing", "martial",
+    "yoga", "stretch", "dance",
+)
+
+STEPS_GOAL_RANGE = (1000, 50000)
+
 
 def normalize_goal(value):
     """The canonical goal for a stored one; unknown values come back as they are."""

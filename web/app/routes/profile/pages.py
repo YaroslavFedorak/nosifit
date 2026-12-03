@@ -41,6 +41,8 @@ def account_summary(user) -> dict:
             "goal": normalize_goal(getattr(profile, "goal", None)),
             "experience": normalize_experience(getattr(profile, "experience", None)),
             "workouts_per_week": getattr(profile, "workouts_per_week", None),
+            "steps_goal": getattr(profile, "steps_goal", None),
+            "sports": [sport for sport in (getattr(profile, "sports", None) or "").split(",") if sport],
             "training_location": getattr(profile, "training_location", None),
             "wants_nutrition": bool(getattr(profile, "wants_nutrition", True)),
             "wants_recovery": bool(getattr(profile, "wants_recovery", True)),

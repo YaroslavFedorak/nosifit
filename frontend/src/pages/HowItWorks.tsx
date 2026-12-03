@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useT } from "../i18n";
 import type { TKey } from "../i18n/en";
 import { bootstrap } from "../lib/bootstrap";
@@ -96,9 +97,9 @@ function Content() {
           {t("hw.cta.demo")}
         </a>
         {!bootstrap.user && (
-          <a href="/auth/register" className={buttonClass({ size: "lg" })}>
+          <Link to="/start" className={buttonClass({ size: "lg" })}>
             {t("hw.cta.signup")}
-          </a>
+          </Link>
         )}
       </div>
     </div>

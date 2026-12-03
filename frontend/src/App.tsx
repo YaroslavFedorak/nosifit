@@ -13,6 +13,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Landing = lazy(() => import("./pages/Landing"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
 
 function PageFallback() {
   return (
@@ -39,6 +40,7 @@ export function App() {
       <Routes>
         <Route index element={<Navigate to={bootstrap.user ? "/dashboard" : "/welcome"} replace />} />
         <Route path="welcome" element={<Landing />} />
+        <Route path="start" element={<Onboarding />} />
         <Route element={<HowItWorksFrame />}>
           <Route path="how-it-works" element={<HowItWorks />} />
         </Route>

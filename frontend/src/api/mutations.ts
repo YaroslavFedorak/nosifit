@@ -269,7 +269,7 @@ export function useRemoveHabit() {
 
 /* Account */
 
-export type ProfileInput = Omit<AccountProfile, "wants_nutrition" | "wants_recovery"> & { username: string };
+export type ProfileInput = Omit<AccountProfile, "wants_nutrition" | "wants_recovery" | "steps_goal" | "sports"> & { username: string };
 
 const text = (value: string | number | null): string => (value == null ? "" : String(value));
 

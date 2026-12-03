@@ -14,6 +14,7 @@ import { Chips, type Option } from "../../ui/Choice";
 import { Empty, SkeletonRows } from "../../ui/Feedback";
 import { controlClass } from "../../ui/Field";
 import { Sheet } from "../../ui/Sheet";
+import { ExerciseBadge } from "./ExerciseBadge";
 
 /** The groups people look for exercises by; the catalog knows more muscles than a filter needs. */
 const GROUPS = ["chest", "lats", "upper-back", "shoulders", "biceps", "triceps", "abs", "glutes", "quads", "hamstrings", "calves"] as const;
@@ -169,6 +170,7 @@ export function ExercisePicker({
                     }}
                     className="flex min-h-[3.25rem] w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 ease-out hover:bg-paper-3 disabled:cursor-not-allowed"
                   >
+                    <ExerciseBadge slug={option.slug} />
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate font-medium", added && !undoable && "text-muted")}>{text.exercise(option.slug, option.name)}</span>
                       {last && <span className="block truncate text-sm text-muted">{last}</span>}

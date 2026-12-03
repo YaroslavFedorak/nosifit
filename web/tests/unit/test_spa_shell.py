@@ -19,7 +19,7 @@ def _bootstrap(response):
 
 
 def test_public_pages_render_the_shell_for_visitors(client):
-    for path in ("/app/welcome", "/app/how-it-works"):
+    for path in ("/app/welcome", "/app/how-it-works", "/app/start"):
         response = client.get(path)
         assert response.status_code == 200, path
         assert b'<div id="root"></div>' in response.data
@@ -162,3 +162,10 @@ def test_shell_hands_the_interface_the_app_version(client):
     data = _bootstrap(client.get("/app/welcome"))
     assert data["version"] == app_version()
     assert data["stage"] == release_stage()
+
+
+def test_signed_in_user_skips_the_onboarding(client, user):
+    _login(client, user)
+    response = client.get("/app/start")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/app/dashboard")

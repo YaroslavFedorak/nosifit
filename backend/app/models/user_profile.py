@@ -28,6 +28,11 @@ class UserProfile(db.Model):
     experience = db.Column(db.String(50))
     workouts_per_week = db.Column(db.Integer)
 
+    # From the onboarding before sign-up: a daily step goal and the chosen
+    # sports, as ids of profile_options.SPORTS joined by commas.
+    steps_goal = db.Column(db.Integer)
+    sports = db.Column(db.String(255))
+
     user = db.relationship("User", backref=db.backref("profile", uselist=False))
 
     def __repr__(self):

@@ -395,6 +395,8 @@ export interface AccountProfile {
   goal: string | null;
   experience: string | null;
   workouts_per_week: number | null;
+  steps_goal: number | null;
+  sports: string[];
   training_location: string | null;
   wants_nutrition: boolean;
   wants_recovery: boolean;

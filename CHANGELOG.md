@@ -7,6 +7,27 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-12-03
+
+### Added
+
+- A step-by-step start at `/app/start`, before any account: goal, sex, age,
+  height, weight, how active the week is, sports, workouts per week and a
+  daily step goal. A short "building your plan" screen leads to the plan:
+  calories, protein, fat and carbohydrate by the same formula the account
+  uses, the BMI and the chosen sports. Phone and desktop layouts.
+- The sign-up and "complete your profile" forms fill themselves from those
+  answers; after sign-in the step goal and the sports are saved to the
+  profile (`POST /profile/onboarding`, two new profile columns).
+- Every exercise in the catalogue (204) and every sport (26) has its own
+  icon, so variants such as diamond, archer and plain push-ups look
+  different. The icons show in the exercise picker, today's workout, the
+  plan and the workout player.
+
+### Changed
+
+- The landing page buttons lead to the new start instead of the sign-up form.
+
 ## [0.3.3] - 2026-12-03
 
 ### Security
