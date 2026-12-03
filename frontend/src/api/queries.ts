@@ -32,6 +32,7 @@ import type {
   TrainingSession,
   TrainingToday,
   WaterDay,
+  WeekBudget,
   WeeklyMuscle,
   WeightInfo,
 } from "./types";
@@ -195,6 +196,9 @@ export const nutritionStatsQuery = (days = 7) =>
     queryFn: () => api.get<NutritionStats>(`/api/nutrition/stats?days=${days}`),
   });
 export const useNutritionStats = (days = 7) => useQuery(nutritionStatsQuery(days));
+
+export const useWeekBudget = () =>
+  useQuery({ queryKey: ["nutrition", "budget"], queryFn: () => api.get<WeekBudget>("/api/nutrition/budget") });
 
 export const useNutritionHeatmap = (enabled = true) =>
   useQuery({

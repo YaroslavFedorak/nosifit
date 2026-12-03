@@ -8,13 +8,16 @@ import { DotNumber, OptionCard, Ruler, UnitSwitch, Wheel } from "../features/onb
 import "../features/onboarding/onboarding.css";
 import {
   ACTIVITIES,
+  BIG_DAY_SHIFT,
   DEFAULT_ANSWERS,
+  KCAL_FLOOR,
   GOALS,
   LIMITS,
   SPORTS,
   SPORT_TONE,
   bmi,
   bmiBand,
+  chosenBigDays,
   loadAnswers,
   makePlan,
   saveAnswers,
@@ -29,12 +32,12 @@ import { useT } from "../i18n";
 import type { TKey } from "../i18n/en";
 import { bootstrap } from "../lib/bootstrap";
 import { cn } from "../lib/cn";
-import { num } from "../lib/format";
+import { capitalize, dateText, num } from "../lib/format";
 import { useTitle } from "../lib/useTitle";
 import { brand } from "../brand";
 import { buttonClass } from "../ui/Button";
 
-const STEPS = ["welcome", "goal", "sex", "age", "height", "weight", "activity", "sports", "workouts", "steps", "loading", "result"] as const;
+const STEPS = ["welcome", "goal", "sex", "age", "height", "weight", "activity", "sports", "workouts", "steps", "budget", "split", "loading", "result"] as const;
 type Step = (typeof STEPS)[number];
 
 const LOADING_MS = 9000;
@@ -82,6 +85,8 @@ const STEP_TONE: Partial<Record<Step, string>> = {
   weight: "var(--color-nutrition)",
   workouts: "var(--color-training)",
   steps: "var(--color-training)",
+  budget: "var(--color-nutrition)",
+  split: "var(--color-nutrition)",
   result: "var(--color-nutrition)",
 };
 
@@ -90,8 +95,18 @@ function feetText(cm: number): string {
   return `${Math.floor(inches / 12)} ${inches % 12}`;
 }
 
+/** Short weekday names from Monday; 1 January 2024 was a Monday. */
+function useWeekdays(): string[] {
+  const { locale } = useT();
+  return useMemo(
+    () => Array.from({ length: 7 }, (_, day) => capitalize(dateText(locale, new Date(2024, 0, 1 + day), { weekday: "short" }))),
+    [locale],
+  );
+}
+
 export default function Onboarding() {
   const { t } = useT();
+  const weekdays = useWeekdays();
   useTitle(t("ob.title"));
   const [answers, setAnswers] = useState<Answers>(() => loadAnswers() ?? DEFAULT_ANSWERS);
   const [index, setIndex] = useState(0);
@@ -366,6 +381,85 @@ export default function Onboarding() {
           ),
           foot: next(),
         };
+      case "budget": {
+        const kcal = makePlan(answers).kcal;
+        return {
+          title: t("ob.budget.title"),
+          body: (
+            <>
+              <div className="rounded-[20px] border border-rule bg-paper-2 p-[18px]">
+                <div className="grid grid-cols-7 gap-1.5 text-center">
+                  {weekdays.map((name) => (
+                    <div key={name} className="rounded-xl bg-paper-3 px-0.5 py-2">
+                      <p className="figure text-xs font-semibold">{num(kcal, 0)}</p>
+                      <p className="mt-0.5 text-xs text-muted">{name}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 border-t border-rule pt-4 text-center">
+                  <DotNumber value={num(kcal * 7, 0)} height={52} className="justify-center" />
+                  <p className="mt-1.5 font-medium text-muted">{t("ob.budget.week")}</p>
+                </div>
+              </div>
+              <p className="text-center text-sm text-muted">{t("ob.budget.text")}</p>
+            </>
+          ),
+          foot: next(),
+        };
+      }
+      case "split": {
+        const kcal = makePlan(answers).kcal;
+        const days = answers.bigDays;
+        const give = Math.min(BIG_DAY_SHIFT, Math.max(0, kcal - KCAL_FLOOR));
+        const big = days.length ? Math.round(kcal + (give * (7 - days.length)) / days.length) : kcal;
+        const toggleDay = (day: number) =>
+          set("bigDays", days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort((a, b) => a - b));
+        return {
+          title: t("budget.splitTitle"),
+          body: (
+            <>
+              <OptionCard
+                icon={<TrendIcon d="M4 9h16M4 15h16" />}
+                title={t("budget.splitEven")}
+                note={t("ob.split.evenNote", { n: num(kcal, 0) })}
+                selected={answers.split === "even"}
+                onClick={() => pickThenNext("split", "even")}
+              />
+              <OptionCard
+                icon={<TrendIcon d="M5 20V12M10 20V9M15 20V4M20 20V11" />}
+                title={t("budget.splitMore")}
+                note={t("ob.split.moreNote")}
+                selected={answers.split === "more"}
+                onClick={() => set("split", "more")}
+              />
+              {answers.split === "more" && (
+                <div className="rounded-[20px] border border-rule bg-paper-2 p-4">
+                  <p className="font-medium">{t("budget.whichDays")}</p>
+                  <div className="mt-3 grid grid-cols-7 gap-1.5">
+                    {weekdays.map((name, day) => (
+                      <button
+                        key={name}
+                        type="button"
+                        aria-pressed={days.includes(day)}
+                        onClick={() => toggleDay(day)}
+                        className="min-h-11 rounded-xl border border-rule text-sm font-medium text-ink-2 aria-pressed:border-tone aria-pressed:bg-tone-soft aria-pressed:text-ink"
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-sm text-muted" aria-live="polite">
+                    {chosenBigDays(answers).length
+                      ? t("budget.moreText", { big: num(big, 0), small: num(kcal - give, 0) })
+                      : t("budget.pickDays")}
+                  </p>
+                </div>
+              )}
+            </>
+          ),
+          foot: next("common.continue", !answers.split || (answers.split === "more" && chosenBigDays(answers).length === 0)),
+        };
+      }
       case "loading":
         return { title: t("ob.loading.title"), body: <Loading onDone={() => go(1)} /> };
       case "result":
@@ -506,7 +600,8 @@ function Result({ answers }: { answers: Answers }) {
     <div className="flex flex-col gap-2.5">
       <div className="rounded-[20px] border border-rule bg-paper-2 p-[18px] text-center">
         <p className="text-sm font-medium text-muted">{t("ob.result.kcal")}</p>
-        <DotNumber value={num(plan.kcal, 0)} height={52} className="my-2.5 justify-center" />
+        <DotNumber value={num(plan.kcal, 0)} height={52} className="mt-2.5 justify-center" />
+        <p className="mb-2.5 mt-1.5 text-sm text-muted">{t("ob.result.week", { n: num(plan.kcal * 7, 0) })}</p>
         <div className="mt-3 grid gap-2 text-left">
           {macro("ob.result.protein", plan.protein, 4, 0.45)}
           {macro("ob.result.fat", plan.fat, 9, 0.45)}
@@ -544,6 +639,7 @@ function Result({ answers }: { answers: Answers }) {
 
 function Summary({ answers, index }: { answers: Answers; index: number }) {
   const { t } = useT();
+  const weekdays = useWeekdays();
   const reached = (step: Step) => index > STEPS.indexOf(step);
   const rows: Array<[string, string]> = [];
   if (answers.goal) rows.push([t("ob.sum.goal"), t(`ob.goal.${answers.goal}`)]);
@@ -555,6 +651,10 @@ function Summary({ answers, index }: { answers: Answers; index: number }) {
   if (answers.sports.length) rows.push([t("ob.sum.sports"), answers.sports.map((sport) => t(`sport.${sport}`)).join(", ")]);
   if (reached("workouts")) rows.push([t("ob.sum.workouts"), String(answers.workouts)]);
   if (reached("steps")) rows.push([t("ob.sum.steps"), num(answers.steps, 0)]);
+  if (reached("split") && answers.split) {
+    const days = chosenBigDays(answers);
+    rows.push([t("budget.split"), days.length ? days.map((day) => weekdays[day]).join(", ") : t("budget.splitEven")]);
+  }
   if (reached("activity")) rows.push([t("ob.sum.kcal"), `${num(makePlan(answers).kcal, 0)} ${t("unit.kcal")}`]);
   return (
     <aside className="ob-aside" aria-label={t("ob.sum.title")}>

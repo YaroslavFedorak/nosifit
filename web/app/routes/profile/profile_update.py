@@ -122,8 +122,10 @@ def update_full():
 @profile_update_bp.route("/profile/onboarding", methods=["POST"])
 @login_required
 def save_onboarding():
-    """The step goal and sports picked before sign-up, sent once the account exists."""
+    """The step goal, sports and bigger days picked before sign-up or changed later."""
+    from backend.app.services.nutrition.budget_service import clean_big_days
     from backend.app.utils.profile_options import SPORTS, STEPS_GOAL_RANGE
+    from backend.app.utils.validation import ValidationError
     from web.app.routes.profile.pages import account_summary
 
     profile = current_user.profile
@@ -145,6 +147,11 @@ def save_onboarding():
         or any(sport not in SPORTS for sport in sports)
     ):
         return jsonify({"status": "error", "message": "sports"}), 400
+    if "big_days" in data:
+        try:
+            profile.big_days = clean_big_days(data["big_days"])
+        except ValidationError:
+            return jsonify({"status": "error", "message": "big_days"}), 400
 
     if steps is not None:
         profile.steps_goal = steps

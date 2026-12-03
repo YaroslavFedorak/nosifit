@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, render_template
 from flask_login import login_required, current_user
 
+from backend.app.services.nutrition.budget_service import big_days_of
 from backend.app.utils.profile_options import (
     ACTIVITIES,
     EXPERIENCES,
@@ -43,6 +44,7 @@ def account_summary(user) -> dict:
             "workouts_per_week": getattr(profile, "workouts_per_week", None),
             "steps_goal": getattr(profile, "steps_goal", None),
             "sports": [sport for sport in (getattr(profile, "sports", None) or "").split(",") if sport],
+            "big_days": big_days_of(profile),
             "training_location": getattr(profile, "training_location", None),
             "wants_nutrition": bool(getattr(profile, "wants_nutrition", True)),
             "wants_recovery": bool(getattr(profile, "wants_recovery", True)),

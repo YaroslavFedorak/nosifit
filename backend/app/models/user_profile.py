@@ -32,6 +32,9 @@ class UserProfile(db.Model):
     # sports, as ids of profile_options.SPORTS joined by commas.
     steps_goal = db.Column(db.Integer)
     sports = db.Column(db.String(255))
+    # Weekdays (0 = Monday) that get a bigger share of the week's calories,
+    # joined by commas; empty means every day gets the same.
+    big_days = db.Column(db.String(20))
 
     user = db.relationship("User", backref=db.backref("profile", uselist=False))
 
