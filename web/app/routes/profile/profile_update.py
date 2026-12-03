@@ -117,3 +117,39 @@ def update_full():
         return _answer("Не вдалося оновити профіль", "error", "save_failed", 500)
 
     return _answer("Профіль оновлено", "success", "ok")
+
+
+@profile_update_bp.route("/profile/onboarding", methods=["POST"])
+@login_required
+def save_onboarding():
+    """The step goal and sports picked before sign-up, sent once the account exists."""
+    from backend.app.utils.profile_options import SPORTS, STEPS_GOAL_RANGE
+    from web.app.routes.profile.pages import account_summary
+
+    profile = current_user.profile
+    if profile is None:
+        return jsonify({"status": "error", "message": "no_profile"}), 400
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"status": "error", "message": "invalid"}), 400
+
+    steps = data.get("steps_goal")
+    sports = data.get("sports")
+    low, high = STEPS_GOAL_RANGE
+    if steps is not None and (isinstance(steps, bool) or not isinstance(steps, int) or not low <= steps <= high):
+        return jsonify({"status": "error", "message": "steps_goal"}), 400
+    if sports is not None and (
+        not isinstance(sports, list)
+        or len(sports) > len(SPORTS)
+        or any(sport not in SPORTS for sport in sports)
+    ):
+        return jsonify({"status": "error", "message": "sports"}), 400
+
+    if steps is not None:
+        profile.steps_goal = steps
+    if sports is not None:
+        # Kept in the catalogue's order, each sport once.
+        profile.sports = ",".join(sport for sport in SPORTS if sport in sports) or None
+    db.session.commit()
+    return jsonify({"status": "ok", "account": account_summary(current_user)})

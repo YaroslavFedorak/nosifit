@@ -313,3 +313,37 @@ def test_profile_update_answers_json_when_asked(client, user):
     assert bad.status_code == 400
     assert bad.get_json() == {"status": "error", "message": "invalid_profile"}
 
+
+
+def _with_profile(user):
+    from backend.app.models.user_profile import UserProfile
+
+    db.session.add(UserProfile(user_id=user.id, training_location="home"))
+    db.session.commit()
+
+
+def test_onboarding_answers_reach_the_profile(client, user):
+    _with_profile(user)
+    login(client)
+
+    response = client.post("/profile/onboarding", json={"steps_goal": 9000, "sports": ["run", "football", "run"]})
+
+    assert response.status_code == 200
+    profile = response.get_json()["account"]["profile"]
+    assert profile["steps_goal"] == 9000
+    assert profile["sports"] == ["run", "football"]
+
+
+def test_onboarding_refuses_unknown_values(client, user):
+    _with_profile(user)
+    login(client)
+
+    for body in ({"steps_goal": 10}, {"steps_goal": True}, {"steps_goal": "9000"}, {"sports": ["chess"]}, {"sports": "run"}):
+        response = client.post("/profile/onboarding", json=body)
+        assert response.status_code == 400, body
+    assert client.post("/profile/onboarding", data="[]", content_type="application/json").status_code == 400
+
+
+def test_onboarding_requires_login(client):
+    response = client.post("/profile/onboarding", json={"steps_goal": 9000})
+    assert response.status_code in (302, 401)
