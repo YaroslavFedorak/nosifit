@@ -16,6 +16,7 @@ import { TextField, controlClass } from "../../ui/Field";
 import { Group, Row, Section } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
 import { ExercisePicker } from "./ExercisePicker";
+import { ExerciseBadge } from "./ExerciseBadge";
 
 /** Monday of some week: only the weekday names are read from these dates. */
 const MONDAY = new Date(2024, 0, 1);
@@ -82,7 +83,10 @@ function DayEditor({ plan, day, status, onClose }: { plan: Plan; day: Weekday; s
             const timed = isTimed(entry);
             return (
               <li key={`${entry.exercise.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-                <p className="min-w-0 flex-1 basis-40 font-medium">{text.exercise(entry.exercise.slug, entry.exercise.name)}</p>
+                <span className="flex min-w-0 flex-1 basis-40 items-center gap-3">
+                  <ExerciseBadge slug={entry.exercise.slug} />
+                  <p className="min-w-0 font-medium">{text.exercise(entry.exercise.slug, entry.exercise.name)}</p>
+                </span>
                 <div className="flex items-center gap-2">
                   <input
                     inputMode="numeric"
