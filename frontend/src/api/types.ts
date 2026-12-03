@@ -263,6 +263,28 @@ export interface NutritionStats {
   weight_trend_detail?: { change_kg?: number | null };
 }
 
+export interface BudgetDay {
+  date: string;
+  plan: number;
+  eaten: number | null;
+}
+
+/** This week's calories as one budget, Monday to Sunday. */
+export type WeekBudget =
+  | { available: false; big_days: number[] }
+  | {
+      available: true;
+      big_days: number[];
+      from: string;
+      to: string;
+      total: number;
+      eaten: number;
+      left: number;
+      unknown_days: number;
+      today: BudgetDay & { target: number };
+      days: BudgetDay[];
+    };
+
 export interface Product {
   id: number;
   name: string;
@@ -397,6 +419,7 @@ export interface AccountProfile {
   workouts_per_week: number | null;
   steps_goal: number | null;
   sports: string[];
+  big_days: number[];
   training_location: string | null;
   wants_nutrition: boolean;
   wants_recovery: boolean;

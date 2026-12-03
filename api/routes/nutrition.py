@@ -4,6 +4,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from api.responses import too_many_requests
+from backend.app.services.nutrition.budget_service import week_budget
 from backend.app.services.nutrition.barcode_service import (
     BarcodeLookupError,
     import_barcode_product,
@@ -724,6 +725,12 @@ def api_stats():
 
     days = max(1, min(days, 365))
     return jsonify(get_stats(current_user.id, days))
+
+
+@nutrition_api.get("/budget")
+@login_required
+def api_budget():
+    return jsonify(week_budget(current_user.id))
 
 
 @nutrition_api.get("/heatmap")

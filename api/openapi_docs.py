@@ -154,6 +154,20 @@ SCHEMAS = {
         kind=STR,
         status=STR,
     ),
+    "WeekBudget": obj(
+        ["available", "big_days"],
+        available=BOOL,
+        big_days=arr(INT),
+        **{"from": DATE},
+        to=DATE,
+        total=INT,
+        # Logged days only; "left" counts earlier days without entries as their plan.
+        eaten=INT,
+        left=INT,
+        unknown_days=INT,
+        today=obj(["date", "plan", "target", "eaten"], date=DATE, plan=INT, target=INT, eaten=nullable(INT)),
+        days=arr(obj(["date", "plan", "eaten"], date=DATE, plan=INT, eaten=nullable(INT))),
+    ),
     "StepsDay": obj(["date", "steps"], date=DATE, steps=nullable(INT)),
     "StepsRange": obj(
         ["from", "to", "goal", "days", "total", "average", "days_logged", "days_at_goal", "best"],
@@ -370,6 +384,10 @@ OPERATIONS = {
         "errors": [400],
     },
     "nutrition_api.api_get_weight": {"summary": "Latest body weight and BMI.", "response": ref("Weight")},
+    "nutrition_api.api_budget": {
+        "summary": "This week's calories as one budget: each day's share, what was eaten and today's share.",
+        "response": ref("WeekBudget"),
+    },
     "steps_api.get_steps": {
         "summary": "Daily steps between from and to (default: the last seven days), with totals and the goal.",
         "response": ref("StepsRange"),

@@ -76,6 +76,20 @@ export function useSaveStepsGoal() {
   });
 }
 
+/** The weekdays (0 = Monday) that get a bigger share of the week's calories. */
+export function useSaveBigDays() {
+  const client = useQueryClient();
+  const { t } = useT();
+  return useMutation({
+    mutationFn: (days: number[]) => api.post<{ status: string; account: AccountSummary }>("/profile/onboarding", { big_days: days }),
+    onSuccess: (data) => {
+      if (data?.account) client.setQueryData(["account"], data.account);
+      return refresh(client, "nutrition");
+    },
+    onError: () => toast(t("common.failed"), "error"),
+  });
+}
+
 /** The sports that get a tab in Training; saved on the profile. */
 export function useSaveSports() {
   const client = useQueryClient();
@@ -318,7 +332,7 @@ export function useRemoveHabit() {
 
 /* Account */
 
-export type ProfileInput = Omit<AccountProfile, "wants_nutrition" | "wants_recovery" | "steps_goal" | "sports"> & { username: string };
+export type ProfileInput = Omit<AccountProfile, "wants_nutrition" | "wants_recovery" | "steps_goal" | "sports" | "big_days"> & { username: string };
 
 const text = (value: string | number | null): string => (value == null ? "" : String(value));
 

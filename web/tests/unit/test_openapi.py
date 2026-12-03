@@ -240,6 +240,7 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
     check.call("nutrition_api.api_get_water")
     check.call("nutrition_api.api_update_weight", body={"weight": 70})
     check.call("nutrition_api.api_get_weight")
+    check.call("nutrition_api.api_budget")
     client.post("/api/v1/nutrition/products", json={"name": "Oat bar", "kcal_per_100g": 400, "protein_per_100g": 10,
                                                    "fat_per_100g": 15, "carbs_per_100g": 60})
     found = check.call("nutrition_api.api_products", query={"q": "Oat"})

@@ -217,6 +217,7 @@
       "_units.js",
       "_search.js",
       "src/main.tsx",
+      "_Choice.js",
       "_Page.js"
     ]
   },

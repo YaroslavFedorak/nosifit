@@ -12,6 +12,8 @@ export type Activity = (typeof ACTIVITIES)[number];
 
 export type Sex = "male" | "female";
 
+export type Split = "even" | "more";
+
 export const SPORT_GROUPS = [
   { tone: "training", sports: ["free", "strength", "functional", "hiit", "climb"] },
   { tone: "warn", sports: ["run", "walk", "cycle", "hike", "ski", "skate"] },
@@ -37,6 +39,9 @@ export interface Answers {
   sports: Sport[];
   workouts: number;
   steps: number;
+  split: Split | null;
+  /** Weekdays with a bigger share of the week's calories, 0 = Monday. */
+  bigDays: number[];
 }
 
 export const LIMITS = {
@@ -57,7 +62,17 @@ export const DEFAULT_ANSWERS: Answers = {
   sports: [],
   workouts: 3,
   steps: 8000,
+  split: null,
+  bigDays: [5],
 };
+
+/** Mirror BIG_DAY_SHIFT and KCAL_FLOOR in backend/app/services/nutrition/budget_service.py. */
+export const BIG_DAY_SHIFT = 150;
+export const KCAL_FLOOR = 1200;
+
+/** The bigger days to send, or none for an even week. */
+export const chosenBigDays = (answers: Answers): number[] =>
+  answers.split === "more" && answers.bigDays.length > 0 && answers.bigDays.length < 7 ? answers.bigDays : [];
 
 const ADJUSTMENT: Record<Goal, number> = { fat_loss: -0.15, maintenance: 0, muscle_gain: 0.1, recomposition: 0, strength: 0.05 };
 const PROTEIN: Record<Goal, number> = { fat_loss: 2.0, maintenance: 1.6, muscle_gain: 1.6, recomposition: 1.8, strength: 1.8 };
@@ -133,7 +148,13 @@ export function loadAnswers(): Answers | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw) as Partial<Answers>;
-    return { ...DEFAULT_ANSWERS, ...data, sports: Array.isArray(data.sports) ? data.sports.filter((s): s is Sport => SPORTS.includes(s as Sport)) : [] };
+    return {
+      ...DEFAULT_ANSWERS,
+      ...data,
+      sports: Array.isArray(data.sports) ? data.sports.filter((s): s is Sport => SPORTS.includes(s as Sport)) : [],
+      split: data.split === "even" || data.split === "more" ? data.split : null,
+      bigDays: Array.isArray(data.bigDays) ? [...new Set(data.bigDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b) : DEFAULT_ANSWERS.bigDays,
+    };
   } catch {
     return null;
   }

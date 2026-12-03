@@ -9,7 +9,8 @@ import { useLog } from "../features/log/LogProvider";
 import { DaySummary } from "../features/nutrition/DaySummary";
 import { MealList } from "../features/nutrition/MealList";
 import { WaterQuick } from "../features/nutrition/WaterQuick";
-import { WeekIntake } from "../features/nutrition/WeekIntake";
+import { WeekBudget } from "../features/nutrition/WeekBudget";
+import { WeightTrend } from "../features/nutrition/WeightTrend";
 import { useT } from "../i18n";
 import { useServerText } from "../i18n/server";
 import { addDays, isoDay, longDay, num, parseDay } from "../lib/format";
@@ -133,7 +134,8 @@ export default function Nutrition() {
               )}
             </div>
             <div className="order-4 space-y-8 empty:hidden">
-              <WeekIntake onPick={goTo} />
+              <WeekBudget onPick={goTo} />
+              <WeightTrend />
               {isToday && !empty && <Tips />}
             </div>
           </div>
