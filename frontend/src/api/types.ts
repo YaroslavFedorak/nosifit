@@ -455,3 +455,16 @@ export interface NewSportActivity {
   distance_km?: number;
   note?: string;
 }
+
+export interface StepsRange {
+  from: string;
+  to: string;
+  goal: number | null;
+  /** Only the days with a record: a day without one is unknown, not zero. */
+  days: Array<{ date: string; steps: number }>;
+  total: number;
+  average: number | null;
+  days_logged: number;
+  days_at_goal: number;
+  best: { date: string; steps: number } | null;
+}

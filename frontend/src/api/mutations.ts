@@ -22,7 +22,7 @@ import type {
   Weekday,
 } from "./types";
 
-type Root = "dashboard" | "training" | "nutrition" | "recovery" | "account";
+type Root = "dashboard" | "training" | "nutrition" | "recovery" | "account" | "steps";
 
 const refresh = (client: QueryClient, ...roots: Root[]): Promise<unknown> =>
   Promise.all(roots.map((root) => client.invalidateQueries({ queryKey: [root] })));
@@ -52,6 +52,27 @@ export function useDeleteSportActivity() {
   return useMutation({
     mutationFn: (id: number) => api.del(`/api/sports/activities/${id}`),
     ...useDefaults("training"),
+  });
+}
+
+/** One day's steps; 0 clears the day. */
+export function useSetSteps() {
+  return useMutation({
+    mutationFn: ({ date, steps }: { date: string; steps: number }) => api.put(`/api/steps/${date}`, { steps }),
+    ...useDefaults("steps"),
+  });
+}
+
+export function useSaveStepsGoal() {
+  const client = useQueryClient();
+  const { t } = useT();
+  return useMutation({
+    mutationFn: (goal: number) => api.post<{ status: string; account: AccountSummary }>("/profile/onboarding", { steps_goal: goal }),
+    onSuccess: (data) => {
+      if (data?.account) client.setQueryData(["account"], data.account);
+      return refresh(client, "steps");
+    },
+    onError: () => toast(t("common.failed"), "error"),
   });
 }
 

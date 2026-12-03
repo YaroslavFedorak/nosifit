@@ -20,7 +20,7 @@ spa_pages_bp = Blueprint("spa_pages", __name__, url_prefix="/app")
 
 # Pages anyone may open; the others need a signed-in user.
 PUBLIC_PAGES = frozenset({"welcome", "how-it-works", "start"})
-USER_PAGES = frozenset({"dashboard", "training", "nutrition", "recovery", "profile", "settings"})
+USER_PAGES = frozenset({"dashboard", "training", "nutrition", "recovery", "steps", "profile", "settings"})
 
 BUNDLE = os.path.join("app", "assets", "app.js")
 

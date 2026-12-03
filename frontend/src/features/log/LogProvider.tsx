@@ -2,6 +2,7 @@ import { createContext, lazy, Suspense, use, useCallback, useEffect, useMemo, us
 import type { MealCategory } from "../../api/types";
 import { WeightSheet } from "../nutrition/WeightSheet";
 import { SleepSheet } from "../recovery/SleepSheet";
+import { StepsSheet } from "../steps/StepsSheet";
 import { QuickLogSheet } from "./QuickLogSheet";
 
 // The food picker, with the barcode scanner and the product form, is the
@@ -24,7 +25,8 @@ export type LogRequest =
   | { kind: "menu" }
   | { kind: "food"; category?: MealCategory; date?: string; scan?: boolean }
   | { kind: "sleep" }
-  | { kind: "weight" };
+  | { kind: "weight" }
+  | { kind: "steps"; date?: string };
 
 interface LogApi {
   open: (request: LogRequest) => void;
@@ -57,6 +59,7 @@ export function LogProvider({ children }: { children: ReactNode }) {
       )}
       {request?.kind === "sleep" && <SleepSheet onClose={close} />}
       {request?.kind === "weight" && <WeightSheet onClose={close} />}
+      {request?.kind === "steps" && <StepsSheet date={request.date} onClose={close} />}
     </LogContext>
   );
 }
