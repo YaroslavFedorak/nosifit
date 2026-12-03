@@ -7,6 +7,27 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-12-03
+
+### Added
+
+- A weekly calorie budget. Nutrition shows the week's calories as one budget,
+  Monday to Sunday: what is left of it, today's share and each day's intake.
+  A day over its share is paid back by the days ahead and a day under leaves
+  them more; today's share stays within 20% of its plan and never goes below
+  1200 kcal. Days without entries count as planned.
+- More calories on chosen days. A few weekdays can get a bigger share; the
+  other days give up to 150 kcal each, so the week's total stays the same.
+  It is set on the Nutrition page and in two new onboarding steps, which
+  also show the plan's weekly calories.
+- `GET /api/nutrition/budget`, and `big_days` on `POST /profile/onboarding`
+  and in the account summary.
+
+### Changed
+
+- The seven-day calorie chart on Nutrition gives way to the week's budget;
+  the weight trend stays.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added
