@@ -7,6 +7,14 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.2] - 2026-12-04
+
+### Added
+
+- Your data is copied every day: the whole database is saved once a day,
+  checked by restoring it, and kept for 30 days, with one copy a month kept
+  for a year.
+
 ## [0.9.1] - 2026-12-04
 
 ### Fixed
