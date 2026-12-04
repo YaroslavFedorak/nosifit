@@ -112,6 +112,13 @@ class TelegramAuthClient:
             requests.Session(), "/api/telegram/logout", {"telegram_user_id": telegram_user_id}
         )
 
+    def reminder_off(self, telegram_user_id: int, kind: str) -> None:
+        self._post(
+            requests.Session(),
+            "/api/telegram/reminders/off",
+            {"telegram_user_id": telegram_user_id, "kind": kind, "language": current_language()},
+        )
+
     def register_start(self, user: TelegramUser, email: str) -> None:
         self._post(
             requests.Session(), "/api/telegram/register/start", {**user.payload(), "email": email}

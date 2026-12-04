@@ -4194,7 +4194,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "Turn a reminder (weigh_in) on or off: local time HH:MM, weekdays 0 = Monday.",
+        "summary": "Turn a reminder (weigh_in, evening, weekly) on or off: local time HH:MM, weekdays 0 = Monday; weekly keeps Monday 09:00.",
         "parameters": [
           {
             "name": "kind",
@@ -4990,6 +4990,85 @@
           },
           "409": {
             "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/telegram/reminders/off": {
+      "post": {
+        "operationId": "telegram_api.reminder_off",
+        "tags": [
+          "telegram"
+        ],
+        "security": [
+          {
+            "botSignature": [],
+            "botTimestamp": [],
+            "botNonce": []
+          }
+        ],
+        "x-auth": "bot",
+        "summary": "Turn off one of the bot's scheduled messages (\"stop sending these\"); needs no bot session.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "telegram_user_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Telegram's numeric user id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "weigh_in",
+                      "evening",
+                      "weekly"
+                    ]
+                  },
+                  "language": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "telegram_user_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
           },
           "413": {
             "$ref": "#/components/responses/Error413"
@@ -7083,10 +7162,18 @@
           },
           "weigh_in": {
             "$ref": "#/components/schemas/Reminder"
+          },
+          "evening": {
+            "$ref": "#/components/schemas/Reminder"
+          },
+          "weekly": {
+            "$ref": "#/components/schemas/Reminder"
           }
         },
         "required": [
+          "evening",
           "telegram",
+          "weekly",
           "weigh_in"
         ]
       },

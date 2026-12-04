@@ -16,6 +16,7 @@ import secrets
 
 from flask import Blueprint, current_app, jsonify, request
 
+from backend.app.services import reminder_service
 from backend.app.services import telegram_auth as tg
 from backend.app.utils.bot_signature import MAX_SKEW_SECONDS, check_signature
 from backend.app.utils.mailer import EmailSendError
@@ -139,6 +140,21 @@ def telegram_logout(telegram_user_id, data):
     identity = tg.identity_for_telegram(telegram_user_id)
     if identity is not None:
         tg.mark_bot_logged_out(identity)
+    return jsonify({"status": "ok"})
+
+
+@telegram_api_bp.post("/reminders/off")
+@bot_signed
+def reminder_off(telegram_user_id, data):
+    """"Stop sending these" under a scheduled message; the bot may have no session by then."""
+    kind = data.get("kind")
+    if kind not in reminder_service.KINDS:
+        return _error("invalid_kind", 400)
+    identity = tg.identity_for_telegram(telegram_user_id)
+    if identity is None:
+        return _error("not_linked", 404)
+    language = data.get("language")
+    reminder_service.turn_off(identity.user_id, kind, language if isinstance(language, str) else None)
     return jsonify({"status": "ok"})
 
 

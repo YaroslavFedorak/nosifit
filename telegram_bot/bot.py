@@ -17,6 +17,7 @@ from telegram_bot.handlers import (
     language,
     nutrition,
     quick,
+    reminders,
     start,
     today,
     training,
@@ -52,6 +53,7 @@ def create_dispatcher() -> Dispatcher:
     dispatcher.include_router(consent.router)
     dispatcher.include_router(start.router)
     dispatcher.include_router(today.router)
+    dispatcher.include_router(reminders.router)
     # Before nutrition and training: its search and time states take typed text.
     dispatcher.include_router(quick.router)
     # Before training/nutrition: their search states take any text.

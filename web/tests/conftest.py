@@ -144,6 +144,7 @@ class FakeBotAuthClient:
         self.logged_out = set()
         self.restore_calls = []
         self.logout_calls = []
+        self.reminder_off_calls = []
 
     def restore(self, telegram_user_id):
         from telegram_bot.services.api import NosiFitAPI
@@ -162,6 +163,9 @@ class FakeBotAuthClient:
         self.logout_calls.append(telegram_user_id)
         if telegram_user_id in self.linked:
             self.logged_out.add(telegram_user_id)
+
+    def reminder_off(self, telegram_user_id, kind):
+        self.reminder_off_calls.append((telegram_user_id, kind))
 
 
 @pytest.fixture(autouse=True)
