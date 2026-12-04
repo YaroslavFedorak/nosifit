@@ -6,12 +6,14 @@ a plain 404, so the existence of the page is not revealed; a visitor who is
 not signed in is sent to the sign-in form (page) or gets 401 (data).
 """
 
+from datetime import timezone
 from functools import wraps
 
 from flask import Blueprint, abort, current_app, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from auth.telegram_session import is_telegram_session
+from backend.app.services import admin_alerts
 from backend.app.services.analytics import RANGES, build_analytics
 from backend.app.utils.admin import is_admin
 
@@ -55,4 +57,29 @@ def analytics_data():
     range_key = request.args.get("range", "30")
     if range_key not in RANGES:
         return _no_store(jsonify({"error": "invalid_range", "allowed": list(RANGES)})), 400
-    return _no_store(jsonify(build_analytics(range_key)))
+    data = build_analytics(range_key)
+    data["ops"] = _ops()
+    return _no_store(jsonify(data))
+
+
+def _ops() -> dict:
+    last = admin_alerts.last_backup()
+    return {
+        "alerts_enabled": admin_alerts.enabled(),
+        "alert_chats": len(admin_alerts.refresh_chat_ids()),
+        "last_backup": None
+        if last is None
+        else {
+            "finished_at": last.finished_at.astimezone(timezone.utc).isoformat(),
+            "size_bytes": last.size_bytes,
+            "tables": last.tables,
+        },
+    }
+
+
+@admin_analytics_bp.post("/alerts/test")
+@admin_required
+def alerts_test():
+    admin_alerts.refresh_chat_ids()
+    sent = admin_alerts.notify("✅ Тестове сповіщення NosiFit: сповіщення працюють.", wait=True)
+    return _no_store(jsonify({"sent": sent}))

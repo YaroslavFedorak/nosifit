@@ -9,7 +9,7 @@
 .adm-back { display: inline-block; color: var(--nf-text-muted); font-size: 0.85rem; padding: 6px 0; margin-bottom: 6px; text-decoration: none; }
 .adm-title { font-size: 1.4rem; margin: 0 0 12px; }
 .adm-ranges { display: flex; flex-wrap: wrap; gap: 8px; }
-.adm-range, .adm-refresh {
+.adm-range, .adm-refresh, .adm-action {
   background: var(--nf-surface-input);
   color: var(--nf-text-main);
   border: 1px solid var(--nf-border-input);
@@ -54,3 +54,7 @@
 .adm-chart { width: 100%; height: auto; display: block; }
 .adm-chart .axis { fill: var(--nf-text-soft); font-size: 10px; }
 .adm-empty { color: var(--nf-text-soft); font-size: 0.85rem; padding: 12px 0; }
+.adm-funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.adm-funnel .adm-feature-head > span:first-child { flex: 1; }
+.adm-funnel-share { color: var(--nf-text-muted); font-size: 0.85em; min-width: 3.5em; text-align: right; }
+.adm-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }

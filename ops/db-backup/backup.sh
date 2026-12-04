@@ -52,6 +52,15 @@ if ! aws s3 ls "$bucket/monthly/nosifit-${month}.dump" >/dev/null 2>&1; then
     echo "upload: monthly/nosifit-${month}.dump"
 fi
 
+# The web app alerts the admins when today has no row here (admin_alerts.py).
+# A missing table (before its migration ran) must not fail a good copy.
+size="$(stat -c %s "$file")"
+if psql "$DATABASE_URL" -q -c "INSERT INTO backup_runs (size_bytes, tables) VALUES (${size}, ${restored})"; then
+    echo "recorded: backup_runs"
+else
+    echo "warning: the run was not recorded in backup_runs" >&2
+fi
+
 # File names carry the date, so string order is date order.
 cutoff="nosifit-$(date -u -d "@$(( $(date +%s) - DAILY_KEEP_DAYS * 86400 ))" +%Y-%m-%d).dump"
 for name in $(aws s3 ls "$bucket/daily/" | awk -v c="$cutoff" '$4 ~ /^nosifit-/ && $4 < c {print $4}'); do

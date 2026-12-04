@@ -21,6 +21,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import text
 
 from backend.app.extensions import db
+from backend.app.services.funnel import funnel_section
 
 RANGES = {"7": 7, "30": 30, "90": 90, "all": None}
 MAX_ALL_DAYS = 3660
@@ -440,4 +441,5 @@ def build_analytics(range_key: str, end: date | None = None) -> dict:
         "users": users_section(start, end, granularity),
         "features": features_section(start, end, granularity, compare),
         "tracked": tracked_section(start, end, granularity),
+        "funnel": funnel_section(start, end),
     }

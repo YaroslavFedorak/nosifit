@@ -10,10 +10,13 @@ Each run:
    server and fails if any table is missing, then drops it;
 3. uploads it as `daily/nosifit-YYYY-MM-DD.dump`, and as
    `monthly/nosifit-YYYY-MM.dump` if this month has no copy yet;
-4. deletes daily copies older than `DAILY_KEEP_DAYS` (30) and keeps the newest
+4. records the copy in the `backup_runs` table;
+5. deletes daily copies older than `DAILY_KEEP_DAYS` (30) and keeps the newest
    `MONTHLY_KEEP` (12) monthly copies.
 
-A failed run shows as a failed cron run on the service in Railway.
+If today has no row in `backup_runs` by 04:00 UTC, the web app sends the
+administrators a Telegram message (`backend/app/services/admin_alerts.py`);
+the last copy is also shown on `/admin/analytics`.
 
 ## Service settings
 
