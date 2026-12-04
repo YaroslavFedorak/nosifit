@@ -30,7 +30,7 @@ export function Sidebar() {
   const name = bootstrap.user?.name ?? "";
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-[300] hidden w-rail flex-col gap-4 border-r border-rule bg-paper px-2 py-4 tab:flex desk:w-sidebar desk:px-4 desk:py-6">
+    <aside className="fixed inset-y-0 left-0 z-[300] hidden w-rail flex-col gap-4 border-r border-rule bg-paper px-1.5 py-4 tab:flex desk:w-sidebar desk:px-4 desk:py-6">
       <Link to="/welcome" aria-label={t("app.name")} className="flex h-10 items-center justify-center desk:justify-start desk:px-2">
         <img src={brand.mark} alt="" className="h-8 w-auto desk:hidden" />
         <img src={brand.lockup} alt="" className="hidden h-7 w-auto desk:block" />
@@ -70,7 +70,9 @@ export function Sidebar() {
         </NavLink>
         <NavLink to="/profile" className={({ isActive }) => cn(ITEM, itemState(isActive))}>
           <Avatar name={name} className="size-7 desk:size-8" />
-          <span className="max-w-full truncate">{name || t("nav.profile")}</span>
+          {/* The rail has room for the first name only. */}
+          <span className="max-w-full truncate desk:hidden">{name.trim().split(/\s+/)[0] || t("nav.profile")}</span>
+          <span className="hidden max-w-full truncate desk:inline">{name || t("nav.profile")}</span>
         </NavLink>
       </div>
     </aside>

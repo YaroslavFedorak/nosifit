@@ -42,7 +42,7 @@ export default function Landing() {
     <div className="flex min-h-dvh flex-col">
       <LandingHeader />
       <main className="flex-1">
-        <section className="page grid gap-x-16 gap-y-12 py-12 desk:grid-cols-12 desk:items-center desk:py-24">
+        <section className="page grid grid-cols-1 gap-x-16 gap-y-12 py-12 desk:grid-cols-12 desk:items-center desk:py-24">
           <div className="desk:col-span-6">
             <h1 className="max-w-[16ch] text-3xl leading-[1.08] desk:text-[3.25rem]">{t("lp.hero.title")}</h1>
             <p className="mb-8 mt-5 max-w-[46ch] text-lg text-ink-2">{t("lp.hero.text")}</p>
@@ -64,7 +64,7 @@ export default function Landing() {
         </section>
 
         <section className="border-t border-rule bg-paper-2">
-          <div className="page grid gap-x-16 gap-y-6 py-16 desk:grid-cols-12 desk:py-24">
+          <div className="page grid grid-cols-1 gap-x-16 gap-y-6 py-16 desk:grid-cols-12 desk:py-24">
             <h2 className="max-w-[18ch] text-2xl desk:col-span-5 desk:text-3xl">{t("lp.tg.title")}</h2>
             <div className="desk:col-span-7">
               <p className="max-w-[52ch] text-lg text-ink-2">{t("lp.tg.text")}</p>

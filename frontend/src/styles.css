@@ -176,7 +176,15 @@
 @media (min-width: 48rem) {
   .anim-sheet { animation-name: dialog-in; animation-duration: var(--dur-short); }
 }
+/* A closed sheet's copy, playing the way in backwards (ui/Sheet.tsx). */
+.sheet-leaving .anim-fade,
+.sheet-leaving .anim-sheet {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-in-out);
+  animation-direction: reverse;
+}
 @media (prefers-reduced-motion: reduce) {
   .anim-sheet, .anim-fade, .anim-rise, .anim-tick { animation: fade 150ms linear both; }
+  .sheet-leaving .anim-fade, .sheet-leaving .anim-sheet { animation: fade 150ms linear reverse both; }
   .anim-spin, .anim-pulse { animation-duration: 1.6s; }
 }

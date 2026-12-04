@@ -193,12 +193,12 @@ export default function Recovery() {
       {habits.isError ? (
         <ErrorNote onRetry={() => void habits.refetch()} />
       ) : habits.isPending || snapshot.isPending ? (
-        <div className="grid gap-6 desk:grid-cols-12" aria-busy="true">
+        <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">
           <Skeleton className="h-72 desk:col-span-7" />
           <Skeleton className="h-40 desk:col-span-5" />
         </div>
       ) : (
-        <div className="grid gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
+        <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
           <div className="contents desk:col-span-5 desk:col-start-8 desk:row-start-1 desk:block desk:space-y-8">
             <div className="order-1">
               <SleepBlock snapshot={snapshot.data ?? null} />

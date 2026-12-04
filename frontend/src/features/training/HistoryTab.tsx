@@ -142,7 +142,7 @@ export function HistoryTab() {
   const last = worked[0];
 
   return (
-    <div className="grid gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start" data-tone="training">
+    <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start" data-tone="training">
       <div className="space-y-6 desk:col-span-7">
         <div className="grid grid-cols-3 gap-4">
           <Stat value={week.workouts > 0 ? week.workouts : "–"} label={t("history.weekWorkouts")} />

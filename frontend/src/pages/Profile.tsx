@@ -48,12 +48,12 @@ export default function Profile() {
       {account.isError ? (
         <ErrorNote onRetry={() => void account.refetch()} />
       ) : !data ? (
-        <div className="grid gap-6 desk:grid-cols-12" aria-busy="true">
+        <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">
           <Skeleton className="h-72 desk:col-span-7" />
           <Skeleton className="h-48 desk:col-span-5" />
         </div>
       ) : (
-        <div className="grid gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
+        <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
           <div className="space-y-8 desk:col-span-7">
             <div className="flex items-center gap-4">
               <Avatar name={data.user.name} className="size-14 text-xl" />

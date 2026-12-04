@@ -5,8 +5,10 @@ html {
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--color-paper-4) var(--color-paper);
   scroll-padding-top: var(--space-2xl);
+  scrollbar-gutter: stable;
 }
-/* An open sheet locks the page behind it. */
+/* An open sheet locks the page behind it. The gutter above keeps the
+   scrollbar's room, so the page does not shift sideways when it locks. */
 html.scroll-locked { overflow: clip; }
 body {
   margin: 0;

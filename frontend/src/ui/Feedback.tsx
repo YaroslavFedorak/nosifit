@@ -63,6 +63,17 @@ export function Empty({ title, text, action, className }: { title: string; text?
   );
 }
 
+/** A page whose code is still on its way. */
+export function PageFallback() {
+  return (
+    <div className="space-y-4 pt-2" aria-busy="true">
+      <Skeleton className="h-9 w-1/2 max-w-xs" />
+      <Skeleton className="h-40" />
+      <Skeleton className="h-24" />
+    </div>
+  );
+}
+
 /** Failures and effects the screen cannot show; newest at the bottom of the stack. */
 export function ToastHost() {
   const { t } = useT();

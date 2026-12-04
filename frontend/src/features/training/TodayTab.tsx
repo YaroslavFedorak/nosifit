@@ -132,7 +132,7 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
   const unfinishedPlan = planned.length > 0 && planned.some((entry) => !taken.has(String(entry.exercise.id)));
 
   return (
-    <div className="grid gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start" data-tone="training">
+    <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start" data-tone="training">
       <div className="space-y-6 desk:col-span-7">
         {exercises.length > 0 ? (
           <>
