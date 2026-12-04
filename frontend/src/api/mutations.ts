@@ -19,6 +19,7 @@ import type {
   PlanEntry,
   Product,
   ProductSubmission,
+  ReminderKind,
   ReminderSettings,
   Reminders,
   Weekday,
@@ -78,14 +79,15 @@ export function useSaveStepsGoal() {
   });
 }
 
-/** The weigh-in reminder the Telegram bot sends; the bot writes in the current interface language. */
+/** A message the Telegram bot sends on a schedule; the interface language is used until the bot reports its own. */
 export function useSaveReminder() {
   const client = useQueryClient();
   const { t } = useT();
   return useMutation({
-    mutationFn: (settings: ReminderSettings) =>
-      api.put<ReminderSettings>("/api/reminders/weigh_in", { ...settings, locale: bootstrap.locale }),
-    onSuccess: (saved) => client.setQueryData<Reminders>(["account", "reminders"], (old) => (old ? { ...old, weigh_in: saved } : old)),
+    mutationFn: ({ kind, settings }: { kind: ReminderKind; settings: ReminderSettings }) =>
+      api.put<ReminderSettings>(`/api/reminders/${kind}`, { ...settings, locale: bootstrap.locale }),
+    onSuccess: (saved, { kind }) =>
+      client.setQueryData<Reminders>(["account", "reminders"], (old) => (old ? { ...old, [kind]: saved } : old)),
     onError: () => {
       toast(t("common.failed"), "error");
       return client.invalidateQueries({ queryKey: ["account", "reminders"] });
