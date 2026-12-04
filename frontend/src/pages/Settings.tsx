@@ -66,7 +66,7 @@ export default function Settings() {
 
   return (
     <Page title={t("nav.settings")}>
-      <div className="grid gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
+      <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
         <div className="space-y-8 desk:col-span-7">
           <Section title={t("settings.language")} note={t("settings.languageNote")}>
             <Chips wrap label={t("settings.language")} options={languages} value={bootstrap.locale} onChange={(id) => id !== bootstrap.locale && switchLocale(id)} />

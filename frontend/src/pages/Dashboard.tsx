@@ -326,7 +326,7 @@ export default function Dashboard() {
       {failed ? (
         <ErrorNote onRetry={() => void diary.refetch()} />
       ) : loading ? (
-        <div className="grid gap-6 desk:grid-cols-12" aria-busy="true">
+        <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">
           <div className="space-y-4 desk:col-span-7">
             <Skeleton className="h-20" />
             <Skeleton className="h-44" />
@@ -334,7 +334,7 @@ export default function Dashboard() {
           <Skeleton className="h-56 desk:col-span-5" />
         </div>
       ) : (
-        <div className="grid gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
+        <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
           <div className="space-y-8 desk:col-span-7">
             <NextStepBlock step={step} fresh={fresh} />
 

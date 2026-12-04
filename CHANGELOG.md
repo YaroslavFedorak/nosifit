@@ -7,6 +7,20 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.1] - 2026-12-04
+
+### Fixed
+
+- Training on a phone no longer runs past the right edge of the screen: the
+  page keeps the same margin on both sides.
+- A sheet now slides away when it closes instead of vanishing at once.
+- Opening a sheet on a computer no longer shifts the page sideways as the
+  scrollbar goes away.
+- While a page loads for the first time, the navigation stays on screen
+  instead of the whole window turning into a placeholder.
+- On a tablet the side rail shows "Settings" and the first name in full
+  instead of cutting them short.
+
 ## [0.9.0] - 2026-12-03
 
 ### Changed

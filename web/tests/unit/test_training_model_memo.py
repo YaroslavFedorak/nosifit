@@ -28,8 +28,11 @@ def _count_queries(fn):
 
 def _workout(user, day):
     exercise = Exercise.query.order_by(Exercise.id).first()
-    started = dt.datetime.combine(day, dt.time(8))
-    session = TrainingSession(user_id=user.id, started_at=started, finished_at=started + dt.timedelta(hours=1), status="finished")
+    # The model skips sessions that finish after utcnow(), so a run before
+    # 09:00 UTC must not log a workout that ends at 09:00.
+    finished = min(dt.datetime.combine(day, dt.time(9)), dt.datetime.utcnow())
+    started = max(dt.datetime.combine(day, dt.time()), finished - dt.timedelta(hours=1))
+    session = TrainingSession(user_id=user.id, started_at=started, finished_at=finished, status="finished")
     db.session.add(session)
     db.session.flush()
     db.session.add(SessionExercise(session_id=session.id, exercise_id=exercise.id, sets_done=4, reps_done=8, load_done=60))

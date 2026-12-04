@@ -1,5 +1,5 @@
 import { ArrowLeft, X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n";
 import { cn } from "../lib/cn";
@@ -11,6 +11,40 @@ const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 export type SheetSize = "md" | "lg" | "tall";
+
+/**
+ * Most sheets close by being unmounted by their parent, so React has nothing
+ * left to animate. A static copy of the last frame plays the way in backwards
+ * instead, outside React, and removes itself.
+ */
+function leaveGracefully(sheet: HTMLElement) {
+  const copy = sheet.cloneNode(true) as HTMLElement;
+  // The copy must not count as an open sheet, steal ids or catch clicks.
+  copy.removeAttribute("data-sheet");
+  copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+  copy.setAttribute("aria-hidden", "true");
+  copy.inert = true;
+  copy.classList.add("sheet-leaving", "pointer-events-none");
+  // First in the body, so a sheet opening in its place is drawn above it.
+  document.body.prepend(copy);
+
+  // A clone starts scrolled to the top; put long lists back where they were.
+  const from = sheet.querySelectorAll<HTMLElement>("*");
+  copy.querySelectorAll<HTMLElement>("*").forEach((node, index) => {
+    const scrolled = from[index]?.scrollTop ?? 0;
+    if (scrolled) node.scrollTop = scrolled;
+  });
+
+  let removed = false;
+  const remove = () => {
+    if (removed) return;
+    removed = true;
+    copy.remove();
+  };
+  copy.querySelector(".anim-sheet")?.addEventListener("animationend", remove, { once: true });
+  // A hidden tab may never finish the animation.
+  window.setTimeout(remove, 400);
+}
 
 /**
  * A sheet that rises from the bottom on a phone and a centred dialog from the
@@ -42,8 +76,19 @@ export function Sheet({
   const screenTone = useTone();
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const sheet = root.current;
+    const openedAt = performance.now();
+    return () => {
+      // Development mounts every effect twice; that is not a close.
+      if (sheet && performance.now() - openedAt > 50) leaveGracefully(sheet);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -84,7 +129,7 @@ export function Sheet({
   if (!open) return null;
 
   return createPortal(
-    <div data-sheet data-tone={tone ?? screenTone} className="fixed inset-0 z-[400] flex items-end justify-center tab:items-center tab:p-6">
+    <div ref={root} data-sheet data-tone={tone ?? screenTone} className="fixed inset-0 z-[400] flex items-end justify-center tab:items-center tab:p-6">
       <div className="anim-fade absolute inset-0 bg-scrim" onClick={onClose} aria-hidden="true" />
       <div
         ref={panel}

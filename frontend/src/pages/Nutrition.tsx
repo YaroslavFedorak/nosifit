@@ -111,12 +111,12 @@ export default function Nutrition() {
       {day.isError ? (
         <ErrorNote onRetry={() => void day.refetch()} />
       ) : !data ? (
-        <div className="grid gap-6 desk:grid-cols-12" aria-busy="true">
+        <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">
           <Skeleton className="h-64 desk:col-span-7" />
           <Skeleton className="h-40 desk:col-span-5" />
         </div>
       ) : (
-        <div className="grid gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
+        <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
           <div className="contents desk:col-span-5 desk:col-start-8 desk:row-start-1 desk:block desk:space-y-8">
             <DaySummary day={data} className="order-1" />
             <div className="order-3 space-y-4 rounded-card bg-paper-2 p-4">
