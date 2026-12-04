@@ -116,6 +116,8 @@ function render(data) {
         features.append(card);
         chart(chartBox, f.series, VIOLET, data.granularity);
     }
+    renderFunnel(data.funnel);
+    renderOps(data.ops);
     const summary = $("adm-summary");
     summary.replaceChildren();
     const items = data.features.items;
@@ -134,6 +136,64 @@ function render(data) {
     const low = items.filter((f) => f.records === 0);
     if (low.length)
         add(`Без записів за період: ${low.map((f) => f.label).join(", ")}.`);
+}
+function renderFunnel(f) {
+    $("adm-funnel-badge").textContent = f.since ? `з ${f.since}` : "ще немає даних";
+    const rows = [
+        ...f.steps.map((s) => ({ label: s.label, count: s.count })),
+        { label: "Зареєструвалися", count: f.registered },
+        { label: "Зробили хоч одну дію", count: f.activated },
+    ];
+    const top = Math.max(...rows.map((r) => r.count), 1);
+    const list = $("adm-funnel");
+    list.replaceChildren();
+    rows.forEach((row, i) => {
+        const item = el("li", "adm-funnel-row");
+        const head = el("div", "adm-feature-head");
+        head.append(el("span", undefined, row.label), el("strong", undefined, fmt(row.count)));
+        const previous = i > 0 ? rows[i - 1].count : 0;
+        if (previous > 0)
+            head.append(el("span", "adm-funnel-share", pct(row.count / previous)));
+        const bar = el("div", "adm-bar");
+        const fill = document.createElement("span");
+        fill.style.width = `${Math.round((row.count / top) * 100)}%`;
+        bar.append(fill);
+        item.append(head, bar);
+        list.append(item);
+    });
+}
+function renderOps(ops) {
+    const list = $("adm-ops");
+    list.replaceChildren();
+    const add = (text) => list.append(el("li", undefined, text));
+    const b = ops.last_backup;
+    add(b
+        ? `Остання копія бази: ${b.finished_at.slice(0, 16).replace("T", " ")} UTC, ${fmt(Math.round(b.size_bytes / 1024))} КБ, ${fmt(b.tables)} таблиць.`
+        : "Копій бази ще не записано.");
+    add(ops.alerts_enabled
+        ? `Сповіщення в Telegram увімкнено, чатів адміністраторів: ${fmt(ops.alert_chats)}.`
+        : "Сповіщення вимкнено: на сервері немає TELEGRAM_BOT_TOKEN.");
+    if (ops.alerts_enabled && ops.alert_chats === 0) {
+        add("Жоден акаунт з ADMIN_EMAILS не прив'язаний до Telegram: сповіщенням нікуди йти.");
+    }
+}
+async function sendTestAlert() {
+    const result = $("adm-alert-result");
+    result.textContent = "Надсилаю…";
+    try {
+        const res = await fetch($("adm").dataset.alertUrl ?? "", {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            credentials: "same-origin",
+        });
+        if (!res.ok)
+            throw new Error(String(res.status));
+        const { sent } = (await res.json());
+        result.textContent = sent ? `Надіслано в ${sent} чат(и).` : "Нікому надіслати: перевірте Telegram і ADMIN_EMAILS.";
+    }
+    catch {
+        result.textContent = "Не вдалося надіслати.";
+    }
 }
 async function load(range) {
     const root = $("adm");
@@ -169,4 +229,5 @@ document.querySelectorAll(".adm-range").forEach((button) => {
     });
 });
 $("adm-refresh").addEventListener("click", () => void load(current));
+$("adm-alert-test").addEventListener("click", () => void sendTestAlert());
 void load(current);

@@ -33,6 +33,7 @@ import type { TKey } from "../i18n/en";
 import { bootstrap } from "../lib/bootstrap";
 import { cn } from "../lib/cn";
 import { num, weekdayNames } from "../lib/format";
+import { countStep } from "../lib/funnel";
 import { useTitle } from "../lib/useTitle";
 import { brand } from "../brand";
 import { buttonClass } from "../ui/Button";
@@ -126,6 +127,10 @@ export default function Onboarding() {
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [index]);
+
+  useEffect(() => {
+    if (!bootstrap.user) countStep(`ob_${step}`);
+  }, [step]);
 
   if (bootstrap.user) return <Navigate to="/dashboard" replace />;
 

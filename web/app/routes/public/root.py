@@ -3,7 +3,11 @@ from datetime import date
 from flask import Blueprint, Response, current_app, g, redirect, render_template, request, url_for
 from flask_login import current_user
 
+from backend.app.extensions import db
+from backend.app.services import funnel
 from backend.app.services.telegram_auth import clean_bot_username
+from backend.app.utils.client_ip import client_ip
+from backend.app.utils.rate_limit import hit_limit
 from web.app.i18n.locale import DEFAULT_LOCALE, load_translation
 from web.app.routes.spa.pages import app_home
 
@@ -24,12 +28,26 @@ def _landing_url():
     return {"landing_url": landing_url}
 
 
+def _count_visit() -> None:
+    """One landing visit per address per half hour; the page never fails over a count."""
+    if request.method != "GET" or funnel.is_robot(request.headers.get("User-Agent")):
+        return
+    try:
+        if not hit_limit("funnel-landing", client_ip(), 1, 1800):
+            funnel.count_step("landing")
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Landing visit was not counted")
+
+
 @root_bp.route("/")
 def landing():
     # Opening the site while signed in (also from a "remember me" cookie):
     # straight to the app. The logo and "Home" links still show the landing.
     if current_user.is_authenticated and HOME_PARAM not in request.args:
         return redirect(app_home())
+    if not current_user.is_authenticated:
+        _count_visit()
 
     # The page reads ~150 keys; one dict for all of them keeps the
     # template short.

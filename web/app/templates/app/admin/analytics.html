@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin/analytics.css') }}" />
   </head>
   <body class="admin-page">
-    <main class="adm" id="adm" data-url="{{ url_for('admin_analytics.analytics_data') }}">
+    <main class="adm" id="adm" data-url="{{ url_for('admin_analytics.analytics_data') }}" data-alert-url="{{ url_for('admin_analytics.alerts_test') }}">
       <header class="adm-head">
         <a class="adm-back" href="/app/settings">← До налаштувань</a>
         <h1 class="adm-title">Аналітика nosifit</h1>
@@ -54,6 +54,21 @@
           <h2>Використання функцій <span class="adm-badge">із наявних записів</span></h2>
           <p class="adm-note">Записи ≠ люди: «охоплення» — частка користувачів, що мали хоч один запис за період, серед усіх, хто користувався будь-якою функцією. Різні функції мають різні типи записів, тож їх кількості напряму не порівнюються.</p>
           <div id="adm-features"></div>
+        </section>
+
+        <section class="adm-section">
+          <h2>Воронка нових людей <span class="adm-badge" id="adm-funnel-badge"></span></h2>
+          <p class="adm-note">Скільки людей за період дійшло до кожного кроку перед реєстрацією і після неї. Головна рахується раз на пів години з однієї адреси, екрани онбордингу раз на вкладку; боти не рахуються. Це лише лічильники, без жодних даних про людину. Відсоток: частка від попереднього кроку.</p>
+          <div class="adm-card"><ol class="adm-funnel" id="adm-funnel"></ol></div>
+        </section>
+
+        <section class="adm-section">
+          <h2>Обслуговування</h2>
+          <ul class="adm-list" id="adm-ops"></ul>
+          <p class="adm-actions">
+            <button type="button" class="adm-action" id="adm-alert-test">Надіслати тестове сповіщення</button>
+            <span class="adm-note" id="adm-alert-result" role="status"></span>
+          </p>
         </section>
 
         <section class="adm-section">

@@ -7,6 +7,22 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.10.0] - 2026-12-04
+
+### Added
+
+- The admin analytics page shows where new visitors stop before signing up:
+  the landing page, each onboarding screen, sign-up and the first logged
+  action. Only daily counts are kept, nothing about the person.
+- The administrators get a Telegram message when the site hits a server
+  error or a day passes without a database copy, and the admin page shows the
+  last copy and has a button to send a test message.
+
+### Changed
+
+- The site, the bot and the database moved from California to Amsterdam, so
+  pages answer about three times faster from Europe.
+
 ## [0.9.2] - 2026-12-04
 
 ### Added

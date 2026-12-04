@@ -1,5 +1,6 @@
 from .auth.main import auth_bp
 from .public.root import root_bp
+from .public.funnel import funnel_bp
 
 from .public.marketing import public_bp
 from .public.info import info_bp
@@ -61,6 +62,7 @@ PAGE_BLUEPRINTS = (
     complete_profile_bp,
     telegram_link_bp,
     root_bp,
+    funnel_bp,
     public_bp,
     info_bp,
     dashboard_bp,

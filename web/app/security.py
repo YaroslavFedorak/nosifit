@@ -18,6 +18,7 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.routing import IntegerConverter
 
 from api.errors import error_response, http_error_response, is_api_request
+from backend.app.services import admin_alerts
 
 # The limiter lives in core so services use it without importing the web
 # layer; re-exported here for the routes that already import it from here.
@@ -256,6 +257,10 @@ def init_security(app):
         if isinstance(error, RateLimitUnavailable):
             return _rate_limit_unavailable(error)
         app.logger.exception("Unhandled error on %s %s", request.method, request.path)
+        try:
+            admin_alerts.report_error(error)
+        except Exception:
+            app.logger.exception("Could not report the error to the admins")
         if is_api_request():
             return error_response(500, "internal_server_error", error="internal_server_error")
         if request.is_json:
