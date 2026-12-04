@@ -17,6 +17,9 @@ check_db="backup_restore_check"
 # check database is reached by swapping the last path segment.
 check_url="${DATABASE_URL%/*}/${check_db}"
 
+# Railway shows anything on stderr as an error; keep Postgres NOTICEs off it.
+export PGOPTIONS="-c client_min_messages=warning"
+
 aws configure set default.s3.addressing_style virtual
 
 drop_check_db() {
