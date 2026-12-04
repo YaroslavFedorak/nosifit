@@ -559,6 +559,21 @@ def test_bot_logout_is_stored_and_blocks_restore_until_the_next_login(app, victi
     assert bot_post(app.test_client(), "/api/telegram/login", restore_payload()).status_code == 200
 
 
+def test_login_remembers_the_bot_language(app, victim_identity):
+    assert bot_post(app.test_client(), "/api/telegram/login", tg_payload(language="pl")).status_code == 200
+    assert TelegramIdentity.query.one().language == "pl"
+
+    assert bot_post(app.test_client(), "/api/telegram/login", {**restore_payload(), "language": "en"}).status_code == 200
+    assert TelegramIdentity.query.one().language == "en"
+
+
+def test_an_unknown_bot_language_is_ignored(app, victim_identity):
+    bot_post(app.test_client(), "/api/telegram/login", tg_payload(language="uk"))
+    assert bot_post(app.test_client(), "/api/telegram/login", tg_payload(language="de")).status_code == 200
+    assert bot_post(app.test_client(), "/api/telegram/login", tg_payload(language=["pl"])).status_code == 200
+    assert TelegramIdentity.query.one().language == "uk"
+
+
 def test_bot_logout_needs_the_bot_signature(client, victim_identity):
     body = json.dumps(tg_payload()).encode()
     response = client.post("/api/telegram/logout", data=body, content_type="application/json")

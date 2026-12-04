@@ -586,7 +586,9 @@ OPERATIONS = {
     # Telegram bot
     "telegram_api.telegram_login": {
         "summary": "Sign a linked Telegram user in; the answer sets the session cookie.",
-        "request": obj(["telegram_user_id"], telegram_user_id=TELEGRAM_USER_ID, username=STR, restore=BOOL),
+        "request": obj(
+            ["telegram_user_id"], telegram_user_id=TELEGRAM_USER_ID, username=STR, restore=BOOL, language=STR
+        ),
         "response": obj(["status", "username"], status=STR, username=STR),
         "errors": [404, 429],
     },

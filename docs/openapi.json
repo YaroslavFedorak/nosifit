@@ -4704,6 +4704,9 @@
                   },
                   "restore": {
                     "type": "boolean"
+                  },
+                  "language": {
+                    "type": "string"
                   }
                 },
                 "required": [

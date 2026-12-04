@@ -125,7 +125,7 @@ def telegram_login(telegram_user_id, data):
 
     user = identity.user
     username = None if restore else tg.clean_telegram_username(data.get("username"))
-    tg.record_bot_login(identity, username, restore=restore)
+    tg.record_bot_login(identity, username, restore=restore, language=data.get("language"))
 
     start_telegram_session(user, identity)
     # The bot needs the id for the recovery API, whose paths carry it.
