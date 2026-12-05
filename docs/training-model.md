@@ -108,12 +108,6 @@ separate, weaker signal. Neither is relative to other muscles.
 * No muscle-specific recovery rates, no eccentric emphasis, no injuries.
 * Age and sex are deliberately not used.
 
-## Pending cleanup (schema)
+## Pending cleanup
 
-The old load engine is gone from the code. Its storage is no longer written
-and waits for its own migration:
-
-* `TrainingSession.internal_load`, the `te_performance_state` table (strength
-  tests, cumulative `training_load`) and the never-written `te_fatigue_state`
-  table with `users.fatigue_state_id`.
 * Rename the `muscle_loads` column to `muscle_sets`.

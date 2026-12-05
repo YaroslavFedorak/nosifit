@@ -52,7 +52,7 @@ def pin(monkeypatch, utc_moment, zone=None):
 
 def add_session(user, library, started_utc):
     session = TrainingSession(
-        user_id=user.id, started_at=started_utc, finished_at=started_utc, status="finished", internal_load=50
+        user_id=user.id, started_at=started_utc, finished_at=started_utc, status="finished"
     )
     db.session.add(session)
     db.session.flush()

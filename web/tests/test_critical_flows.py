@@ -355,7 +355,6 @@ def test_account_with_data_in_every_module_can_be_deleted(signed_in, user, bench
     from backend.app.models.user_goals import UserTrainingGoals
     from backend.app.models.user_injury import UserInjury
     from backend.app.models.user_profile import UserProfile
-    from backend.app.training.models.performance_state import PerformanceState
     from backend.app.training.models.training_plan import TrainingPlan
     from backend.app.training.models.user_pref import UserPreference
 
@@ -411,7 +410,6 @@ def test_account_with_data_in_every_module_can_be_deleted(signed_in, user, bench
         UserEquipment(user_id=uid, equipment_id=1),
         UserPreference(user_id=uid, key="units"),
         TrainingPlan(user_id=uid, name="Plan"),
-        PerformanceState(user_id=uid),
         NutritionPlan(user_id=uid, calories=2400, protein=150, fats=70, carbs=280),
         Category(user_id=uid, name="Snacks"),
         SavedMeal(user_id=uid, name="Usual lunch"),
