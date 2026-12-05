@@ -73,7 +73,7 @@ separate, weaker signal. Neither is relative to other muscles.
 
 | Old | Problem | New |
 |---|---|---|
-| `internal_load` = sets x reps x 6 multipliers x capacity (BMI, FFMI, BMR, age...) | arbitrary units, mixed stimulus and fatigue | `hard_sets`, `session_training_stress_proxy`, `volume_load_kg` (legacy column still written until the dashboard score moves) |
+| `internal_load` = sets x reps x 6 multipliers x capacity (BMI, FFMI, BMR, age...) | arbitrary units, mixed stimulus and fatigue | `hard_sets`, `session_training_stress_proxy`, `volume_load_kg`; the daily training score counts performed sets |
 | `muscle_loads` keyed by exercise id | read as muscles by analysers | column stores `{muscle: effective sets}`; API key `muscle_sets` |
 | weak/overloaded vs the median (0.70 / 1.35) | always "weak" muscles; unstable | absolute bands + readiness with hysteresis |
 | 14-day hard window, no decay | sessions dropped out abruptly | exponential exposure and fatigue |
@@ -108,14 +108,12 @@ separate, weaker signal. Neither is relative to other muscles.
 * No muscle-specific recovery rates, no eccentric emphasis, no injuries.
 * Age and sex are deliberately not used.
 
-## Pending cleanup (second pass)
+## Pending cleanup (schema)
 
-Kept until every consumer has moved:
+The old load engine is gone from the code. Its storage is no longer written
+and waits for its own migration:
 
-* `TrainingSession.internal_load` (dashboard session score) and the
-  `services/training/load/*` engine, `load_service`, `load_index_service`.
-* `PerformanceState.training_load` (shown in `/api/training/analytics`).
-* `training_analysis/analyzers/*` and `_build_recommendations_legacy`.
-* `dashboard/training/metrics.analyze_muscles`, `training/analytics/*`,
-  `FatigueState`, empty `training/utils/*` and `data/scoring/*.json`.
+* `TrainingSession.internal_load`, the `te_performance_state` table (strength
+  tests, cumulative `training_load`) and the never-written `te_fatigue_state`
+  table with `users.fatigue_state_id`.
 * Rename the `muscle_loads` column to `muscle_sets`.

@@ -13,13 +13,13 @@ def calculate_training_score(session):
         return 0
 
     duration = _duration(session)
-    internal_load = float(session.internal_load or 0)
+    sets = sum(_performed_sets(row) for row in session.exercises)
 
     exercise_score = min(exercise_count / 8.0, 1.0) * 35
     duration_score = min(duration / 90.0, 1.0) * 25
-    load_score = min(internal_load / 500.0, 1.0) * 40
+    sets_score = min(sets / 20.0, 1.0) * 40
 
-    score = exercise_score + duration_score + load_score
+    score = exercise_score + duration_score + sets_score
 
     return max(
         0,
@@ -28,6 +28,19 @@ def calculate_training_score(session):
             int(round(score)),
         ),
     )
+
+
+def _performed_sets(row):
+    # Zero means "not filled in": rows fall back to the planned sets, as in
+    # prescription.performed_values.
+    for value in (row.sets_done, row.sets_planned):
+        try:
+            sets = int(value or 0)
+        except (TypeError, ValueError):
+            continue
+        if sets > 0:
+            return sets
+    return 0
 
 
 def analyze_muscles(muscle_loads):

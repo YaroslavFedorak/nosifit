@@ -23,11 +23,8 @@ from backend.app.utils import clock
 from backend.app.utils.decorators import api_premium_required
 from backend.app.services.training.exercise_search import search_exercises
 from backend.app.services.training.session_service import TrainingSessionService
-from backend.app.services.training.model import TrainingModelService
+from backend.app.services.training.model import TrainingModelService, build_recommendations
 from backend.app.services.injury_service import InjuryService
-from backend.app.training.training_analysis.recommendations_engine import (
-    build_recommendations,
-)
 import datetime as dt
 
 from werkzeug.exceptions import BadRequest, HTTPException
@@ -809,8 +806,6 @@ def _completed_session_payload(session, summary):
     return {
         "id": session.id,
         "rpe_avg": session.rpe_avg,
-        # Legacy multiplier-based value; kept until its consumers move.
-        "internal_load": session.internal_load,
         "hard_sets": summary["hard_sets"],
         "session_training_stress_proxy": summary["session_training_stress_proxy"],
         "volume_load_kg": summary["volume_load_kg"],
@@ -833,7 +828,6 @@ def _empty_session_payload(deleted):
         "id": None,
         "deleted": deleted,
         "rpe_avg": None,
-        "internal_load": 0,
         "hard_sets": 0.0,
         "session_training_stress_proxy": 0.0,
         "volume_load_kg": 0.0,
@@ -1045,37 +1039,7 @@ def day_details(date):
 @login_required
 def analytics():
     try:
-        perf = performance_service.latest_performance(current_user)
-        rec = current_user.fatigue_state
-
-        performance = {
-            "pushups": getattr(perf, "pushups", 0),
-            "squats": getattr(perf, "squats", 0),
-            "situps": getattr(perf, "situps", 0),
-            "plank_sec": getattr(perf, "plank_sec", 0),
-            "weight": getattr(perf, "weight", 70),
-            "training_load": getattr(perf, "training_load", 0),
-            "hip": getattr(perf, "hip", 0),
-            "shoulder": getattr(perf, "shoulder", 0),
-            "thoracic": getattr(perf, "thoracic", 0),
-            "ankle": getattr(perf, "ankle", 0),
-        }
-
-        recovery = {
-            "sleep": getattr(rec, "sleep", 7),
-            "stress": getattr(rec, "stress", 0),
-            "soreness": getattr(rec, "soreness", 0),
-            "hydration": getattr(rec, "hydration", 2.0),
-        }
-
         result = {
-            "performance": performance,
-            "recovery": recovery,
-            "raw_performance": {
-                "pushups": performance["pushups"],
-                "squats": performance["squats"],
-                "situps": performance["situps"],
-            },
             "weekly_sets": TrainingModelService.weekly_sets(
                 current_user,
                 _local_today(),
@@ -1100,33 +1064,5 @@ def recommendations():
         )
 
         return jsonify(result)
-    except Exception as e:
-        return _error(e)
-
-
-@training_api_bp.route("/strength-test", methods=["POST"])
-@login_required
-def strength_test():
-    try:
-        data = _json_body()
-
-        pushups = bounded_number(data.get("pushups", 0), 0, 10000, integer=True) or 0
-        squats = bounded_number(data.get("squats", 0), 0, 10000, integer=True) or 0
-        situps = bounded_number(data.get("situps", 0), 0, 10000, integer=True) or 0
-
-        performance_service.record_strength_test(
-            current_user.id, pushups=pushups, squats=squats, situps=situps
-        )
-
-        return jsonify(
-            {
-                "status": "ok",
-                "raw_performance": {
-                    "pushups": pushups,
-                    "squats": squats,
-                    "situps": situps,
-                },
-            }
-        )
     except Exception as e:
         return _error(e)

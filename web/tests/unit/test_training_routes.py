@@ -41,7 +41,7 @@ def test_every_training_route_requires_signing_in(app, client):
         for rule in app.url_map.iter_rules()
         if rule.rule.startswith("/api/training/")
     )
-    assert len(rules) == 24
+    assert len(rules) == 23
 
     for rule, methods in rules:
         path = re.sub(r"<(?:int:)?(\w+)>", lambda m: "2026-01-01" if m.group(1) == "date" else "1", rule)
@@ -179,16 +179,9 @@ def test_today_views_follow_the_active_plan(signed_in, bench_press):
     assert [e["exercise"]["id"] for e in session["exercises"]] == [bench_press.id]
 
 
-def test_strength_test_is_stored_and_shown_in_analytics(signed_in):
-    stored = signed_in.post("/api/training/strength-test", json={"pushups": 20, "squats": 30, "situps": 15})
-    assert stored.get_json() == {
-        "status": "ok",
-        "raw_performance": {"pushups": 20, "squats": 30, "situps": 15},
-    }
-
+def test_analytics_serves_only_the_weekly_sets(signed_in):
     analytics = signed_in.get("/api/training/analytics").get_json()
-    assert analytics["raw_performance"] == {"pushups": 20, "squats": 30, "situps": 15}
-    assert analytics["performance"]["pushups"] == 20
+    assert set(analytics) == {"weekly_sets"}
 
 
 def test_today_shows_the_live_session_minus_avoided_muscles(signed_in, user, bench_press):

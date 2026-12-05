@@ -14,7 +14,6 @@ from backend.app.services.nutrition import meal_service
 from backend.app.services.training.session_service import TrainingSessionService
 from backend.app.training.exercises.catalog import load_exercise_catalog
 from backend.app.training.models.exercise import Exercise
-from backend.app.training.models.performance_state import PerformanceState
 from backend.app.training.models.training_plan import TrainingPlan
 from backend.app.utils import clock
 
@@ -219,7 +218,7 @@ def test_a_failed_workout_save_leaves_nothing_behind(signed_in, user, catalog, m
     def fail(*args, **kwargs):
         raise RuntimeError("database went away")
 
-    monkeypatch.setattr(TrainingSessionService, "_compute_session_load", staticmethod(fail))
+    monkeypatch.setattr(TrainingSessionService, "_store_summary", staticmethod(fail))
     response = save_workout(signed_in, [workout_item(catalog["bench-press"], sets=3, reps=10, load=60)])
 
     assert response.status_code == 500
@@ -235,7 +234,7 @@ def test_a_failed_save_over_todays_session_keeps_it(signed_in, user, catalog, mo
     def fail(*args, **kwargs):
         raise RuntimeError("database went away")
 
-    monkeypatch.setattr(TrainingSessionService, "_compute_session_load", staticmethod(fail))
+    monkeypatch.setattr(TrainingSessionService, "_store_summary", staticmethod(fail))
     plank = workout_item(catalog["plank"], sets=2, duration_sec=30)
     response = save_workout(signed_in, [plank], session_id=first["id"])
 
@@ -246,14 +245,12 @@ def test_a_failed_save_over_todays_session_keeps_it(signed_in, user, catalog, mo
     assert [row.exercise_id for row in rows] == [bench.id]
 
 
-def test_finishing_counts_the_load_once(signed_in, user, catalog):
+def test_finishing_stores_the_muscle_sets(signed_in, user, catalog):
     saved = save_workout(signed_in, [workout_item(catalog["bench-press"], sets=3, reps=10, load=60)]).get_json()
 
     session = db.session.get(TrainingSession, saved["id"])
     assert session.status == "finished"
-    assert session.internal_load > 0
-    performance = PerformanceState.query.filter_by(user_id=user.id).one()
-    assert performance.training_load == pytest.approx(session.internal_load)
+    assert session.muscle_loads["chest"] > 0
 
 
 def test_an_exercise_listed_twice_keeps_all_its_sets(signed_in, user, catalog):

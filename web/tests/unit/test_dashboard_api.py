@@ -1,7 +1,11 @@
 """Dashboard API: the parts test_critical_flows does not already cover."""
 
+import datetime as dt
+from types import SimpleNamespace
+
 import pytest
 
+from backend.app.dashboard.training.metrics import calculate_training_score
 from backend.app.extensions import db
 from backend.app.training.exercises.catalog import load_exercise_catalog
 from backend.app.training.models.exercise import Exercise
@@ -118,3 +122,24 @@ def test_starting_a_session_validates_fatigue(signed_in):
         "code": "invalid_fatigue",
         "message": "Invalid fatigue",
     }
+
+
+def _finished(rows, minutes=45):
+    start = dt.datetime(2026, 12, 1, 18, 0)
+    exercises = [SimpleNamespace(sets_done=done, sets_planned=planned) for done, planned in rows]
+    return SimpleNamespace(
+        status="finished", exercises=exercises, started_at=start, finished_at=start + dt.timedelta(minutes=minutes)
+    )
+
+
+def test_training_score_counts_performed_sets():
+    # 4 exercises (17.5) + 45 min (12.5) + 10 sets (20) = 50.
+    assert calculate_training_score(_finished([(3, 0), (3, 0), (2, 0), (2, 0)])) == 50
+    # Twenty sets or more give the whole 40 points of the sets part.
+    assert calculate_training_score(_finished([(10, 0), (10, 0), (10, 0), (10, 0)])) == 70
+
+
+def test_training_score_falls_back_to_planned_sets():
+    assert calculate_training_score(_finished([(0, 3), (None, 3), (2, 5), ("x", 0)])) == calculate_training_score(
+        _finished([(3, 0), (3, 0), (2, 0), (0, 0)])
+    )

@@ -9,9 +9,7 @@ from backend.app.training.exercises.catalog import load_exercise_catalog
 from backend.app.training.exercises.prescription import format_entry
 from backend.app.training.models.exercise import Exercise
 from backend.app.training.plans.plan_generator import PlanGenerator
-from backend.app.training.training_analysis.recommendations_engine import (
-    build_recommendations,
-)
+from backend.app.services.training.model import build_recommendations
 from api.routes.training import _local_today
 
 
@@ -96,7 +94,7 @@ def test_mixed_workout_is_stored_and_loaded(client, user, catalog):
     assert (plank.sets_done, plank.reps_done, plank.duration_sec_done) == (3, None, 45)
     assert (squat.reps_done, squat.load_done) == ("10", 60)
     assert (hang.sets_done, hang.reps_done, hang.duration_sec_done) == (2, None, 30)
-    assert result["internal_load"] > 0
+    assert result["hard_sets"] > 0
 
     day = _local_today().strftime("%Y-%m-%d")
     details = client.get(f"/api/training/day/{day}").get_json()
@@ -107,17 +105,6 @@ def test_mixed_workout_is_stored_and_loaded(client, user, catalog):
     assert exercises["plank"]["reps"] is None
     assert exercises["push-ups"]["reps"] == "12"
     assert exercises["push-ups"]["duration_sec"] is None
-
-
-def test_duration_exercises_contribute_to_session_load(client, user, catalog):
-    user.weight = 80
-    db.session.commit()
-    login(client)
-
-    short = _complete(client, [_item(catalog["plank"], sets=3, duration_sec=20)])
-    long = _complete(client, [_item(catalog["plank"], sets=3, duration_sec=90)])
-
-    assert 0 < short["internal_load"] < long["internal_load"]
 
 
 def test_reps_sent_for_duration_exercise_are_not_converted(client, user, catalog):
@@ -236,7 +223,6 @@ def test_recommendations_carry_prescriptions(app, user, catalog):
         user_id=user.id,
         status="finished",
         started_at=dt.datetime.utcnow() - dt.timedelta(days=1),
-        internal_load=50,
     )
     db.session.add(session)
     db.session.flush()

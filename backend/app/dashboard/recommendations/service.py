@@ -13,7 +13,7 @@ from backend.app.services.recovery.recommendation_service import (
     RecommendationService,
 )
 from backend.app.utils import clock
-from backend.app.training.training_analysis.recommendations_engine import (
+from backend.app.services.training.model import (
     build_recommendations as build_training_recommendations,
 )
 

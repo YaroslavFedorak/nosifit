@@ -499,16 +499,6 @@ OPERATIONS = {
         "response": obj(["id"], id=INT),
         "errors": [400],
     },
-    "training_api.strength_test": {
-        "summary": "Record a strength test.",
-        "request": obj([], pushups=INT, squats=INT, situps=INT),
-        "response": obj(
-            ["status", "raw_performance"],
-            status=STR,
-            raw_performance=obj(["pushups", "squats", "situps"], pushups=INT, squats=INT, situps=INT),
-        ),
-        "errors": [400],
-    },
     "training_api.today_logged_session": {
         "summary": "The latest session started today, if any.",
         "response": obj(["session"], session=nullable(ANY_OBJECT)),

@@ -6,11 +6,6 @@ from .models.fatigue_state import FatigueState
 from .models.user_profile_snapshot import UserProfileSnapshot
 
 from .plans.plan_generator import PlanGenerator
-from .analytics.strength_index import StrengthIndex
-from .analytics.endurance_index import EnduranceIndex
-from .analytics.mobility_index import MobilityIndex
-from .analytics.recovery_index import RecoveryIndex
-from .analytics.fatigue_model import FatigueModel
 
 __all__ = [
     "Exercise",
@@ -20,10 +15,5 @@ __all__ = [
     "FatigueState",
     "UserProfileSnapshot",
     "PlanGenerator",
-    "StrengthIndex",
-    "EnduranceIndex",
-    "MobilityIndex",
-    "RecoveryIndex",
-    "FatigueModel",
 ]
 
