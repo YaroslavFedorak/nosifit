@@ -21,7 +21,6 @@ from backend.app.services.training.model.context import TrainingContext
 from backend.app.services.training.model.records import ExerciseInfo
 from backend.app.training.exercises.catalog import load_exercise_catalog
 from backend.app.training.models.exercise import Exercise
-from backend.app.training.models.performance_state import PerformanceState
 from backend.app.training.models.training_plan import TrainingPlan
 
 WEDNESDAY = dt.date(2026, 10, 14)
@@ -453,8 +452,6 @@ def test_completed_session_feeds_the_training_model(signed_in, library, today):
     signed_in.post(f"/api/training/plans/{plan['id']}/days/wed/complete")
 
     session = TrainingSession.query.one()
-    # The cumulative load holds this session once, however often it was requested.
-    assert PerformanceState.query.one().training_load == pytest.approx(session.internal_load)
     row = SessionExercise.query.filter_by(session_id=session.id).one()
     assert (row.sets_done, row.reps_done) == (4, "8")
     assert session.muscle_loads  # the model sees the workout like any logged session
@@ -529,10 +526,10 @@ def test_the_plan_calendar_follows_the_application_clock_not_utc(signed_in, libr
     assert done.status_code == 200 and done.get_json()["date"] == WEDNESDAY.isoformat()
 
 
-def test_a_lost_race_to_complete_a_day_returns_the_winner_without_a_second_load(signed_in, library, today, monkeypatch):
+def test_a_lost_race_to_complete_a_day_returns_the_winner(signed_in, library, today, monkeypatch):
     plan = make_plan(signed_in, [entry(library["push-ups"])])
     first = signed_in.post(f"/api/training/plans/{plan['id']}/days/wed/complete").get_json()
-    load = PerformanceState.query.one().training_load
+    rows = SessionExercise.query.count()
 
     real = plan_service.TrainingSession
 
@@ -562,4 +559,4 @@ def test_a_lost_race_to_complete_a_day_returns_the_winner_without_a_second_load(
 
     assert created is False and session.id == first["session_id"]
     assert real.query.count() == 1
-    assert PerformanceState.query.one().training_load == pytest.approx(load)
+    assert SessionExercise.query.count() == rows

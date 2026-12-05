@@ -278,8 +278,9 @@ def test_repeated_identical_save_changes_nothing(client, user, catalog):
 
     session = TrainingSession.query.filter_by(user_id=user.id).one()
     assert len(session.exercises) == 1
-    performance = PerformanceState.query.filter_by(user_id=user.id).one()
-    assert performance.training_load == pytest.approx(session.internal_load)
+    # The old load engine's storage is no longer written.
+    assert not session.internal_load
+    assert PerformanceState.query.count() == 0
 
 
 def test_deleting_one_exercise(client, user, catalog):
@@ -294,7 +295,6 @@ def test_deleting_one_exercise(client, user, catalog):
 def test_deleting_the_last_exercise_removes_the_session(client, user, catalog):
     login(client)
     first = save(client, [item(catalog, "bench-press", sets=3, reps=10, load=60)])
-    assert PerformanceState.query.filter_by(user_id=user.id).one().training_load > 0
 
     result = save(client, [], first["id"])
 
@@ -302,7 +302,6 @@ def test_deleting_the_last_exercise_removes_the_session(client, user, catalog):
     assert TrainingSession.query.count() == 0
     assert SessionExercise.query.count() == 0
     assert today(client) is None
-    assert PerformanceState.query.filter_by(user_id=user.id).one().training_load == pytest.approx(0)
 
 
 def test_empty_save_never_creates_a_session(client, user, catalog):

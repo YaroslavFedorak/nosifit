@@ -7,11 +7,9 @@ from backend.app.models.training_session import (
     SessionExercise,
     TrainingSession,
 )
-from backend.app.services.training.load import calculate_session_load
 from backend.app.services.training.model import TrainingModelService
 from backend.app.training.exercises.prescription import session_update_fields
 from backend.app.training.models.exercise import Exercise
-from backend.app.training.models.performance_state import PerformanceState
 from backend.app.utils import clock
 
 
@@ -98,12 +96,9 @@ class TrainingSessionService:
         )
 
     @staticmethod
-    def _compute_session_load(session, user):
+    def _store_summary(session):
         """Store the session's figures; returns its summary for the caller."""
-        # internal_load: legacy multiplier-based number, still read by the
-        # dashboard session score; removed once that consumer moves.
-        session.internal_load = calculate_session_load(session, user)
-        # The muscle_loads column now stores effective sets per muscle (v2
+        # The muscle_loads column stores effective sets per muscle (v2
         # model). It used to hold exercise ids by mistake.
         summary = TrainingModelService.session_summary(session)
         session.muscle_loads = summary["muscle_sets"]
@@ -122,32 +117,7 @@ class TrainingSessionService:
         rpes = [ex.rpe for ex in session.exercises if ex.rpe is not None]
         session.rpe_avg = sum(rpes) / len(rpes) if rpes else None
 
-        return TrainingSessionService._compute_session_load(session, session.user)
-
-    @staticmethod
-    def _latest_performance(user_id):
-        return (
-            PerformanceState.query.filter_by(user_id=user_id)
-            .order_by(PerformanceState.created_at.desc())
-            .first()
-        )
-
-    @staticmethod
-    def _add_to_training_load(session):
-        """The legacy cumulative PerformanceState.training_load: the sum over sessions."""
-        user = session.user
-        total_load = session.internal_load or 0
-        performance = TrainingSessionService._latest_performance(user.id)
-
-        if not performance:
-            performance = PerformanceState(
-                user_id=user.id,
-                training_load=total_load,
-                weight=user.weight,
-            )
-            db.session.add(performance)
-        else:
-            performance.training_load = (performance.training_load or 0) + total_load
+        return TrainingSessionService._store_summary(session)
 
     @staticmethod
     def _replace_exercises(session, exercises, fatigue_after=None):
@@ -155,10 +125,8 @@ class TrainingSessionService:
 
         The workout page sends the whole current workout on every save, so a
         repeated save must update the session instead of creating another
-        one. The legacy cumulative PerformanceState.training_load only gets
-        the difference, so it still equals the sum over sessions.
+        one.
         """
-        previous_load = session.internal_load or 0
         session.exercises.clear()
         db.session.flush()
 
@@ -167,15 +135,7 @@ class TrainingSessionService:
         if fatigue_after is not None:
             session.fatigue_after = fatigue_after
 
-        summary = TrainingSessionService._close(session)
-
-        performance = TrainingSessionService._latest_performance(session.user_id)
-        if performance is not None:
-            performance.training_load = (performance.training_load or 0) + (
-                (session.internal_load or 0) - previous_load
-            )
-
-        return summary
+        return TrainingSessionService._close(session)
 
     @staticmethod
     def save_workout(user, exercises, session=None, fatigue_before=None, fatigue_after=None):
@@ -192,25 +152,18 @@ class TrainingSessionService:
             if existing:
                 existing.fatigue_after = fatigue_after
                 TrainingSessionService._close(existing)
-                TrainingSessionService._add_to_training_load(existing)
 
             session = TrainingSessionService._new_session(user, fatigue_before)
             session.fatigue_after = fatigue_after
             TrainingSessionService._add_exercises(session, exercises)
             summary = TrainingSessionService._close(session)
-            TrainingSessionService._add_to_training_load(session)
 
         db.session.commit()
         return session, summary
 
     @staticmethod
     def delete_session(session):
-        """Remove a session whose last exercise was deleted.
-
-        Clearing it first takes its share out of the legacy cumulative
-        PerformanceState.training_load.
-        """
-        TrainingSessionService._replace_exercises(session, [])
+        """Remove a session whose last exercise was deleted."""
         db.session.delete(session)
         db.session.commit()
 
@@ -248,7 +201,6 @@ class TrainingSessionService:
     def finish_session(session, fatigue_after=None, finished_at=None):
         session.fatigue_after = fatigue_after
         TrainingSessionService._close(session, finished_at)
-        TrainingSessionService._add_to_training_load(session)
         db.session.commit()
         return session
 

@@ -4,7 +4,6 @@ import datetime as dt
 import importlib.util
 import os
 import sys
-from types import SimpleNamespace
 
 import pytest
 
@@ -18,18 +17,9 @@ from backend.app.training.exercises.catalog import (
     load_reference_slugs,
 )
 from backend.app.training.models.exercise import Exercise
-from backend.app.training.training_analysis.analyzers.muscles import (
-    _add_stored_muscle_loads,
-    analyse_muscles,
-)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 EXERCISE_ID = "0b6d2df5-5a53-4c6a-9d4c-3d1f2f6f9a11"
-
-
-def _session(muscle_loads, days_ago=1):
-    started = dt.datetime.utcnow() - dt.timedelta(days=days_ago)
-    return SimpleNamespace(started_at=started, muscle_loads=muscle_loads, exercises=[])
 
 
 def _load_migration():
@@ -43,30 +33,6 @@ def _load_migration():
 def test_known_muscle_slugs_come_from_muscles_json():
     assert known_muscle_slugs() == frozenset(load_reference_slugs(MUSCLES_PATH))
     assert {"chest", "quads", "lats"} <= known_muscle_slugs()
-
-
-def test_stored_loads_ignore_exercise_id_keys():
-    totals = {}
-    added = _add_stored_muscle_loads(totals, _session({EXERCISE_ID: 480.0, "Chest": 4.0}))
-    assert added is True
-    assert totals == {"chest": 4.0}
-
-
-def test_session_with_only_legacy_keys_is_not_treated_as_stored():
-    totals = {}
-    assert _add_stored_muscle_loads(totals, _session({EXERCISE_ID: 480.0})) is False
-    assert totals == {}
-
-
-def test_analyse_muscles_never_reports_exercise_ids():
-    sessions = [
-        _session({EXERCISE_ID: 900.0, "chest": 6.0, "triceps": 3.0}),
-        _session({EXERCISE_ID: 100.0, "lats": 5.0}, days_ago=2),
-    ]
-    result = analyse_muscles(sessions, dt.date.today())
-    names = set(result["totals"]) | set(result["weak"]) | set(result["overloaded"]) | set(result["balanced"])
-    assert names == {"chest", "triceps", "lats"}
-    assert result["totals"]["chest"] == 6.0
 
 
 def test_unused_muscle_load_thresholds_are_gone():

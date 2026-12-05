@@ -649,7 +649,6 @@ def test_telegram_session_can_log_workouts(client, victim_identity, method, path
     [
         ("get", "/api/training/plans"),
         ("post", "/api/training/plans"),
-        ("post", "/api/training/strength-test"),
         ("get", "/api/training/analytics"),
         ("get", "/api/training/exercises"),
         ("get", "/api/training/exercises/search/extra"),

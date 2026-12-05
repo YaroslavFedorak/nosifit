@@ -663,16 +663,16 @@ def test_training_plan_rejects_markup_in_reps(client, user):
 def test_training_errors_do_not_leak_internals(client, user):
     login(client)
 
-    response = client.post("/api/training/strength-test", json={"pushups": "lots"})
+    response = client.post("/api/training/sessions/start", json={"fatigue_before": "lots"})
 
     assert response.status_code == 400
     assert "Traceback" not in response.get_data(as_text=True)
 
 
-def test_strength_test_rejects_negative_values(client, user):
+def test_session_start_rejects_negative_fatigue(client, user):
     login(client)
 
-    response = client.post("/api/training/strength-test", json={"pushups": -5})
+    response = client.post("/api/training/sessions/start", json={"fatigue_before": -5})
 
     assert response.status_code == 400
 

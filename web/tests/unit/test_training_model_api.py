@@ -16,7 +16,7 @@ from backend.app.services.training.model.repository import load_context
 from backend.app.training.exercises.catalog import load_exercise_catalog
 from backend.app.training.models.equipment import TEEquipment
 from backend.app.training.models.exercise import Exercise
-from backend.app.training.training_analysis.recommendations_engine import build_recommendations
+from backend.app.services.training.model import build_recommendations
 
 MUSCLES = {
     "chest", "lats", "upper-back", "traps", "shoulders", "biceps", "triceps", "forearms",
@@ -343,8 +343,6 @@ def _save(client, items, session_id=None):
 def test_saving_after_each_exercise_keeps_one_session(client, user, catalog):
     """Regression: saving the growing workout after every exercise created a
     new session each time, so earlier exercises were counted again."""
-    from backend.app.training.models.performance_state import PerformanceState
-
     login(client)
     push = {"exercise": {"id": catalog["push-ups"].id}, "sets": 3, "reps": "33"}
     plank = {"exercise": {"id": catalog["plank"].id}, "sets": 2, "duration_sec": 120}
@@ -366,9 +364,6 @@ def test_saving_after_each_exercise_keeps_one_session(client, user, catalog):
 
     # One save of the full workout gives the same numbers as saving it in steps.
     one_shot_user_hard_sets = third["hard_sets"]
-    performance = PerformanceState.query.filter_by(user_id=user.id).all()
-    assert len(performance) == 1
-    assert performance[0].training_load == pytest.approx(sessions[0].internal_load)
     assert one_shot_user_hard_sets == pytest.approx(
         TrainingModelService.session_summary(sessions[0])["hard_sets"]
     )

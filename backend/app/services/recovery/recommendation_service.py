@@ -240,7 +240,6 @@ class RecommendationService:
         recovery_score: Optional[int] = None,
         energy_score: Optional[int] = None,
         habit_score: Optional[int] = None,
-        daily_load: Optional[float] = None,
         target_date: Optional[date] = None,
     ) -> List[Dict[str, Any]]:
         target_date = target_date or clock.today()
@@ -262,8 +261,6 @@ class RecommendationService:
         if habit_score is None:
             habit_score = recovery_data.get("habit_score")
 
-        # ``daily_load`` (legacy number) is accepted for compatibility but no
-        # longer used: training notes come from the training model.
         try:
             analysis = RecommendationService._training_analysis(user_id, target_date)
         except Exception:

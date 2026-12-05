@@ -7,6 +7,24 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.2] - 2026-12-05
+
+### Changed
+
+- The training part of the daily score counts the sets you did (20 sets give
+  its full share) instead of the old load number. Past days are scored the
+  same way, so a few of them may show a slightly different score.
+
+### Removed
+
+- The old training load engine, which the training model replaced, is gone
+  from the code. Workouts no longer store its load number.
+- `POST /api/training/strength-test`, which no screen has used since the
+  strength test was removed, and the unused `performance`, `recovery` and
+  `raw_performance` fields of `GET /api/training/analytics`.
+- `internal_load` in the reply of `POST /api/training/sessions/complete`
+  and of the `/api/dashboard/training` endpoints.
+
 ## [0.11.1] - 2026-12-05
 
 ### Changed

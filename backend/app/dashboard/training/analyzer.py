@@ -14,7 +14,6 @@ class TrainingDashboardAnalyzer:
             completed=session.status == "finished",
             duration=_duration(session),
             exercise_count=len(session.exercises),
-            internal_load=session.internal_load or 0,
         )
 
     @staticmethod
