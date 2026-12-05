@@ -34,13 +34,12 @@ def exercises(app):
     return Exercise.query.order_by(Exercise.id).all()
 
 
-def add_session(user, day, hour, exercises, status="finished", load=120):
+def add_session(user, day, hour, exercises, status="finished"):
     session = TrainingSession(
         user_id=user.id,
         started_at=at(day, hour),
         finished_at=at(day, hour + 1),
         status=status,
-        internal_load=load,
     )
     db.session.add(session)
     db.session.flush()
@@ -75,7 +74,7 @@ def a_year_of_data(user, exercises):
     add_meal(user, days_ago(3), None, [("яйця", 150, 0.0)])
     add_snapshot(user, days_ago(3), 70, sleep_minutes=450)
     add_snapshot(user, days_ago(200), 40)
-    add_session(user, days_ago(364), 10, exercises[:2], load=400)
+    add_session(user, days_ago(364), 10, exercises[:2])
     # Outside the 365-day window.
     add_meal(user, days_ago(365), dt.time(9), [("рис", 500, 1.0)])
     add_snapshot(user, days_ago(365), 90)

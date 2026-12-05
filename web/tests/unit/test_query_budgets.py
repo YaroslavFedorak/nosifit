@@ -72,7 +72,7 @@ def add_day(user_id, day, exercise_ids, *, with_session=True):
         started = dt.datetime.combine(day, dt.time(8))
         session = TrainingSession(
             user_id=user_id, started_at=started, finished_at=started + dt.timedelta(hours=1),
-            status="finished", internal_load=150,
+            status="finished",
         )
         db.session.add(session)
         db.session.flush()

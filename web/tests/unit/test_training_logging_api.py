@@ -10,7 +10,6 @@ from backend.app.models.training_session import SessionExercise, TrainingSession
 from backend.app.services.training.exercise_search import normalize, search_exercises
 from backend.app.training.exercises.catalog import load_exercise_catalog
 from backend.app.training.models.exercise import Exercise
-from backend.app.training.models.performance_state import PerformanceState
 
 
 def login(client):
@@ -278,9 +277,6 @@ def test_repeated_identical_save_changes_nothing(client, user, catalog):
 
     session = TrainingSession.query.filter_by(user_id=user.id).one()
     assert len(session.exercises) == 1
-    # The old load engine's storage is no longer written.
-    assert not session.internal_load
-    assert PerformanceState.query.count() == 0
 
 
 def test_deleting_one_exercise(client, user, catalog):

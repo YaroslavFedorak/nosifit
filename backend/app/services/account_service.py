@@ -134,15 +134,11 @@ def withdraw_consent(user) -> None:
             for obj in related:
                 db.session.delete(obj)
 
-        fatigue = user.fatigue_state
-        user.fatigue_state_id = None
         for column in _USER_HEALTH_COLUMNS:
             setattr(user, column, None)
         user.health_data_consent_at = None
         user.consent_version = None
         db.session.flush()
-        if fatigue is not None:
-            db.session.delete(fatigue)
 
         # Any other table that references the user (e.g. activity_events).
         for table in db.metadata.sorted_tables:
