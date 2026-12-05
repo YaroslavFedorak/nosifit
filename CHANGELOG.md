@@ -7,6 +7,22 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.1] - 2026-12-05
+
+### Changed
+
+- The privacy policy says where the data is kept since the move to
+  Amsterdam: on servers in the EU (Railway's in the Netherlands, Brevo's in
+  France and Belgium) instead of the USA. It names the transfers outside the
+  EU that remain: Railway is a US company, Brevo's support also works from
+  the USA and India, and the bot's messages pass through Telegram.
+- SendGrid is no longer listed in the policy: only Brevo sends the emails.
+- The policy gives the real backup periods: daily copies for 30 days and
+  monthly copies for 12 months, so deleted data can stay in a copy for up to
+  12 months.
+- These are corrections of facts, so nobody is asked to accept the policy
+  again.
+
 ## [0.11.0] - 2026-12-04
 
 ### Added
