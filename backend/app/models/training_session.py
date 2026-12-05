@@ -54,11 +54,6 @@ class TrainingSession(db.Model):
         db.Integer,
     )
 
-    internal_load = db.Column(
-        db.Float,
-        default=0,
-    )
-
     muscle_loads = db.Column(
         db.JSON,
         default=dict,

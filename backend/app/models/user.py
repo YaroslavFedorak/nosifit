@@ -49,12 +49,6 @@ class User(db.Model, UserMixin):
     weak_points = db.Column(db.JSON, default=list)
     strong_points = db.Column(db.JSON, default=list)
 
-    fatigue_state_id = db.Column(db.Integer, db.ForeignKey("te_fatigue_state.id"))
-
-    fatigue_state = db.relationship(
-        "FatigueState", back_populates="user", uselist=False
-    )
-
     nutrition_plan = db.relationship(
         "NutritionPlan",
         back_populates="user",
@@ -172,14 +166,6 @@ class User(db.Model, UserMixin):
         cascade="all, delete-orphan",
         lazy="dynamic",
         foreign_keys="UserPreference.user_id",
-    )
-
-    performance_states = db.relationship(
-        "PerformanceState",
-        back_populates="user",
-        lazy="dynamic",
-        cascade="all, delete-orphan",
-        foreign_keys="PerformanceState.user_id",
     )
 
     def get_id(self):

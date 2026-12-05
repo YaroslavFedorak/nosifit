@@ -503,19 +503,14 @@ def rich_user(app):
     from backend.app.models.recovery.sleep_entry import SleepEntry
     from backend.app.models.training_session import SessionExercise, TrainingSession
     from backend.app.models.user_profile import UserProfile
-    from backend.app.training.models.fatigue_state import FatigueState
 
     def make(name):
-        fatigue = FatigueState(sleep=6.5, stress=3)
-        db.session.add(fatigue)
-        db.session.flush()
         u = User(
             username=name,
             email=f"{name}@example.com",
             password=generate_password_hash(PASSWORD),
             age=30,
             weight=80.0,
-            fatigue_state_id=fatigue.id,
         )
         db.session.add(u)
         db.session.flush()
@@ -577,10 +572,9 @@ def test_withdrawal_page_explains_and_needs_one_confirmation(client, rich_user):
 
 def test_withdrawal_erases_consent_based_data_and_keeps_the_account(client, rich_user):
     from backend.app.models.oauth_account import OAuthAccount
-    from backend.app.training.models.fatigue_state import FatigueState
 
     me, other = rich_user
-    fatigue_id, my_hash = me.fatigue_state_id, me.password
+    my_hash = me.password
     _login(client, "rich@example.com")
 
     response = _post(client, "/consent/withdraw", data={"confirm_erase": "on"})
@@ -590,8 +584,7 @@ def test_withdrawal_erases_consent_based_data_and_keeps_the_account(client, rich
     me = db.session.get(User, me.id)
     # Erased: everything the consent covered.
     assert not any(_counts(me.id).values())
-    assert me.age is None and me.weight is None and me.fatigue_state_id is None
-    assert db.session.get(FatigueState, fatigue_id) is None
+    assert me.age is None and me.weight is None
     assert me.profile is not None and me.profile.age is None and me.profile.weight is None
     # Kept: the account and its sign-in methods.
     assert me.email == "rich@example.com" and me.password == my_hash
@@ -650,17 +643,6 @@ def test_a_telegram_session_can_withdraw(client, rich_user):
     db.session.expire_all()
     assert TelegramIdentity.query.filter_by(user_id=me.id).count() == 1  # sign-in kept
     assert not any(_counts(me.id).values())
-
-
-def test_export_includes_own_fatigue_state_only(client, rich_user):
-    me, other = rich_user
-    _login(client, "rich@example.com")
-
-    tables = _get(client, "/privacy/my-data").get_json()["tables"]
-
-    assert [row["id"] for row in tables["te_fatigue_state"]] == [me.fatigue_state_id]
-    assert tables["te_fatigue_state"][0]["sleep"] == 6.5
-    assert other.fatigue_state_id not in [row["id"] for row in tables["te_fatigue_state"]]
 
 
 def test_bot_explains_how_to_get_data_without_a_password(monkeypatch):

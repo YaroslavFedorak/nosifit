@@ -2,8 +2,7 @@
 
 Rows of every table with a foreign key to users.id are included, plus the
 child tables listed in CHILD_TABLES, reached only through the user's own
-parent rows, and the rows users.* points to (LINKED_FROM_USER), so no other
-user's row can appear. New tables that reference
+parent rows, so no other user's row can appear. New tables that reference
 users are picked up automatically. Secrets are left out (EXCLUDED_COLUMNS).
 """
 
@@ -21,8 +20,6 @@ CHILD_TABLES = {
     "nutrition_product_names": ("product_id", "nutrition_products"),
     "session_exercises": ("session_id", "training_sessions"),
 }
-# table -> the users column that points to its row (the link goes the other way)
-LINKED_FROM_USER = {"te_fatigue_state": "fatigue_state_id"}
 EXCLUDED_COLUMNS = {"users": {"password"}}
 
 
@@ -61,11 +58,6 @@ def export_user_data(user) -> dict:
         for column in user_columns[1:]:
             condition = condition | (column == user.id)
         data[table.name] = _rows(table, condition)
-
-    for table_name, column_name in LINKED_FROM_USER.items():
-        table = tables[table_name]
-        linked_id = getattr(user, column_name, None)
-        data[table_name] = _rows(table, table.c.id == linked_id) if linked_id is not None else []
 
     for child_name, (fk_name, parent_name) in CHILD_TABLES.items():
         child, parent = tables[child_name], tables[parent_name]

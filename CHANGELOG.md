@@ -7,6 +7,18 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.3] - 2026-12-05
+
+### Removed
+
+- The database no longer keeps what only the old training load engine used:
+  the load number of each workout, the old strength-test results with the
+  running load total, and an unused fatigue record. Nothing has read or
+  written them since 0.11.2.
+- The privacy policy no longer lists strength tests among the training data
+  it keeps. This only removes data, so nobody is asked to accept the policy
+  again.
+
 ## [0.11.2] - 2026-12-05
 
 ### Changed
