@@ -108,6 +108,10 @@ def logout(user_id: int) -> None:
         logger.exception("Telegram logout could not be stored")
 
 
+def reminder_off(user_id: int, kind: str) -> None:
+    auth_client().reminder_off(user_id, kind)
+
+
 class SessionMiddleware(BaseMiddleware):
     """Restores the sender's session in a worker thread before any handler.
 

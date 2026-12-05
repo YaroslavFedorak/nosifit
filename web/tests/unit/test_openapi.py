@@ -309,7 +309,8 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
              {"telegram_user_id": 502, "email": "new@example.com", "code": code, "name": "New"})
     db.session.add(TelegramIdentity(user_id=user.id, telegram_user_id=503))
     db.session.commit()
-    bot_call(check, "telegram_api.telegram_login", {"telegram_user_id": 503, "username": "alice_tg"})
+    bot_call(check, "telegram_api.telegram_login", {"telegram_user_id": 503, "username": "alice_tg", "language": "uk"})
+    bot_call(check, "telegram_api.reminder_off", {"telegram_user_id": 503, "kind": "evening", "language": "uk"})
     bot_call(check, "telegram_api.telegram_logout", {"telegram_user_id": 503})
 
     client.post("/auth/logout")

@@ -191,6 +191,20 @@ async def today(message: Message, state: FSMContext) -> None:
     await send_today(message.bot, message.chat.id, message.from_user.id)
 
 
+# Under the evening nudge and the weekly summary the web app sends.
+@router.callback_query(F.data == "today:open")
+async def card_open(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
+    await state.clear()
+    user_id = callback.from_user.id
+    if not is_authenticated(user_id):
+        await callback.bot.send_message(
+            user_id, t("err.login_start"), reply_markup=main_menu(authenticated=False)
+        )
+        return
+    await send_today(callback.bot, user_id, user_id)
+
+
 @router.callback_query(F.data == "today:workout")
 async def card_workout(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()

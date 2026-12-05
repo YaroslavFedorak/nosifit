@@ -78,6 +78,7 @@ def fresh_dispatcher():
         language,
         nutrition,
         quick,
+        reminders,
         start,
         today,
         training,
@@ -85,7 +86,7 @@ def fresh_dispatcher():
         weight,
     )
 
-    for module in (auth, common, consent, language, nutrition, quick, start, today, training, water, weight):
+    for module in (auth, common, consent, language, nutrition, quick, reminders, start, today, training, water, weight):
         module.router._parent_router = None
     return create_dispatcher()
 

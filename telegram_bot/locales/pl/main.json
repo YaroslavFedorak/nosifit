@@ -15,5 +15,6 @@
   "ph.exercise": "Nazwa ćwiczenia lub przycisk",
   "ph.action": "Wybierz działanie",
   "lang.choose": "🌐 Wybierz język:",
-  "lang.changed": "✅ Język: polski."
+  "lang.changed": "✅ Język: polski.",
+  "rt.off.done": "Dobrze, nie będziemy już tego wysyłać. Włączysz to ponownie w Ustawieniach na stronie."
 }

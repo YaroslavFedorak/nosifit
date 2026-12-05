@@ -45,6 +45,9 @@ class TelegramIdentity(db.Model):
     # Set by /logout in the bot: the bot then stops restoring the session
     # after its restarts until the user logs in again.
     bot_logged_out_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    # The bot's language for this person, reported at each sign-in: messages
+    # the web app sends through the bot use it.
+    language = db.Column(db.String(5), nullable=True)
 
     user = db.relationship("User", back_populates="telegram_identity")
 

@@ -27,6 +27,7 @@ from backend.app.models.user_profile import UserProfile
 from backend.app.services.email_outbox import enqueue_notice
 from backend.app.utils.mailer import send_email
 from backend.app.utils.validation import clean_username
+from shared.i18n import SUPPORTED_LOCALES
 
 logger = logging.getLogger(__name__)
 
@@ -360,7 +361,9 @@ def _ensure_profile(user) -> None:
         )
 
 
-def record_bot_login(identity: TelegramIdentity, username: str | None, *, restore: bool) -> None:
+def record_bot_login(
+    identity: TelegramIdentity, username: str | None, *, restore: bool, language=None
+) -> None:
     """Note a sign-in through the bot.
 
     A restore carries only the Telegram id, so the stored username is left
@@ -370,6 +373,8 @@ def record_bot_login(identity: TelegramIdentity, username: str | None, *, restor
         if username != identity.telegram_username:
             identity.telegram_username = username
         identity.bot_logged_out_at = None
+    if isinstance(language, str) and language in SUPPORTED_LOCALES:
+        identity.language = language
     identity.last_login_at = utcnow()
     _ensure_profile(identity.user)
     db.session.commit()

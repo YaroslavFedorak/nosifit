@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import requests
 
 from shared.bot_signature import sign_request
-from telegram_bot.i18n import t
+from telegram_bot.i18n import current_language, t
 from telegram_bot.services.api import NosiFitAPI, NosiFitAPIError
 
 
@@ -89,7 +89,9 @@ class TelegramAuthClient:
     def login(self, user: TelegramUser) -> NosiFitAPI:
         """A NosiFit session for this Telegram user (TelegramAuthError not_linked)."""
         session = requests.Session()
-        response = self._post(session, "/api/telegram/login", user.payload())
+        response = self._post(
+            session, "/api/telegram/login", {**user.payload(), "language": current_language()}
+        )
         return _signed_in(self.base_url, session, response)
 
     def restore(self, telegram_user_id: int) -> NosiFitAPI:
@@ -101,13 +103,20 @@ class TelegramAuthClient:
         response = self._post(
             session,
             "/api/telegram/login",
-            {"telegram_user_id": telegram_user_id, "restore": True},
+            {"telegram_user_id": telegram_user_id, "restore": True, "language": current_language()},
         )
         return _signed_in(self.base_url, session, response)
 
     def logout(self, telegram_user_id: int) -> None:
         self._post(
             requests.Session(), "/api/telegram/logout", {"telegram_user_id": telegram_user_id}
+        )
+
+    def reminder_off(self, telegram_user_id: int, kind: str) -> None:
+        self._post(
+            requests.Session(),
+            "/api/telegram/reminders/off",
+            {"telegram_user_id": telegram_user_id, "kind": kind, "language": current_language()},
         )
 
     def register_start(self, user: TelegramUser, email: str) -> None:

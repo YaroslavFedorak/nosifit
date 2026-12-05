@@ -15,5 +15,6 @@
   "ph.exercise": "Exercise name or a button",
   "ph.action": "Choose an action",
   "lang.choose": "🌐 Choose your language:",
-  "lang.changed": "✅ Language: English."
+  "lang.changed": "✅ Language: English.",
+  "rt.off.done": "Done, no more of these. You can turn them back on in Settings on the website."
 }

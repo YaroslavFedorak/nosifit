@@ -171,10 +171,12 @@ SCHEMAS = {
     ),
     "Reminder": obj(["enabled", "time", "days"], enabled=BOOL, time=STR, days=arr(INT)),
     "Reminders": obj(
-        ["telegram", "weigh_in"],
+        ["telegram", "weigh_in", "evening", "weekly"],
         # Whether the bot can reach the person: Telegram connected and not logged out of the bot.
         telegram=BOOL,
         weigh_in=ref("Reminder"),
+        evening=ref("Reminder"),
+        weekly=ref("Reminder"),
     ),
     "StepsDay": obj(["date", "steps"], date=DATE, steps=nullable(INT)),
     "StepsRange": obj(
@@ -401,7 +403,7 @@ OPERATIONS = {
         "response": ref("Reminders"),
     },
     "reminders_api.save_reminder": {
-        "summary": "Turn a reminder (weigh_in) on or off: local time HH:MM, weekdays 0 = Monday.",
+        "summary": "Turn a reminder (weigh_in, evening, weekly) on or off: local time HH:MM, weekdays 0 = Monday; weekly keeps Monday 09:00.",
         "request": obj(["enabled", "time", "days"], enabled=BOOL, time=STR, days=arr(INT), locale=STR),
         "response": ref("Reminder"),
         "errors": [400],
@@ -586,7 +588,9 @@ OPERATIONS = {
     # Telegram bot
     "telegram_api.telegram_login": {
         "summary": "Sign a linked Telegram user in; the answer sets the session cookie.",
-        "request": obj(["telegram_user_id"], telegram_user_id=TELEGRAM_USER_ID, username=STR, restore=BOOL),
+        "request": obj(
+            ["telegram_user_id"], telegram_user_id=TELEGRAM_USER_ID, username=STR, restore=BOOL, language=STR
+        ),
         "response": obj(["status", "username"], status=STR, username=STR),
         "errors": [404, 429],
     },
@@ -594,6 +598,17 @@ OPERATIONS = {
         "summary": "Stop restoring the bot session until the next explicit login.",
         "request": obj(["telegram_user_id"], telegram_user_id=TELEGRAM_USER_ID),
         "response": ref("Status"),
+    },
+    "telegram_api.reminder_off": {
+        "summary": "Turn off one of the bot's scheduled messages (\"stop sending these\"); needs no bot session.",
+        "request": obj(
+            ["telegram_user_id", "kind"],
+            telegram_user_id=TELEGRAM_USER_ID,
+            kind={"type": "string", "enum": ["weigh_in", "evening", "weekly"]},
+            language=STR,
+        ),
+        "response": ref("Status"),
+        "errors": [400, 404],
     },
     "telegram_api.register_start": {
         "summary": "Email a registration code (or, for a registered address, a notice). Same answer either way.",

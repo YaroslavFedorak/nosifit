@@ -271,10 +271,16 @@ export interface ReminderSettings {
   days: number[];
 }
 
+export type ReminderKind = "weigh_in" | "evening" | "weekly";
+
 export interface Reminders {
   /** Whether the bot can reach the person: Telegram connected and not logged out of the bot. */
   telegram: boolean;
   weigh_in: ReminderSettings;
+  /** Sent only on days with nothing logged. */
+  evening: ReminderSettings;
+  /** Last week's summary; always Monday 09:00. */
+  weekly: ReminderSettings;
 }
 
 export interface BudgetDay {

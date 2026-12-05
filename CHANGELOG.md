@@ -7,6 +7,19 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.0] - 2026-12-04
+
+### Added
+
+- On a day with nothing logged, the Telegram bot sends a short reminder at
+  20:00. After three such evenings in a row it goes quiet until you log
+  something again.
+- Every Monday at 09:00 the bot sends a summary of the past week: days with
+  entries, food, workouts, weight, sleep and steps, showing only what you
+  logged. A week with nothing logged gets one short note instead.
+- Both messages have a button that stops them. They can also be turned off
+  in Settings → Reminders, where the evening time can be changed.
+
 ## [0.10.0] - 2026-12-04
 
 ### Added
