@@ -1,5 +1,5 @@
 import { Plus, Settings } from "lucide-react";
-import { Link, NavLink } from "react-router";
+import { NavLink } from "react-router";
 import { useLog } from "../features/log/LogProvider";
 import { useT } from "../i18n";
 import { bootstrap } from "../lib/bootstrap";
@@ -31,10 +31,10 @@ export function Sidebar() {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-[300] hidden w-rail flex-col gap-4 border-r border-rule bg-paper px-1.5 py-4 tab:flex desk:w-sidebar desk:px-4 desk:py-6">
-      <Link to="/welcome" aria-label={t("app.name")} className="flex h-10 items-center justify-center desk:justify-start desk:px-2">
+      <a href="/?home=1" aria-label={t("app.name")} className="flex h-10 items-center justify-center desk:justify-start desk:px-2">
         <img src={brand.mark} alt="" className="h-8 w-auto desk:hidden" />
         <img src={brand.lockup} alt="" className="hidden h-7 w-auto desk:block" />
-      </Link>
+      </a>
 
       <button
         type="button"

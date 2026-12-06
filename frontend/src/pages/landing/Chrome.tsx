@@ -10,9 +10,9 @@ export function LandingHeader() {
   return (
     <header className="sticky top-0 z-[300] border-b border-rule bg-paper pt-[env(safe-area-inset-top)]">
       <div className="page flex h-16 items-center justify-between gap-3">
-        <Link to="/welcome" aria-label={t("app.name")} className="inline-flex min-h-tap items-center">
+        <a href={bootstrap.user ? "/?home=1" : "/"} aria-label={t("app.name")} className="inline-flex min-h-tap items-center">
           <img src={brand.lockup} alt="" className="h-7 w-auto" />
-        </Link>
+        </a>
         <nav aria-label={t("lp.nav.label")} className="flex items-center gap-1">
           {bootstrap.user ? (
             <Link to="/dashboard" className={buttonClass({ variant: "primary" })}>

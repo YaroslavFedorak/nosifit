@@ -42,6 +42,12 @@ import { DotNumber } from "../ui/DotNumber";
 const STEPS = ["welcome", "goal", "sex", "age", "height", "weight", "activity", "sports", "workouts", "steps", "budget", "split", "loading", "result"] as const;
 type Step = (typeof STEPS)[number];
 
+// The landing page links each goal to /app/start?goal=<key>, so that goal is already answered.
+function goalFromUrl(): Goal | null {
+  const goal = new URLSearchParams(window.location.search).get("goal");
+  return (GOALS as readonly string[]).includes(goal ?? "") ? (goal as Goal) : null;
+}
+
 const LOADING_MS = 9000;
 
 
@@ -106,8 +112,12 @@ export default function Onboarding() {
   const { t } = useT();
   const weekdays = useWeekdays();
   useTitle(t("ob.title"));
-  const [answers, setAnswers] = useState<Answers>(() => loadAnswers() ?? DEFAULT_ANSWERS);
-  const [index, setIndex] = useState(0);
+  const [preset] = useState(goalFromUrl);
+  const [answers, setAnswers] = useState<Answers>(() => {
+    const saved = loadAnswers() ?? DEFAULT_ANSWERS;
+    return preset ? { ...saved, goal: preset } : saved;
+  });
+  const [index, setIndex] = useState(() => (preset ? STEPS.indexOf("sex") : 0));
   const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
   const [weightUnit, setWeightUnit] = useState<"kg" | "lb">("kg");
   const step = STEPS[index] ?? "welcome";
@@ -127,6 +137,13 @@ export default function Onboarding() {
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [index]);
+
+  useEffect(() => {
+    if (!bootstrap.user && preset) {
+      countStep("ob_welcome");
+      countStep("ob_goal");
+    }
+  }, [preset]);
 
   useEffect(() => {
     if (!bootstrap.user) countStep(`ob_${step}`);

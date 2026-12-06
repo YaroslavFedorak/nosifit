@@ -19,7 +19,7 @@ from web.app.security import allow_barcode_scanner
 spa_pages_bp = Blueprint("spa_pages", __name__, url_prefix="/app")
 
 # Pages anyone may open; the others need a signed-in user.
-PUBLIC_PAGES = frozenset({"welcome", "how-it-works", "start"})
+PUBLIC_PAGES = frozenset({"how-it-works", "start"})
 USER_PAGES = frozenset({"dashboard", "training", "nutrition", "recovery", "steps", "profile", "settings"})
 
 BUNDLE = os.path.join("app", "assets", "app.js")
@@ -40,8 +40,15 @@ def shell(page):
     name = page.strip("/")
 
     if not name:
-        landing = "dashboard" if current_user.is_authenticated else "welcome"
-        return redirect(url_for("spa_pages.shell", page=landing))
+        if current_user.is_authenticated:
+            return redirect(app_home())
+        return redirect(url_for("root.landing"))
+
+    # The landing used to live here; old links and bookmarks still arrive.
+    if name == "welcome":
+        if current_user.is_authenticated:
+            return redirect(url_for("root.landing", home=1))
+        return redirect(url_for("root.landing"))
 
     if name not in PUBLIC_PAGES | USER_PAGES:
         abort(404)
