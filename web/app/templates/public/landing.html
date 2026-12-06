@@ -1,33 +1,102 @@
-{% extends "public/base_public.html" %}
+{% from "public/landing/_icons.html" import icon, goal_icon %}
+{% from "public/landing/_pictograms.html" import pictogram %}
+{% set signed_in = current_user.is_authenticated %}
+{% set start_url = url_for('spa_pages.shell', page='start') %}
+{% set open_url = url_for('spa_pages.shell', page='dashboard') %}
+{% set goal_tones = [("fat_loss", "nutrition"), ("maintenance", "water"), ("muscle_gain", "training"), ("recomposition", "recovery"), ("strength", "training")] %}
+<!doctype html>
+<html lang="{{ locale }}" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ public_t("meta.landingTitle") }}</title>
+    <meta name="description" content="{{ L.description }}" />
+    {% include "components/brand_head.html" %}
+    <link rel="preload" href="{{ url_for('static', filename='app/assets/inter-latin-opsz-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing/landing.css') }}" />
+    <script type="module" src="{{ url_for('static', filename='js/pages/landing.js') }}"></script>
+  </head>
 
-{% block title %}{{ public_t("meta.landingTitle") }}{% endblock %}
+  <body>
+    <a class="skip" href="#content">{{ L.skip }}</a>
 
-{% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/components/buttons.css') }}" />
-<link rel="stylesheet" href="{{ url_for('static', filename='css/components/cards.css') }}" />
-<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/landing.css') }}" />
-{% endblock %}
+    <header class="bar-wrap">
+      <nav class="bar" aria-label="{{ L.nav.aria }}">
+        <a href="{{ landing_url() }}" class="bar-logo" aria-label="NosiFit">
+          <img src="{{ url_for('static', filename='img/brand/nosifit-lockup-on-dark.svg') }}" alt="" width="104" height="24" />
+        </a>
+        <ul class="bar-links">
+          <li><a href="#tour">{{ L.nav.tour }}</a></li>
+          <li><a href="#telegram">{{ L.nav.telegram }}</a></li>
+          <li><a href="#faq">{{ L.nav.faq }}</a></li>
+        </ul>
+        <div class="bar-actions">
+          {% if signed_in %}
+          <a href="{{ open_url }}" class="btn btn-quiet">{{ L.nav.open }}</a>
+          {% else %}
+          <a href="{{ url_for('auth.login') }}" class="bar-login">{{ L.nav.login }}</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-quiet">{{ L.nav.register }}</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
 
-{% block before_nav %}
-<a class="lp-skip" href="#lp-content">{{ L.skip }}</a>
-{% endblock %}
+    <main id="content" tabindex="-1">
+      {# Hero: the plan's first question is the visual, so the visitor starts on this page. #}
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title">{{ L.hero.title }}</h1>
+            <p class="lead">{{ L.hero.lead }}</p>
+            <div class="actions" data-hero-actions>
+              {% if signed_in %}
+              <a href="{{ open_url }}" class="btn btn-primary">{{ L.hero.open }}</a>
+              {% else %}
+              <a href="{{ start_url }}" class="btn btn-primary">{{ L.hero.start }}</a>
+              {% endif %}
+              <a href="{{ url_for('public.demo') }}" class="btn btn-quiet">{{ L.hero.demo }}</a>
+            </div>
+            {% if not signed_in %}<p class="terms">{{ L.hero.terms }}</p>{% endif %}
+          </div>
 
-{% block body %}
-<div class="lp" id="lp-content" tabindex="-1">
-  {% include "public/landing/_hero.html" %}
-  {% include "public/landing/_context.html" %}
-  {% include "public/landing/_modules.html" %}
-  {% include "public/landing/_history.html" %}
-  {% include "public/landing/_telegram.html" %}
-  {% include "public/landing/_model.html" %}
-  {% include "public/landing/_cta.html" %}
-</div>
-{% endblock %}
+          <div class="goals" data-kind="product">
+            <p class="goals-title" id="goals-title">{{ L.hero.pick }}</p>
+            <ul class="goal-list" aria-labelledby="goals-title">
+              {% for key, tone in goal_tones %}
+              <li data-tone="{{ tone }}">
+                <a class="goal" href="{{ url_for('spa_pages.shell', page='start', goal=key) }}">
+                  <span class="goal-icon tone">{{ goal_icon(key) }}</span>
+                  <span class="goal-text">
+                    <strong>{{ L.goals[key].t }}</strong>
+                    <span>{{ L.goals[key].n }}</span>
+                  </span>
+                  <span class="goal-go">{{ icon("chevron") }}</span>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </section>
 
-{% block after_main %}
-{% include "public/landing/_footer.html" %}
-{% endblock %}
+      <div id="tour">
+        {% include "public/landing/_plan.html" %}
+        {% include "public/landing/_today.html" %}
+        {% include "public/landing/_week.html" %}
+        {% include "public/landing/_training.html" %}
+        {% include "public/landing/_recovery.html" %}
+      </div>
+      {% include "public/landing/_telegram.html" %}
+      {% include "public/landing/_faq.html" %}
+      {% include "public/landing/_close.html" %}
+    </main>
 
-{% block scripts %}
-<script type="module" src="{{ url_for('static', filename='js/pages/landing.js') }}"></script>
-{% endblock %}
+    {% include "public/landing/_footer.html" %}
+
+    {% if not signed_in %}
+    <div class="dock" data-dock hidden>
+      <a href="{{ start_url }}" class="btn btn-primary">{{ L.hero.start }}</a>
+    </div>
+    {% endif %}
+  </body>
+</html>

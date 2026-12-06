@@ -11,14 +11,19 @@ const Training = lazy(() => import("./pages/Training"));
 const Recovery = lazy(() => import("./pages/Recovery"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Settings = lazy(() => import("./pages/Settings"));
-const Landing = lazy(() => import("./pages/Landing"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Steps = lazy(() => import("./pages/Steps"));
 
+/** The landing is a server page at "/", outside this router. */
+function ToLanding() {
+  window.location.replace(bootstrap.user ? "/?home=1" : "/");
+  return null;
+}
+
 /** The server already redirects signed-out visitors; this covers a stale tab. */
 function RequireUser() {
-  return bootstrap.user ? <AppShell /> : <Navigate to="/welcome" replace />;
+  return bootstrap.user ? <AppShell /> : <ToLanding />;
 }
 
 function HowItWorksFrame() {
@@ -29,8 +34,8 @@ export function App() {
   return (
     <Suspense fallback={<div className="page pt-6"><PageFallback /></div>}>
       <Routes>
-        <Route index element={<Navigate to={bootstrap.user ? "/dashboard" : "/welcome"} replace />} />
-        <Route path="welcome" element={<Landing />} />
+        <Route index element={bootstrap.user ? <Navigate to="/dashboard" replace /> : <ToLanding />} />
+        <Route path="welcome" element={<ToLanding />} />
         <Route path="start" element={<Onboarding />} />
         <Route element={<HowItWorksFrame />}>
           <Route path="how-it-works" element={<HowItWorks />} />

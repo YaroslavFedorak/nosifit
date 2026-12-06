@@ -1,0 +1,51 @@
+{% set T = L.train %}
+{% set sports = ["strength", "run", "cycle", "swim", "football", "boxing", "yoga", "tennis", "basketball", "climb", "hike", "ski", "dance", "martial", "row", "volleyball", "handball", "padel", "badminton", "tabletennis", "hiit", "stretch", "walk", "skate", "functional", "free"] %}
+<section class="sec training" aria-labelledby="training-title" data-tone="training">
+  <div class="container">
+    <div class="head-split">
+      <h2 id="training-title">{{ T.title }}</h2>
+      <p class="lead">{{ T.text }}</p>
+    </div>
+  </div>
+
+  <ul class="rail" tabindex="0" aria-label="{{ T.railAria }}">
+    {% for sport in sports %}
+    <li class="sport"><span class="tone">{{ pictogram(sport, 56) }}</span>{{ L.sports[sport] }}</li>
+    {% endfor %}
+  </ul>
+
+  <div class="container">
+    <figure class="shot">
+      <div class="train-pair" data-slot="training" data-kind="product" data-alt="An exercise card in a workout at /app/training">
+        <div class="screen workout">
+          <div class="workout-head">
+            <span class="tone">{{ pictogram("barbell-back-squat", 56) }}</span>
+            <div>
+              <strong>{{ T.exercise }}</strong>
+              <span class="muted">{{ T.sets }}</span>
+            </div>
+          </div>
+          <ol class="sets">
+            {% for reps, kg in [(8, 80), (8, 85), (7, 85)] %}
+            <li class="{{ 'is-done' if loop.index < 3 }}">
+              <span class="set-n num">{{ loop.index }}</span>
+              <span class="num">{{ reps }} × {{ kg }} {{ "kg" if locale in ("en", "pl") else "кг" }}</span>
+              <span class="box{% if loop.index < 3 %} tone{% endif %}">{% if loop.index < 3 %}{{ icon("check", 16) }}{% endif %}</span>
+            </li>
+            {% endfor %}
+          </ol>
+          <p class="muted">{{ T.last }}</p>
+        </div>
+        <div class="screen variants">
+          <ul>
+            {% for slug in ["push-ups", "diamond-push-up", "archer-push-up"] %}
+            <li class="tone">{{ pictogram(slug, 96) }}</li>
+            {% endfor %}
+          </ul>
+          <p class="muted">{{ T.variants }}</p>
+        </div>
+      </div>
+      <figcaption>{{ T.caption }}</figcaption>
+    </figure>
+  </div>
+</section>

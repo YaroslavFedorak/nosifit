@@ -27,7 +27,6 @@ ENTRY = "src/main.tsx"
 
 # Route name -> the page module App.tsx loads for it.
 PAGE_MODULES = {
-    "welcome": "src/pages/Landing.tsx",
     "how-it-works": "src/pages/HowItWorks.tsx",
     "start": "src/pages/Onboarding.tsx",
     "dashboard": "src/pages/Dashboard.tsx",

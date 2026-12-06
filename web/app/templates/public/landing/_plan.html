@@ -1,0 +1,46 @@
+{% set P = L.plan %}
+<section class="sec split" aria-labelledby="plan-title">
+  <div class="container split-grid split-5-7">
+    <div class="split-copy">
+      <h2 id="plan-title">{{ P.title }}</h2>
+      <p class="lead">{{ P.text }}</p>
+    </div>
+
+    <figure class="shot">
+      <div class="screen plan" data-slot="plan" data-kind="product" data-alt="The plan screen at the end of the onboarding, /app/start">
+        <p class="screen-title">{{ P.head }}</p>
+        <div class="plan-kcal" data-tone="nutrition">
+          <span class="label">{{ P.kcal }}</span>
+          <span class="tone">{{ dot_number("2,200" if locale == "en" else "2 200", 72) }}</span>
+          <span class="muted">{{ P.week }}</span>
+        </div>
+        <dl class="macros">
+          {% for key, grams, share in [("protein", 150, 0.27), ("fat", 70, 0.29), ("carbs", 243, 0.44)] %}
+          <div class="macro" data-tone="nutrition">
+            <dt>{{ P[key] }}</dt>
+            <dd class="num">{{ grams }} {{ P.g }}</dd>
+            <span class="meter" aria-hidden="true"><i style="--v: {{ share }}"></i></span>
+          </div>
+          {% endfor %}
+        </dl>
+        <div class="plan-pair">
+          <div data-tone="training">
+            <span class="label">{{ P.steps }}</span>
+            <span class="tone">{{ dot_number("8,000" if locale == "en" else "8 000", 36) }}</span>
+          </div>
+          <div data-tone="training">
+            <span class="label">{{ P.workouts }}</span>
+            <span class="tone">{{ dot_number("3", 36) }}</span>
+          </div>
+        </div>
+        <ul class="plan-sports" data-tone="training">
+          {% for sport in ["strength", "run", "yoga"] %}
+          <li><span class="tone">{{ pictogram(sport, 28) }}</span>{{ L.sports[sport] }}</li>
+          {% endfor %}
+        </ul>
+        <span class="fake-btn">{{ P.save }}</span>
+      </div>
+      <figcaption>{{ P.caption }}</figcaption>
+    </figure>
+  </div>
+</section>

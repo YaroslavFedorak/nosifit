@@ -1,0 +1,39 @@
+{% set W = L.week %}
+{# The week budget of the sample plan: 15 400 kcal, split evenly or with
+   more on Friday and Saturday (5 x 2 040 + 2 x 2 600). #}
+{% set even = 2200 %}
+{% set sep = "," if locale == "en" else " " %}
+{% set more = [2040, 2040, 2040, 2040, 2600, 2600, 2040] %}
+<section class="sec week" aria-labelledby="week-title" data-tone="nutrition">
+  <div class="container split-grid split-5-7">
+    <div class="split-copy">
+      <h2 id="week-title">{{ W.title }}</h2>
+      <p class="lead">{{ W.text }}</p>
+      <div class="budget">
+        <span class="label">{{ W.left }}</span>
+        <span class="tone">{{ dot_number("15,400" if locale == "en" else "15 400", 56) }}</span>
+        <span class="muted">{{ W.of }}</span>
+      </div>
+    </div>
+
+    <figure class="shot">
+      <div class="screen split-chart" data-split="even" data-week data-kind="product" data-slot="week" data-alt="The weekly calorie budget in /app/nutrition">
+        <div class="seg" role="group" aria-label="{{ W.aria }}" data-js-only>
+          <button type="button" class="seg-btn" data-split-to="even" aria-pressed="true">{{ W.even }}</button>
+          <button type="button" class="seg-btn" data-split-to="more" aria-pressed="false">{{ W.more }}</button>
+        </div>
+        <ol class="week-bars">
+          {% for day in W.days.split(",") %}
+          {% set big = more[loop.index0] %}
+          <li>
+            <span class="wk-val num"><span class="when-even">{{ "{:,}".format(even).replace(",", sep) }}</span><span class="when-more">{{ "{:,}".format(big).replace(",", sep) }}</span></span>
+            <span class="wk-bar{% if big > even %} is-big{% endif %}" style="--even: {{ (even / 2600) | round(3) }}; --more: {{ (big / 2600) | round(3) }}"></span>
+            <span class="muted">{{ day }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        <p class="wk-note" aria-live="polite"><span class="when-even">{{ W.evenNote }}</span><span class="when-more">{{ W.moreNote }}</span></p>
+      </div>
+    </figure>
+  </div>
+</section>

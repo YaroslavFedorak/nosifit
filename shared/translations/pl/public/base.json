@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "nosifit",
-    "landingTitle": "nosifit — trening, odżywianie i regeneracja w jednym kontekście"
+    "landingTitle": "NosiFit: plan jedzenia i treningów w dwie minuty"
   },
   "nav": {
     "home": "Strona główna",
@@ -14,216 +14,223 @@
   },
   "landing": {
     "skip": "Przejdź do treści",
-    "sample": "Przykładowe dane",
+    "description": "Odpowiadasz na kilka pytań, a NosiFit liczy kalorie, białko, kroki i treningi. Za darmo, a konto zakładasz z gotowym planem.",
+    "nav": {
+      "aria": "Główna",
+      "tour": "Jak to wygląda",
+      "telegram": "Telegram",
+      "faq": "Pytania",
+      "login": "Zaloguj się",
+      "register": "Załóż konto",
+      "open": "Otwórz Dziś"
+    },
     "hero": {
-      "eyebrow": "Trening · odżywianie · woda · waga · regeneracja",
-      "title": "Wszystkie dane o formie w jednym kontekście",
-      "lead": "Trening, odżywianie, woda, waga i regeneracja w jednym miejscu. nosifit zestawia je dzień po dniu, a rekomendacje uwzględniają kontekst dnia.",
-      "start": "Załóż konto",
+      "title": "Plan jedzenia i treningów w dwie minuty",
+      "lead": "Kilka pytań, a NosiFit liczy kalorie, białko, kroki i treningi.",
+      "start": "Ułóż mój plan",
+      "open": "Otwórz Dziś",
       "demo": "Zobacz demo",
-      "note": "Rejestracja jest bezpłatna. Demo działa bez konta."
+      "terms": "Za darmo, bez karty. Konto zakładasz, gdy plan jest już gotowy.",
+      "pick": "Zacznij tutaj: jaki jest Twój główny cel?"
     },
-    "day": {
-      "label": "Przykładowy dzień",
-      "date": "pt., 9 paź",
-      "aria": "Przykładowy dzień w nosifit: pięć sygnałów i wynikająca z nich rekomendacja",
-      "training": {
-        "label": "Trening",
-        "value": "Plecy · 14 serii",
-        "meta": "2 dni temu"
+    "goals": {
+      "fat_loss": {
+        "t": "Schudnąć",
+        "n": "Łagodny deficyt kalorii"
       },
-      "nutrition": {
-        "label": "Odżywianie",
-        "value": "1840 / 2400 kcal"
+      "maintenance": {
+        "t": "Utrzymać wagę",
+        "n": "Jeść na poziomie zapotrzebowania"
       },
-      "water": {
-        "label": "Woda",
-        "value": "1,5 / 2,5 l"
+      "muscle_gain": {
+        "t": "Zbudować mięśnie",
+        "n": "Mała nadwyżka i więcej białka"
       },
-      "weight": {
-        "label": "Waga",
-        "value": "78,4 kg",
-        "meta": "−0,3 w tym tygodniu"
+      "recomposition": {
+        "t": "Rekompozycja",
+        "n": "Spalić tłuszcz i zbudować mięśnie naraz"
       },
-      "sleep": {
-        "label": "Sen",
-        "value": "5 h 40 min",
-        "meta": "mniej niż zwykle"
-      },
-      "recLabel": "Rekomendacja · trening",
-      "recTitle": "Plecy: 3 serie z RIR 2 zamiast 5",
-      "because": "Dlaczego",
-      "reasons": {
-        "sleep": "sen 5 h 40 min",
-        "recent": "plecy — 2 dni temu",
-        "readiness": "umiarkowana gotowość"
+      "strength": {
+        "t": "Być silniejszym",
+        "n": "Ciężkie ciężary i trochę więcej jedzenia"
       }
     },
-    "context": {
-      "eyebrow": "Kontekst",
-      "title": "Ten sam trening, inny dzień",
-      "text": "Dziennik treningowy widzi serie. nosifit widzi też dzień wokół nich.",
-      "tracker": "Dziennik treningowy",
-      "nosifit": "nosifit",
-      "exercise": "Wyciskanie leżąc",
-      "dose": "4 × 8 · 80 kg",
-      "tue": "Wt",
-      "fri": "Pt",
-      "tueSleep": "sen 7 h 50 min",
-      "tueKcal": "2350 kcal",
-      "tueWater": "woda 2,4 l",
-      "friSleep": "sen 5 h 10 min",
-      "friKcal": "1600 kcal",
-      "friWater": "woda 0,9 l",
-      "tueState": "Gotowa",
-      "friState": "Niska gotowość",
-      "tueNote": "Trenuj według planu",
-      "friNote": "2 serie zamiast 4",
-      "trackerFoot": "Dwa identyczne wpisy.",
-      "nosifitFoot": "Dwa różne dni."
+    "plan": {
+      "title": "Najpierw plan, potem konto",
+      "text": "Liczby widzisz zaraz po pytaniach. Zapiszesz je przez Google, GitHub albo e-mail.",
+      "caption": "Tak wygląda gotowy plan. Liczby są przykładowe: Twoje zależą od odpowiedzi.",
+      "head": "Twój plan jest gotowy",
+      "kcal": "Kalorie dziennie",
+      "protein": "Białko",
+      "fat": "Tłuszcze",
+      "carbs": "Węglowodany",
+      "g": "g",
+      "steps": "Kroki dziennie",
+      "workouts": "Treningi w tygodniu",
+      "week": "15 400 kcal na tydzień",
+      "save": "Zapisz plan przez Google"
     },
-    "modules": {
-      "eyebrow": "Produkt",
-      "title": "Co widzisz w środku",
-      "indexAria": "Sekcje nosifit",
-      "dashboard": {
-        "name": "Panel",
-        "title": "Jeden ekran na dzień",
-        "text": "Trening, jedzenie, sen i nawyki obok siebie. Rekomendacje biorą pod uwagę wszystko naraz.",
-        "recTraining": "Trening",
-        "recTrainingTitle": "Plecy: 3 serie, RIR 2",
-        "recRecovery": "Regeneracja",
-        "recRecoveryTitle": "Połóż się przed 23:30",
-        "recNutrition": "Odżywianie",
-        "recNutritionTitle": "Jeszcze 40 g białka dziś",
-        "daily": "Podsumowanie dnia",
-        "dailyText": "Umiarkowane obciążenie: krótszy trening, więcej snu."
-      },
-      "training": {
-        "name": "Trening",
-        "title": "Objętość na mięsień, nie tylko dziennik",
-        "text": "Każda seria z własnymi powtórzeniami i ciężarem. Serie tygodniowe porównywane z zakresem docelowym.",
-        "widget": "Serie w tygodniu",
-        "period": "Od poniedziałku",
-        "chest": "Klatka",
-        "back": "Plecy",
-        "legs": "Nogi",
-        "shoulders": "Barki",
-        "arms": "Ramiona",
-        "readiness": "Gotowość treningowa",
-        "readinessValue": "Umiarkowana gotowość",
-        "next": "Dalej: plecy — 3 serie, 8–10 powtórzeń, RIR 2"
-      },
-      "nutrition": {
-        "name": "Odżywianie",
-        "title": "Jedzenie, woda i waga razem",
-        "text": "Kalorie i makroskładniki, woda w ciągu dnia i trend wagi — bez osobnych aplikacji.",
-        "kcal": "Kalorie",
-        "protein": "Białko",
-        "fat": "Tłuszcze",
-        "carbs": "Węglowodany",
-        "water": "Woda",
-        "waterValue": "1,5 / 2,5 l",
-        "add": "+0,25 l",
-        "weight": "Waga",
-        "weightValue": "78,4 kg",
-        "weightTrend": "−1,6 kg w 8 tygodni",
-        "chartAria": "Waga przez 8 tygodni: od 80,0 do 78,4 kg",
-        "kcalValue": "1840",
-        "kcalGoal": "/ 2400"
-      },
-      "recovery": {
-        "name": "Regeneracja",
-        "title": "Sen i nawyki jako sygnały",
-        "text": "Sen, nawyki i obciążenie składają się na ocenę regeneracji. Widać też, z czego wynika.",
-        "sleep": "Sen",
-        "sleepValue": "7 h 42 min",
-        "sleepRange": "23:40 – 07:22",
-        "sleepQuality": "Dobry sen",
-        "score": "Regeneracja",
-        "scoreStatus": "Dobrze",
-        "scoreAria": "Regeneracja: 4 z 5",
-        "habits": "Nawyki",
-        "habit1": "Rozciąganie",
-        "habit2": "Spacer 30 min",
-        "habit3": "Magnez",
-        "done": "zrobione",
-        "notDone": "niezrobione"
-      }
+    "today": {
+      "title": "Jeden ekran na dzień",
+      "text": "Woda jednym dotknięciem, jedzenie z katalogu lub z kodu kreskowego, sen w dwóch polach. Na górze podpowiedź, co zapisać dalej.",
+      "caption": "Ekran Dziś: wszystko, co można zapisać w ciągu dnia, a pod nim siedem dni.",
+      "date": "Środa, 10 grudnia",
+      "ask": "Co było na obiad?",
+      "askText": "Znajdź produkt i dodaj go jednym dotknięciem.",
+      "add": "Dodaj jedzenie",
+      "water": "Woda",
+      "waterValue": "1,5 z 2,5 l",
+      "ml250": "250 ml",
+      "ml500": "500 ml",
+      "food": "Jedzenie",
+      "sleep": "Sen",
+      "workout": "Trening",
+      "steps": "Kroki",
+      "weight": "Waga 72,4 kg",
+      "habits": "Nawyki",
+      "habitsCount": "2 z 3 dzisiaj",
+      "habit1": "Rozciąganie",
+      "habit2": "Spacer",
+      "habit3": "Bez telefonu przed snem",
+      "week": "Ostatnie 7 dni",
+      "days": "Pn,Wt,Śr,Cz,Pt,So,Nd"
     },
-    "history": {
-      "eyebrow": "Historia",
-      "title": "Rok w kratkach",
-      "text": "Każda kratka to dzień. W aplikacji każdy dzień otwiera się ze wszystkimi wpisami.",
-      "metricsAria": "Wskaźnik heatmapy",
-      "metrics": {
-        "balance": "Bilans dnia",
-        "training": "Trening",
-        "recovery": "Regeneracja",
-        "nutrition": "Odżywianie"
-      },
-      "gridAria": "Heatmapa za rok. Strzałkami można przechodzić między dniami.",
-      "less": "Mniej",
-      "more": "Więcej",
-      "noData": "Brak wpisów",
-      "level": "poziom {level}",
-      "stat1": "4,1",
-      "stat1Label": "treningu na tydzień",
-      "stat2": "7 h 12 min",
-      "stat2Label": "średni sen",
-      "stat3": "−2,4 kg",
-      "stat3Label": "w 12 tygodni"
+    "week": {
+      "title": "Kalorie na tydzień, nie na dzień",
+      "text": "Zjadłeś więcej w sobotę? Pozostałe dni oddadzą trochę i tydzień zostanie w planie.",
+      "aria": "Jak rozłożyć kalorie",
+      "even": "Codziennie tyle samo",
+      "more": "Więcej w wybrane dni",
+      "left": "Budżet na tydzień",
+      "of": "kcal na siedem dni",
+      "evenNote": "2 200 kcal każdego dnia.",
+      "moreNote": "2 600 kcal w piątek i sobotę, 2 040 w pozostałe dni.",
+      "days": "Pn,Wt,Śr,Cz,Pt,So,Nd"
+    },
+    "train": {
+      "title": "Każdy sport ma własną zakładkę",
+      "text": "Bieganie, boks czy joga: sesje, minuty i kilometry tydzień po tygodniu. Na siłownię 204 ćwiczenia, każde z własnym piktogramem.",
+      "caption": "Podobne ćwiczenia się nie mylą: zwykłe, diamentowe i łucznicze pompki mają różne ikony.",
+      "railAria": "Sporty w NosiFit",
+      "exercise": "Przysiad ze sztangą",
+      "sets": "3 serie",
+      "last": "Ostatnio: 3 × 8 × 80 kg",
+      "variants": "Pompki: zwykłe, diamentowe, łucznicze"
+    },
+    "rest": {
+      "title": "Sen i nawyki też się liczą",
+      "text": "Ocena regeneracji ma cztery części i widać, która ją obniża.",
+      "state": "Stan regeneracji",
+      "level": "Dobry",
+      "of": "ze 100",
+      "sleep": "Sen",
+      "load": "Obciążenie",
+      "energy": "Energia",
+      "habits": "Nawyki",
+      "night": "Ostatnia noc",
+      "bed": "Położenie się",
+      "wake": "Pobudka",
+      "total": "7 godz. 40 min"
     },
     "telegram": {
-      "eyebrow": "Telegram",
-      "title": "Wpis w dziesięć sekund",
-      "text": "Bot to szybkie wejście dla treningu, jedzenia, wody i wagi. Wpisy trafiają na to samo konto, co na stronie.",
-      "point1": "Logowanie przez połączony Telegram — bot nigdy nie pyta o hasło.",
-      "point2": "Jeden trening dziennie: bot i strona edytują ten sam wpis.",
+      "title": "Zapisuj także w Telegramie",
+      "text": "Bot zapisuje na to samo konto co strona. Nigdy nie pyta o hasło.",
+      "f1": "Jedzenie w trzech dotknięciach, sen w dwóch",
+      "f2": "Przypomnienie o ważeniu o wybranej porze",
+      "f3": "Wieczorne przypomnienie, tylko gdy dzień jest pusty",
+      "f4": "Podsumowanie tygodnia w każdy poniedziałek",
       "open": "Otwórz @{bot}",
-      "chatAria": "Przykład: zapis wody przez bota nosifit w Telegramie. Bot aktualizuje swoją wiadomość po naciśnięciu przycisku.",
-      "bot": "nosifit",
-      "menuWater": "💧 Woda",
-      "menuWeight": "⚖️ Waga",
-      "other": "✏️ Inna ilość",
-      "unit": "l",
-      "menuFood": "🍽 Jedzenie",
-      "menuHome": "🏠 Start",
-      "added": "✅ +0.5 l",
-      "today": "💧 Woda dziś",
-      "progress": "1.5 / 2.5 l · 60%",
-      "choose": "Wybierz, ile dodać:"
+      "chatAria": "Rozmowa z botem NosiFit",
+      "you": "Dziś",
+      "card": "Dziś, środa",
+      "food": "Odżywianie",
+      "foodValue": "1 240 z 2 200 kcal",
+      "water": "Woda",
+      "waterValue": "1,5 z 2,5 l",
+      "sleep": "Sen",
+      "sleepValue": "7 godz. 40 min",
+      "habits": "Nawyki",
+      "habitsValue": "2 z 3",
+      "next": "Co było na obiad?",
+      "btn": "Dodaj obiad",
+      "kb1": "Dziś",
+      "kb2": "Zapisz",
+      "kb3": "Więcej"
     },
-    "model": {
-      "eyebrow": "Model",
-      "title": "Skąd biorą się rekomendacje",
-      "text": "Model obciążenia jest heurystyczny i oparty na badaniach. Część współczynników to założenia inżynierskie i tak są oznaczone.",
-      "step1": "Serie · powtórzenia · RIR",
-      "step1Note": "Twoje wpisy",
-      "step2": "Bodziec i zmęczenie",
-      "step2Note": "zmęczenie maleje z czasem",
-      "step3": "Gotowość × sen",
-      "step3Note": "niedobór snu ją obniża",
-      "step4": "Serie na dziś",
-      "step4Note": "w tygodniowym zakresie",
-      "stepsAria": "Etapy modelu obciążenia",
-      "note": "Pokazuje poziomy i stany, a nie dokładne procenty. To wskazówka do decyzji, a nie pomiar medyczny.",
-      "link": "Jak działa nosifit"
+    "faq": {
+      "title": "Zanim zaczniesz",
+      "q1": {
+        "q": "Ile to kosztuje?",
+        "a": "Nic. Nie ma okresu próbnego, płatnych funkcji ani karty przy rejestracji."
+      },
+      "q2": {
+        "q": "Czy mogę spróbować bez konta?",
+        "a": "Tak. Plan powstaje przed rejestracją, a demo działa zupełnie bez konta."
+      },
+      "q3": {
+        "q": "Jak się zalogować?",
+        "a": "Przez Google, GitHub albo e-mail z hasłem. Telegram można podłączyć później w ustawieniach."
+      },
+      "q4": {
+        "q": "Skąd są kalorie produktów?",
+        "a": "Z katalogu produktów i z kodów kreskowych. Jeśli produktu brakuje, utwórz własny i zaproponuj go wszystkim."
+      },
+      "q5": {
+        "q": "W jakich językach działa NosiFit?",
+        "a": "Po ukraińsku, angielsku, polsku i rosyjsku. Język zmienisz w każdej chwili."
+      },
+      "q6": {
+        "q": "Czy to porada medyczna?",
+        "a": "Nie. Oceny i podpowiedzi pomagają decydować, ale nie zastępują lekarza ani trenera."
+      }
     },
-    "cta": {
-      "title": "Zacznij od jednego dnia",
-      "text": "Trening, posiłek albo noc snu — panel wypełnia się od pierwszego wpisu.",
-      "start": "Załóż konto",
-      "demo": "Zobacz demo"
+    "close": {
+      "title": "Dwie minuty do Twojego planu",
+      "text": "Odpowiedzi zostają na tym urządzeniu, dopóki nie założysz konta."
     },
     "footer": {
       "aria": "Linki w stopce",
-      "about": "O nosifit",
-      "info": "Jak to działa",
+      "product": "NosiFit",
+      "account": "Konto",
+      "help": "Pomoc",
+      "how": "Jak to działa",
       "demo": "Demo",
+      "about": "O nas",
       "contact": "Kontakt",
+      "privacy": "Prywatność",
+      "plan": "Ułóż plan",
       "login": "Zaloguj się",
-      "rights": "nosifit"
+      "register": "Załóż konto",
+      "open": "Otwórz Dziś",
+      "rights": "© {year} NosiFit"
+    },
+    "sports": {
+      "walk": "Spacery",
+      "run": "Bieganie",
+      "cycle": "Rower",
+      "swim": "Pływanie",
+      "row": "Wioślarstwo",
+      "football": "Piłka nożna",
+      "basketball": "Koszykówka",
+      "volleyball": "Siatkówka",
+      "handball": "Piłka ręczna",
+      "tennis": "Tenis",
+      "padel": "Padel",
+      "badminton": "Badminton",
+      "tabletennis": "Tenis stołowy",
+      "strength": "Trening ze sztangą",
+      "hiit": "HIIT",
+      "boxing": "Boks",
+      "martial": "Sztuki walki",
+      "yoga": "Joga",
+      "stretch": "Rozciąganie",
+      "dance": "Taniec",
+      "hike": "Wędrówki",
+      "climb": "Wspinaczka",
+      "ski": "Narty",
+      "skate": "Rolki",
+      "free": "Trening swobodny",
+      "functional": "Funkcjonalny"
     }
   },
   "contact": {

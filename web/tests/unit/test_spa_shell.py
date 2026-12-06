@@ -19,7 +19,7 @@ def _bootstrap(response):
 
 
 def test_public_pages_render_the_shell_for_visitors(client):
-    for path in ("/app/welcome", "/app/how-it-works", "/app/start"):
+    for path in ("/app/how-it-works", "/app/start"):
         response = client.get(path)
         assert response.status_code == 200, path
         assert b'<div id="root"></div>' in response.data
@@ -43,9 +43,15 @@ def test_signed_in_user_gets_the_shell_with_their_name(client, user):
 
 
 def test_app_root_goes_to_the_right_first_page(client, user):
-    assert client.get("/app/").headers["Location"].endswith("/app/welcome")
+    assert client.get("/app/").headers["Location"] == "/"
     _login(client, user)
     assert client.get("/app/").headers["Location"].endswith("/app/dashboard")
+
+
+def test_old_welcome_page_sends_to_the_landing(client, user):
+    assert client.get("/app/welcome").headers["Location"] == "/"
+    _login(client, user)
+    assert client.get("/app/welcome").headers["Location"] == "/?home=1"
 
 
 def test_unknown_pages_are_not_served(client):
@@ -55,7 +61,7 @@ def test_unknown_pages_are_not_served(client):
 
 def test_shell_loads_the_versioned_bundle(app, client):
     version = app.config["ASSET_VERSION"]
-    html = client.get("/app/welcome").get_data(as_text=True)
+    html = client.get("/app/how-it-works").get_data(as_text=True)
     assert f"/static/{version}/app/assets/app.js" in html
     assert f"/static/{version}/app/assets/app.css" in html
 
@@ -69,7 +75,7 @@ def test_profile_and_settings_are_user_pages(client, user):
 
 
 def test_shell_tells_the_interface_what_the_account_may_use(client, user):
-    assert _bootstrap(client.get("/app/welcome"))["features"] == {}
+    assert _bootstrap(client.get("/app/how-it-works"))["features"] == {}
     _login(client, user)
     assert _bootstrap(client.get("/app/dashboard"))["features"] == {
         "plan_generation": bool(user.is_premium),
@@ -88,7 +94,7 @@ def test_only_an_administrator_is_offered_the_admin_links(app, client, user):
 
 def test_signed_in_pages_allow_the_barcode_scanner(client, user):
     """The food picker opens from every signed-in page; public pages keep the camera off."""
-    assert "camera=()" in client.get("/app/welcome").headers["Permissions-Policy"]
+    assert "camera=()" in client.get("/app/how-it-works").headers["Permissions-Policy"]
     _login(client, user)
     response = client.get("/app/recovery")
     assert "camera=(self)" in response.headers["Permissions-Policy"]
@@ -125,7 +131,7 @@ def test_shell_asks_for_the_page_code_together_with_the_bundle(app, client, user
 def test_shell_hands_the_interface_the_version_of_the_server_texts(client):
     from shared.i18n import translations_version
 
-    assert _bootstrap(client.get("/app/welcome"))["text_version"] == translations_version()
+    assert _bootstrap(client.get("/app/how-it-works"))["text_version"] == translations_version()
 
 
 def test_shell_works_without_a_manifest(app, client, monkeypatch):
@@ -134,7 +140,7 @@ def test_shell_works_without_a_manifest(app, client, monkeypatch):
     monkeypatch.setattr(bundle, "MANIFEST", "missing/manifest.json")
     bundle._manifest.cache_clear()
     try:
-        response = client.get("/app/welcome")
+        response = client.get("/app/how-it-works")
         assert response.status_code == 200
         assert _preloaded(response.get_data(as_text=True)) == []
     finally:
@@ -159,7 +165,7 @@ def test_every_page_has_its_module_listed():
 def test_shell_hands_the_interface_the_app_version(client):
     from shared.version import app_version, release_stage
 
-    data = _bootstrap(client.get("/app/welcome"))
+    data = _bootstrap(client.get("/app/how-it-works"))
     assert data["version"] == app_version()
     assert data["stage"] == release_stage()
 
