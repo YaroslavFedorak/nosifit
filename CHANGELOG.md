@@ -7,6 +7,21 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.0] - 2026-12-06
+
+### Changed
+
+- The home page is rebuilt to show the whole app before sign-up: the first
+  screen asks for your main goal and each answer opens the plan questions,
+  then a tour shows the ready plan, the Today screen, the weekly calorie
+  budget, the sport tabs with their exercise icons, recovery and the
+  Telegram bot, followed by short answers to common questions. It uses the
+  app's own colours, fonts and dot-matrix numbers, works without scripts and
+  keeps a start button within reach on a phone.
+- Choosing a goal on the home page skips that question in the plan.
+- `/app/welcome` and the logo inside the app now open this home page; the
+  older in-app landing is gone.
+
 ## [0.11.3] - 2026-12-05
 
 ### Removed
