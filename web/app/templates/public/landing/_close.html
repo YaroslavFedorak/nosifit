@@ -1,0 +1,20 @@
+{% set C = L.close %}
+<section class="sec close" aria-labelledby="close-title" data-close>
+  <div class="container close-grid">
+    <div>
+      <h2 id="close-title">{{ C.title }}</h2>
+      <p class="lead">{{ C.text }}</p>
+    </div>
+    {% if signed_in %}
+    <div class="actions"><a href="{{ open_url }}" class="btn btn-primary">{{ L.hero.open }}</a></div>
+    {% else %}
+    <ul class="goal-chips" aria-labelledby="close-title">
+      {% for key, tone in goal_tones %}
+      <li data-tone="{{ tone }}">
+        <a class="goal-chip" href="{{ url_for('spa_pages.shell', page='start', goal=key) }}"><span class="tone">{{ goal_icon(key) }}</span>{{ L.goals[key].t }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>

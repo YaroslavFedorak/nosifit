@@ -1,0 +1,81 @@
+{% set D = L.today %}
+{# Day scores of the sample week, 0 to 100; Sunday is still empty. #}
+{% set scores = [72, 64, 81, 58, 77, 69, none] %}
+<section class="sec showcase" aria-labelledby="today-title">
+  <div class="container">
+    <div class="head-split">
+      <h2 id="today-title">{{ D.title }}</h2>
+      <p class="lead">{{ D.text }}</p>
+    </div>
+
+    <figure class="shot">
+      <div class="screen today" data-slot="today" data-kind="product" data-alt="The Today screen of /app/dashboard with a day of entries">
+        <div class="today-main">
+          <p class="screen-title">{{ D.date }}</p>
+
+          <div class="tile next" data-tone="nutrition">
+            <span class="tone">{{ icon("food", 24) }}</span>
+            <div>
+              <strong>{{ D.ask }}</strong>
+              <span class="muted">{{ D.askText }}</span>
+            </div>
+            <span class="fake-btn tone-btn">{{ D.add }}</span>
+          </div>
+
+          <div class="tile water" data-tone="water">
+            <div class="water-head">
+              <span class="tone">{{ icon("water") }}</span>
+              <strong>{{ D.water }}</strong>
+              <span class="num muted">{{ D.waterValue }}</span>
+            </div>
+            <span class="meter" aria-hidden="true"><i style="--v: 0.6"></i></span>
+            <div class="chips">
+              <span class="chip">{{ icon("plus", 16) }}{{ D.ml250 }}</span>
+              <span class="chip">{{ icon("plus", 16) }}{{ D.ml500 }}</span>
+            </div>
+          </div>
+
+          <ul class="quick">
+            <li data-tone="nutrition"><span class="tone">{{ icon("food") }}</span>{{ D.food }}</li>
+            <li data-tone="recovery"><span class="tone">{{ icon("sleep") }}</span>{{ D.sleep }}</li>
+            <li data-tone="training"><span class="tone">{{ icon("workout") }}</span>{{ D.workout }}</li>
+            <li data-tone="training"><span class="tone">{{ icon("steps") }}</span>{{ D.steps }}</li>
+            <li><span>{{ icon("weight") }}</span>{{ D.weight }}</li>
+          </ul>
+        </div>
+
+        <div class="today-side">
+          <div class="tile" data-tone="recovery">
+            <div class="row-head">
+              <strong>{{ D.habits }}</strong>
+              <span class="muted">{{ D.habitsCount }}</span>
+            </div>
+            <ul class="habits">
+              <li class="is-done"><span class="box tone">{{ icon("check", 16) }}</span>{{ D.habit1 }}</li>
+              <li class="is-done"><span class="box tone">{{ icon("check", 16) }}</span>{{ D.habit2 }}</li>
+              <li><span class="box"></span>{{ D.habit3 }}</li>
+            </ul>
+          </div>
+
+          <div class="tile">
+            <div class="row-head">
+              <strong>{{ D.week }}</strong>
+              <span class="muted">{{ icon("calendar", 18) }}</span>
+            </div>
+            <ol class="days">
+              {% for day in D.days.split(",") %}
+              {% set score = scores[loop.index0] %}
+              <li>
+                <span class="day-bar{% if score is none %} is-empty{% endif %}" style="--v: {{ (score or 0) / 100 }}"></span>
+                <span class="num">{{ score if score is not none else "" }}</span>
+                <span class="muted">{{ day }}</span>
+              </li>
+              {% endfor %}
+            </ol>
+          </div>
+        </div>
+      </div>
+      <figcaption>{{ D.caption }}</figcaption>
+    </figure>
+  </div>
+</section>

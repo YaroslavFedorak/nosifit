@@ -1,21 +1,38 @@
-<footer class="lp-footer">
-  <div class="lp-wrap lp-footer-inner">
-    <a href="{{ landing_url() }}" class="lp-footer-logo" aria-label="nosifit">
-      <img src="{{ url_for('static', filename='img/brand/nosifit-lockup-on-dark.svg') }}" alt="nosifit" width="104" height="24" />
+{% set Ft = L.footer %}
+<footer class="foot">
+  <div class="container foot-grid">
+    <a href="{{ landing_url() }}" class="foot-logo" aria-label="NosiFit">
+      <img src="{{ url_for('static', filename='img/brand/nosifit-lockup-on-dark.svg') }}" alt="" width="173" height="40" loading="lazy" />
     </a>
-    <nav aria-label="{{ L.footer.aria }}">
-      <ul class="lp-footer-links">
-        <li><a href="{{ url_for('public.about') }}">{{ L.footer.about }}</a></li>
-        <li><a href="{{ url_for('info.info_page') }}">{{ L.footer.info }}</a></li>
-        <li><a href="{{ url_for('public.demo') }}">{{ L.footer.demo }}</a></li>
-        <li><a href="{{ url_for('public.contact') }}">{{ L.footer.contact }}</a></li>
-        {% if current_user.is_authenticated %}
-        <li><a href="{{ url_for('spa_pages.shell', page='dashboard') }}">{{ public_t("nav.dashboard") }}</a></li>
-        {% else %}
-        <li><a href="{{ url_for('auth.login') }}">{{ L.footer.login }}</a></li>
-        {% endif %}
-      </ul>
+    <nav class="foot-cols" aria-label="{{ Ft.aria }}">
+      <div>
+        <p class="foot-head">{{ Ft.product }}</p>
+        <ul>
+          <li><a href="{{ url_for('info.info_page') }}">{{ Ft.how }}</a></li>
+          <li><a href="{{ url_for('public.demo') }}">{{ Ft.demo }}</a></li>
+          <li><a href="{{ url_for('public.about') }}">{{ Ft.about }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">{{ Ft.account }}</p>
+        <ul>
+          {% if signed_in %}
+          <li><a href="{{ open_url }}">{{ Ft.open }}</a></li>
+          {% else %}
+          <li><a href="{{ start_url }}">{{ Ft.plan }}</a></li>
+          <li><a href="{{ url_for('auth.login') }}">{{ Ft.login }}</a></li>
+          <li><a href="{{ url_for('auth.register') }}">{{ Ft.register }}</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">{{ Ft.help }}</p>
+        <ul>
+          <li><a href="{{ url_for('public.contact') }}">{{ Ft.contact }}</a></li>
+          <li><a href="{{ url_for('legal.privacy') }}">{{ Ft.privacy }}</a></li>
+        </ul>
+      </div>
     </nav>
-    <p class="lp-footer-copy">© {{ current_year }} {{ L.footer.rights }}</p>
+    <p class="foot-legal">{{ Ft.rights | replace("{year}", current_year) }}</p>
   </div>
 </footer>

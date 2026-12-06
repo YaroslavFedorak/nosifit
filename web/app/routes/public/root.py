@@ -10,6 +10,7 @@ from backend.app.utils.client_ip import client_ip
 from backend.app.utils.rate_limit import hit_limit
 from web.app.i18n.locale import DEFAULT_LOCALE, load_translation
 from web.app.routes.spa.pages import app_home
+from web.app.routes.public.dot_number import dot_number
 
 root_bp = Blueprint("root", __name__, url_prefix="")
 
@@ -49,7 +50,7 @@ def landing():
     if not current_user.is_authenticated:
         _count_visit()
 
-    # The page reads ~150 keys; one dict for all of them keeps the
+    # The page reads ~200 keys; one dict for all of them keeps the
     # template short.
     copy = load_translation(getattr(g, "locale", DEFAULT_LOCALE), "public")
 
@@ -58,6 +59,7 @@ def landing():
         L=copy.get("landing", {}),
         telegram_bot=clean_bot_username(current_app.config.get("TELEGRAM_BOT_USERNAME")),
         current_year=date.today().year,
+        dot_number=dot_number,
     )
 
 

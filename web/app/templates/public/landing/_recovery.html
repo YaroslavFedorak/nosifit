@@ -1,0 +1,39 @@
+{% set R = L.rest %}
+<section class="sec split" aria-labelledby="rest-title" data-tone="recovery">
+  <div class="container split-grid split-7-5">
+    <figure class="shot">
+      <div class="screen rest" data-slot="recovery" data-kind="product" data-alt="The recovery estimate in /app/recovery">
+        <div class="rest-score">
+          <div>
+            <span class="label">{{ R.state }}</span>
+            <span class="tone">{{ dot_number("78", 72) }}</span>
+            <span class="muted">{{ R.of }}</span>
+          </div>
+          <span class="pill tone-pill">{{ R.level }}</span>
+        </div>
+        <dl class="parts">
+          {% for key, lit in [("sleep", 4), ("load", 3), ("energy", 4), ("habits", 2)] %}
+          <div class="part">
+            <dt>{{ R[key] }}</dt>
+            <dd class="segments">
+              {%- for i in range(5) %}<i{% if i < lit %} class="on"{% endif %} aria-hidden="true"></i>{% endfor -%}
+              <span class="visually-hidden">{{ lit }} / 5</span>
+            </dd>
+          </div>
+          {% endfor %}
+        </dl>
+        <div class="night">
+          <span class="tone">{{ icon("sleep") }}</span>
+          <span class="muted">{{ R.night }}</span>
+          <span class="night-times num"><span>{{ R.bed }} 23:10</span><span>{{ R.wake }} 06:50</span></span>
+          <strong class="num">{{ R.total }}</strong>
+        </div>
+      </div>
+    </figure>
+
+    <div class="split-copy">
+      <h2 id="rest-title">{{ R.title }}</h2>
+      <p class="lead">{{ R.text }}</p>
+    </div>
+  </div>
+</section>

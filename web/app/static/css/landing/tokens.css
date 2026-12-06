@@ -1,0 +1,81 @@
+/* The landing's tokens: the shared Hallmark scale, filled with the React
+   interface's own palette and face (frontend/src/tokens.css). */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../app/assets/inter-cyrillic-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../app/assets/inter-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../app/assets/inter-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.5rem, 4.4vw + 1rem, 5rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Paper: the app's blue-charcoal ladder, each step a surface closer to the hand. */
+  --color-paper: oklch(16.5% 0.012 260);
+  --color-paper-2: oklch(20.5% 0.014 260);
+  --color-paper-3: oklch(24.5% 0.016 260);
+  --color-paper-4: oklch(29.5% 0.018 260);
+  --color-rule: oklch(29% 0.014 260);
+  --color-edge: oklch(52% 0.016 260);
+  --color-ink: oklch(95% 0.006 260);
+  --color-ink-2: oklch(83% 0.012 260);
+  --color-muted: oklch(69% 0.016 260);
+  --color-dot: oklch(100% 0.001 260 / 0.12);
+  --color-lift: oklch(30% 0.03 260);
+  --color-lift-2: oklch(22% 0.025 260);
+  --mask-on: oklch(0% 0.005 260);
+  --mask-off: oklch(0% 0.005 260 / 0.35);
+
+  /* Outside a module an action is a quiet light, as in the app. */
+  --color-accent: oklch(92% 0.008 260);
+  --color-accent-2: oklch(97% 0.005 260);
+  --color-accent-ink: oklch(17% 0.012 260);
+  --color-focus: oklch(92% 0.008 260);
+
+  /* One hue per module: training yellow, nutrition violet, recovery teal, water blue. */
+  --color-training: oklch(83% 0.13 88);
+  --color-nutrition: oklch(73% 0.115 298);
+  --color-recovery: oklch(77% 0.085 200);
+  --color-water: oklch(72% 0.1 245);
+  --color-training-ink: oklch(22% 0.035 88);
+  --color-nutrition-ink: oklch(20% 0.04 298);
+  --color-recovery-ink: oklch(20% 0.035 200);
+  --color-water-ink: oklch(20% 0.04 245);
+  --color-success: oklch(77% 0.11 158);
+  --color-error: oklch(71% 0.14 22);
+
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: var(--font-body);
+  --display-weight: 650;
+
+  --radius-card: 16px; --radius-tile: 12px; --radius-control: 8px; --radius-pill: 999px;
+  --rule-hair: 1px; --shadow-card: none;
+  --shadow-overlay: 0 18px 48px -12px oklch(8% 0.012 260 / 0.7);
+  --tracking-display: -0.03em;
+}

@@ -1,53 +1,38 @@
 {% set G = L.telegram %}
-<section class="lp-section lp-telegram" aria-labelledby="lp-telegram-title">
-  <div class="lp-wrap lp-split">
-    <div class="lp-split-copy" data-reveal>
-      <p class="lp-eyebrow">{{ G.eyebrow }}</p>
-      <h2 id="lp-telegram-title" class="lp-h2">{{ G.title }}</h2>
-      <p class="lp-lead">{{ G.text }}</p>
-      <ul class="lp-points">
-        <li>{{ G.point1 }}</li>
-        <li>{{ G.point2 }}</li>
+<section class="sec band" id="telegram" aria-labelledby="telegram-title">
+  <div class="container split-grid split-6-6">
+    <div class="split-copy">
+      <h2 id="telegram-title">{{ G.title }}</h2>
+      <p class="lead">{{ G.text }}</p>
+      <ul class="facts">
+        <li><span data-tone="nutrition" class="tone">{{ icon("food") }}</span>{{ G.f1 }}</li>
+        <li><span data-tone="water" class="tone">{{ icon("weight") }}</span>{{ G.f2 }}</li>
+        <li><span data-tone="recovery" class="tone">{{ icon("bell") }}</span>{{ G.f3 }}</li>
+        <li><span data-tone="training" class="tone">{{ icon("calendar") }}</span>{{ G.f4 }}</li>
       </ul>
       {% if telegram_bot %}
-      <a class="cmp-btn cmp-btn-ghost" href="https://t.me/{{ telegram_bot }}" rel="noopener" target="_blank">{{ G.open | replace("{bot}", telegram_bot) }}</a>
+      <a class="btn btn-quiet" href="https://t.me/{{ telegram_bot }}" rel="noopener" target="_blank">{{ icon("send", 18) }}{{ G.open | replace("{bot}", telegram_bot) }}</a>
       {% endif %}
     </div>
 
-    {# The bot's real water flow: an inline button press edits the bot's
-       message in place; the reply keyboard is the nutrition mode menu. #}
-    <figure class="lp-chat cmp-card" data-reveal aria-label="{{ G.chatAria }}">
-      <figcaption class="lp-chat-head">
-        <img src="{{ url_for('static', filename='img/brand/nosifit-avatar.svg') }}" alt="" width="32" height="32" />
-        <span>
-          <strong>{{ G.bot }}</strong>
-          <span class="lp-frag-meta">bot</span>
-        </span>
-        <span class="lp-sample">{{ L.sample }}</span>
-      </figcaption>
-
-      <ol class="lp-chat-log">
-        <li class="lp-msg is-out">{{ G.menuWater }}</li>
-        <li class="lp-msg">
-          <p>{{ G.added }}</p>
-          <p class="lp-msg-title">{{ G.today }}</p>
-          <p class="lp-msg-value">{{ G.progress }}</p>
-          <p>{{ G.choose }}</p>
-          <div class="lp-chat-keys" aria-hidden="true">
-            {% for preset in ["0.25", "0.33", "0.5", "1"] %}
-            <span class="lp-chat-key">+{{ preset }} {{ G.unit }}</span>
-            {% endfor %}
-            <span class="lp-chat-key is-wide">{{ G.other }}</span>
-            <span class="lp-chat-key is-wide">− 0.25 {{ G.unit }}</span>
-          </div>
-        </li>
-      </ol>
-
-      <div class="lp-chat-menu" aria-hidden="true">
-        <span>{{ G.menuFood }}</span>
-        <span>{{ G.menuWater }}</span>
-        <span>{{ G.menuWeight }}</span>
-        <span class="is-wide">{{ G.menuHome }}</span>
+    {# The bot's Today card as it arrives (telegram_bot/widgets/today.html), and the home keyboard under it. #}
+    <figure class="shot">
+      <div class="chat" data-slot="telegram" data-kind="product" data-alt="The NosiFit bot's Today card in a Telegram chat" aria-label="{{ G.chatAria }}" role="img">
+        <p class="msg msg-out">{{ G.you }}</p>
+        <div class="msg msg-card">
+          <p class="card-title">{{ G.card }}</p>
+          <dl class="card-rows">
+            <div data-tone="nutrition"><dt>{{ G.food }}</dt><dd class="num">{{ G.foodValue }}</dd><span class="meter"><i style="--v: 0.56"></i></span></div>
+            <div data-tone="water"><dt>{{ G.water }}</dt><dd class="num">{{ G.waterValue }}</dd><span class="meter"><i style="--v: 0.6"></i></span></div>
+            <div data-tone="recovery"><dt>{{ G.sleep }}</dt><dd class="num">{{ G.sleepValue }}</dd></div>
+            <div data-tone="recovery"><dt>{{ G.habits }}</dt><dd class="num">{{ G.habitsValue }}</dd></div>
+          </dl>
+          <p class="card-next">{{ G.next }}</p>
+          <span class="card-btn">{{ G.btn }}</span>
+        </div>
+        <div class="keyboard">
+          <span>{{ G.kb1 }}</span><span>{{ G.kb2 }}</span><span>{{ G.kb3 }}</span>
+        </div>
       </div>
     </figure>
   </div>
