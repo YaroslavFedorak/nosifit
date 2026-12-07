@@ -2,6 +2,7 @@ from datetime import date
 
 from flask import Blueprint, Response, current_app, g, redirect, render_template, request, url_for
 from flask_login import current_user
+from markupsafe import escape
 
 from backend.app.extensions import db
 from backend.app.services import funnel
@@ -90,5 +91,28 @@ def apple_touch_icon():
 
 @root_bp.route("/robots.txt")
 def robots():
-    body = "User-agent: *\nDisallow: /app/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\n"
+    body = (
+        "User-agent: *\nDisallow: /app/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\n"
+        f"\nSitemap: {url_for('root.sitemap', _external=True)}\n"
+    )
     return Response(body, mimetype="text/plain")
+
+
+SITEMAP_ENDPOINTS = (
+    "root.landing",
+    "public.about",
+    "public.pricing",
+    "public.demo",
+    "public.contact",
+    "legal.privacy",
+)
+
+
+@root_bp.route("/sitemap.xml")
+def sitemap():
+    urls = "".join(
+        f"<url><loc>{escape(url_for(endpoint, _external=True))}</loc></url>"
+        for endpoint in SITEMAP_ENDPOINTS
+    )
+    body = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+    return Response(body, mimetype="application/xml")
