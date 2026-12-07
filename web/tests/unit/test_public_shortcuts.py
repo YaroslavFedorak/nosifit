@@ -35,3 +35,25 @@ def test_robots_keeps_crawlers_out_of_private_pages(client):
     assert response.status_code == 200
     assert response.mimetype == "text/plain"
     assert "Disallow: /app/" in response.get_data(as_text=True)
+    assert "Sitemap: http://localhost/sitemap.xml" in response.get_data(as_text=True)
+
+
+def test_sitemap_lists_only_public_pages(client):
+    response = client.get("/sitemap.xml")
+    assert response.status_code == 200
+    assert response.mimetype == "application/xml"
+    body = response.get_data(as_text=True)
+    assert "<loc>http://localhost/</loc>" in body
+    assert "<loc>http://localhost/privacy</loc>" in body
+    assert "/app/" not in body and "/auth/" not in body
+
+
+@pytest.mark.parametrize("locale", ["en", "uk", "ru", "pl"])
+def test_landing_has_a_link_preview_in_the_visitor_language(client, locale):
+    client.set_cookie("nosifit_locale", locale)
+    body = client.get("/").get_data(as_text=True)
+    assert '<link rel="canonical" href="http://localhost/" />' in body
+    assert 'name="twitter:card" content="summary_large_image"' in body
+    image = body.split('property="og:image" content="', 1)[1].split('"', 1)[0]
+    assert image.endswith(f"/img/share/share-{locale}.png")
+    assert client.get(image.removeprefix("http://localhost")).status_code == 200

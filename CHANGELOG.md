@@ -7,6 +7,18 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.1] - 2026-12-07
+
+### Added
+
+- A link to the home page shared in Telegram, Instagram, TikTok or a chat
+  now shows a preview: a picture in the site's style with the title and a
+  short description, in the visitor's language (English, Ukrainian,
+  Russian, Polish).
+- `/sitemap.xml` lists the public pages, `robots.txt` points to it, and the
+  home page names its canonical address, so search engines find the pages
+  faster.
+
 ## [0.12.0] - 2026-12-06
 
 ### Changed

@@ -11,6 +11,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ public_t("meta.landingTitle") }}</title>
     <meta name="description" content="{{ L.description }}" />
+    {% set page_url = url_for('root.landing', _external=True) %}
+    {% set share_image = url_for('static', filename='img/share/share-' ~ locale ~ '.png', _external=True) %}
+    <link rel="canonical" href="{{ page_url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NosiFit" />
+    <meta property="og:url" content="{{ page_url }}" />
+    <meta property="og:title" content="{{ public_t('meta.landingTitle') }}" />
+    <meta property="og:description" content="{{ L.description }}" />
+    <meta property="og:locale" content="{{ {'en': 'en_US', 'uk': 'uk_UA', 'ru': 'ru_RU', 'pl': 'pl_PL'}.get(locale, 'en_US') }}" />
+    <meta property="og:image" content="{{ share_image }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ public_t('meta.landingTitle') }}" />
+    <meta name="twitter:card" content="summary_large_image" />
     {% include "components/brand_head.html" %}
     <link rel="preload" href="{{ url_for('static', filename='app/assets/inter-latin-opsz-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing/landing.css') }}" />
