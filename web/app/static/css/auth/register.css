@@ -30,11 +30,11 @@ body.auth-fit {
   flex: 1;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255,255,255,.07);
+  background: var(--color-paper-4);
   transition: background 300ms var(--nf-ease);
 }
-.wizard-progress span.is-done { background: var(--nf-violet); }
-.wizard-progress span.is-current { background: var(--nf-yellow); }
+.wizard-progress span.is-done { background: var(--color-ink-2); }
+.wizard-progress span.is-current { background: var(--color-accent); }
 
 .wizard {
   display: flex;
@@ -94,11 +94,11 @@ body.auth-fit {
 }
 .choice:hover span { border-color: var(--nf-border-strong); }
 .choice input:checked + span {
-  border-color: rgba(157,123,234,.8);
-  background: rgba(157,123,234,.16);
+  border-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  background: var(--auth-tint);
 }
-.choice input:focus-visible + span { outline: 2px solid rgba(157,123,234,.75); outline-offset: 2px; }
-.field.is-invalid .choice span { border-color: rgba(240,111,122,.6); }
+.choice input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.field.is-invalid .choice span { border-color: var(--color-error); }
 
 .wizard .check { margin-top: 0; margin-bottom: var(--nf-space-4); }
 

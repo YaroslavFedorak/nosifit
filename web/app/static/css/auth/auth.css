@@ -1,14 +1,37 @@
-/* Auth screens: same tokens and primitives as the app (core/variables.css).
+/* Auth screens in the React interface's look: its palette and face come from
+   the landing's tokens (the same values as frontend/src/tokens.css).
    Mobile first: on phones the form is full-bleed, from 560px it sits in a card. */
 @import url("../core/variables.css");
+@import url("../landing/tokens.css");
 @import url("../components/forms.css");
 
 :root {
-  /* Short aliases still used by older auth markup. */
+  /* forms.css and the older auth markup still speak in --nf-* names;
+     point them at the new palette instead of restyling every rule. */
+  --nf-bg: var(--color-paper);
+  --nf-bg-elevated: var(--color-paper-2);
+  --nf-surface: var(--color-paper-2);
+  --nf-surface-input: var(--color-paper-2);
+  --nf-text-main: var(--color-ink);
+  --nf-text-muted: var(--color-muted);
+  --nf-text-soft: var(--color-muted);
+  --nf-text-inverse: var(--color-accent-ink);
+  --nf-border-subtle: var(--color-rule);
+  --nf-border-soft: var(--color-rule);
+  --nf-border-input: var(--color-edge);
+  --nf-border-strong: var(--color-edge);
+  --nf-radius-xs: 6px;
+  --nf-radius-sm: var(--radius-control);
+  --nf-radius-md: var(--radius-tile);
+  --nf-radius-xl: var(--radius-card);
+
   --nf-text: var(--nf-text-main);
   --nf-muted: var(--nf-text-muted);
   --nf-soft: var(--nf-text-soft);
   --nf-border: var(--nf-border-subtle);
+
+  --auth-tint: color-mix(in oklab, var(--color-accent) 16%, var(--color-paper-2));
+  --auth-under: var(--color-paper);
 }
 
 * { box-sizing: border-box; }
@@ -21,37 +44,32 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--nf-bg);
+  font-family: var(--font-body);
+  background: var(--color-paper);
   color: var(--nf-text);
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-accent);
   overflow-x: hidden;
 }
 
-button, input, select { font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
-
-.bg {
+/* The app's backdrop: a soft light at the top and a dot grid that fades out. */
+body::before {
+  content: "";
   position: fixed;
   inset: 0;
-  z-index: -4;
-  background: var(--nf-bg);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 1px 1px, var(--color-dot) 1px, transparent 1.6px) 0 0 / 24px 24px,
+    radial-gradient(110% 70% at 50% -15%, var(--color-lift), transparent 75%),
+    radial-gradient(80% 60% at 100% 100%, var(--color-lift-2), transparent 70%);
+  mask-image: radial-gradient(150% 110% at 50% 0%, var(--mask-on) 45%, var(--mask-off) 100%);
 }
 
-/* Static ambient light, as in the app shell. */
-.orb {
-  position: fixed;
-  z-index: -3;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: .14;
-  pointer-events: none;
-}
-.orb-1 { top: -190px; left: -150px; background: rgba(157,123,234,.95); }
-.orb-2 { right: -180px; bottom: -210px; background: rgba(244,200,74,.82); }
-.orb-3 { display: none; }
+::selection { background: color-mix(in oklab, var(--color-accent) 26%, var(--color-paper)); color: var(--color-ink); }
+
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
 
 .auth-card {
   width: min(100%, 420px);
@@ -73,7 +91,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .brand-logo {
   display: block;
   width: auto;
-  height: 32px;
+  height: 28px;
 }
 .brand-title {
   margin: 0;
@@ -84,17 +102,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .top-center { text-align: center; }
 .title, .auth-card-title {
   margin: var(--nf-space-5) 0 0;
-  font-size: var(--nf-text-xl);
-  line-height: 1.2;
-  letter-spacing: -.02em;
-  font-weight: 700;
+  font-size: var(--text-xl);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--display-weight);
+  text-wrap: balance;
 }
 .subtitle, .muted {
   max-width: 520px;
   margin: var(--nf-space-2) auto 0;
-  color: var(--nf-muted);
+  color: var(--color-muted);
   font-size: var(--nf-text-base);
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .auth-form { margin-top: var(--nf-space-6); }
@@ -105,9 +125,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   flex-direction: column;
   gap: 6px;
   margin-bottom: 14px;
-  color: var(--nf-muted);
+  color: var(--color-ink-2);
   font-size: var(--nf-text-sm);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .field-head {
@@ -118,12 +138,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 .field-link {
-  color: var(--nf-violet-soft);
+  color: var(--color-muted);
   font-size: var(--nf-text-sm);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
-.field-link:hover { color: var(--nf-text); }
+.field-link:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: .16em; }
 
 .field input,
 .field select,
@@ -133,55 +153,55 @@ button, a { -webkit-tap-highlight-color: transparent; }
   width: 100%;
   min-height: var(--nf-tap);
   padding: 10px 12px;
-  border: 1px solid var(--nf-border-input);
-  border-radius: var(--nf-radius-sm);
-  background: var(--nf-surface-input);
-  color: var(--nf-text);
-  font-size: 15px;
-  outline: none;
-  transition: border-color var(--nf-transition-fast), box-shadow var(--nf-transition-fast);
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: background-color var(--dur-micro), outline-color var(--dur-micro);
 }
 .field input::placeholder,
 .form-label input::placeholder,
-.cmp-input::placeholder { color: var(--nf-soft); }
+.cmp-input::placeholder { color: var(--color-muted); }
 .field select,
 .form-label select {
   appearance: none;
   padding-right: 34px;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239da6b3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center,
-    var(--nf-surface-input);
+    var(--color-paper-2);
 }
 .field select:invalid,
-.form-label select:invalid { color: var(--nf-soft); }
-.field select option { color: var(--nf-text); background: var(--nf-bg-elevated); }
+.form-label select:invalid { color: var(--color-muted); }
+.field select option { color: var(--color-ink); background: var(--color-paper-2); }
 
 .field input:hover,
 .field select:hover,
 .form-label input:hover,
 .form-label select:hover,
-.cmp-input:hover { border-color: var(--nf-border-strong); }
-.field input:focus,
-.field select:focus,
-.form-label input:focus,
-.form-label select:focus,
-.cmp-input:focus {
-  border-color: rgba(157,123,234,.65);
-  box-shadow: 0 0 0 3px rgba(157,123,234,.12);
+.cmp-input:hover { background-color: var(--color-paper-3); }
+.field input:focus-visible,
+.field select:focus-visible,
+.form-label input:focus-visible,
+.form-label select:focus-visible,
+.cmp-input:focus-visible {
+  outline-color: var(--color-focus);
 }
 
 /* Inline validation (js/auth/validation.js). */
 .field.is-invalid input,
 .field.is-invalid select {
-  border-color: rgba(240,111,122,.6);
+  border-color: var(--color-error);
 }
 .field-error {
-  color: #ffb5bc;
+  color: var(--color-error);
   font-size: var(--nf-text-sm);
   font-weight: 500;
   line-height: 1.4;
 }
-.check.is-invalid { color: #ffb5bc; }
+.check.is-invalid { color: var(--color-error); }
 
 .pass-row, .pass-wrap, .password-wrapper {
   position: relative;
@@ -200,14 +220,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border: 0;
   border-radius: var(--nf-radius-xs);
   background: transparent;
-  color: var(--nf-muted);
+  color: var(--color-muted);
   font-size: var(--nf-text-sm);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 .toggle:hover, .toggle-pass:hover {
-  color: var(--nf-text);
-  background: rgba(255,255,255,.05);
+  color: var(--color-ink);
+  background: var(--color-paper-3);
 }
 
 .row { display: flex; flex-direction: column; }
@@ -225,23 +245,32 @@ button, a { -webkit-tap-highlight-color: transparent; }
   align-items: flex-start;
   gap: 9px;
   margin: 6px 0 0;
-  color: var(--nf-muted);
+  color: var(--color-ink-2);
   font-size: var(--nf-text-base);
   line-height: 1.5;
 }
-.check input { margin-top: 3px; accent-color: var(--nf-violet); width: 16px; height: 16px; }
-.check a { color: var(--nf-violet-soft); text-decoration: none; }
-.check a:hover { text-decoration: underline; }
+.check input { margin-top: 3px; accent-color: var(--color-accent); width: 16px; height: 16px; }
+.check a { color: var(--color-ink); text-decoration: underline; text-underline-offset: .16em; text-decoration-color: var(--color-edge); }
+.check a:hover { text-decoration-color: currentColor; }
 
 .auth-error {
   margin: var(--nf-space-4) 0 0;
   padding: 11px 13px;
-  border: 1px solid rgba(240,111,122,.24);
-  border-radius: var(--nf-radius-sm);
-  background: rgba(240,111,122,.07);
-  color: #ffb5bc;
+  border: 1px solid color-mix(in oklab, var(--color-error) 45%, transparent);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--color-error) 10%, var(--color-paper-2));
+  color: var(--color-ink);
   font-size: var(--nf-text-base);
   line-height: 1.5;
+}
+/* Server messages above the form (auth/_flashes.html). */
+.auth-flashes { margin-top: var(--nf-space-4); }
+.auth-flashes .auth-error { margin: 0 0 var(--nf-space-2); }
+.auth-flashes .auth-flash-info,
+.auth-flashes .auth-flash-success,
+.auth-flashes .auth-flash-message {
+  border-color: var(--color-rule);
+  background: var(--color-paper-3);
 }
 .shake { animation: nf-shake 300ms ease; }
 @keyframes nf-shake {
@@ -258,6 +287,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   margin-top: var(--nf-space-5);
 }
 
+/* Outside a module an action is a quiet light, as in the app. */
 .cmp-btn-primary, .btn-save, .action-btn.primary {
   width: 100%;
   min-height: var(--nf-tap);
@@ -266,20 +296,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
   justify-content: center;
   padding: 0 18px;
   border: 0;
-  border-radius: var(--nf-radius-sm);
-  background: var(--nf-yellow);
-  color: var(--nf-text-inverse);
-  font-size: var(--nf-text-md);
-  font-weight: 700;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--nf-transition-fast);
+  transition: background-color var(--dur-micro);
 }
 .cmp-btn-primary:hover, .btn-save:hover, .action-btn.primary:hover {
-  background: var(--nf-yellow-soft);
+  background: var(--color-accent-2);
 }
 .cmp-btn-primary:disabled, .btn-save:disabled, .action-btn.primary:disabled {
-  opacity: .6;
+  opacity: .55;
   cursor: progress;
 }
 
@@ -290,26 +320,26 @@ button, a { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  border: 1px solid var(--nf-border);
-  border-radius: var(--nf-radius-sm);
+  border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: var(--nf-muted);
-  font-size: var(--nf-text-md);
-  font-weight: 600;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--nf-transition-fast), background var(--nf-transition-fast), border-color var(--nf-transition-fast);
+  transition: color var(--dur-micro), background-color var(--dur-micro);
 }
 .btn-back:hover, .link-muted:hover, .cmp-btn-ghost:hover {
-  color: var(--nf-text);
-  background: rgba(255,255,255,.04);
-  border-color: var(--nf-border-strong);
+  color: var(--color-ink);
+  background: var(--color-paper-3);
 }
 
 .cmp-btn-primary:focus-visible, .btn-save:focus-visible, .action-btn:focus-visible,
 .btn-back:focus-visible, .link-muted:focus-visible, .cmp-btn-ghost:focus-visible,
-.toggle:focus-visible, .field-link:focus-visible {
-  outline: 2px solid rgba(157,123,234,.75);
+.toggle:focus-visible, .field-link:focus-visible,
+.auth-bottom a:focus-visible, .check a:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -318,8 +348,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: var(--nf-space-3);
   margin: var(--nf-space-5) 0 var(--nf-space-4);
-  color: var(--nf-soft);
-  font-size: var(--nf-text-xs);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: .08em;
 }
@@ -327,7 +357,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--nf-border-soft);
+  background: var(--color-rule);
 }
 
 .oauth-list, .footer-actions {
@@ -345,32 +375,35 @@ button, a { -webkit-tap-highlight-color: transparent; }
   justify-content: center;
   gap: 9px;
   padding: 0 14px;
-  border: 1px solid var(--nf-border);
-  border-radius: var(--nf-radius-sm);
-  background: rgba(255,255,255,.02);
-  color: var(--nf-text);
-  font-size: var(--nf-text-md);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+  font-size: var(--text-md);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: background var(--nf-transition-fast), border-color var(--nf-transition-fast);
+  transition: background-color var(--dur-micro);
 }
-.action-btn:hover {
-  background: rgba(255,255,255,.05);
-  border-color: var(--nf-border-strong);
-}
+.action-btn:hover { background: var(--color-paper-4); }
 .action-btn .icon { width: 18px; height: 18px; flex: 0 0 18px; fill: currentColor; }
 
 .auth-bottom, .account-note, .bottom {
   margin-top: var(--nf-space-5);
   padding-top: var(--nf-space-4);
-  border-top: 1px solid var(--nf-border-soft);
+  border-top: 1px solid var(--color-rule);
   text-align: center;
-  color: var(--nf-muted);
+  color: var(--color-muted);
   font-size: var(--nf-text-base);
 }
-.auth-bottom a, .account-note a { color: var(--nf-violet-soft); text-decoration: none; font-weight: 650; }
-.auth-bottom a:hover, .account-note a:hover { color: var(--nf-text); }
+.auth-bottom a, .account-note a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  text-decoration-color: var(--color-edge);
+}
+.auth-bottom a:hover, .account-note a:hover { text-decoration-color: currentColor; }
 
 /* Language picker under the card. */
 .auth-lang {
@@ -379,6 +412,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   margin-top: var(--nf-space-5);
 }
 .auth-lang .nf-select { min-height: 34px; font-size: var(--nf-text-sm); }
+.auth-lang .nf-select:focus-visible { border-color: var(--color-edge); box-shadow: none; outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .progress-wrapper {
   position: relative;
@@ -388,13 +422,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   height: 3px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255,255,255,.06);
+  background: var(--color-paper-4);
 }
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--nf-violet);
-  transition: width 420ms var(--nf-ease);
+  background: var(--color-accent);
+  transition: width var(--dur-long) var(--ease-out);
 }
 .progress-steps {
   position: absolute;
@@ -406,27 +440,27 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .step {
   width: 13px;
   height: 13px;
-  border: 3px solid var(--nf-bg);
+  border: 3px solid var(--auth-under);
   border-radius: 50%;
-  background: #343b46;
+  background: var(--color-paper-4);
   position: relative;
 }
-.step.active { background: var(--nf-yellow); }
-.step.completed { background: var(--nf-violet); }
+.step.active { background: var(--color-accent); }
+.step.completed { background: var(--color-ink-2); }
 .step::after {
   content: attr(data-label);
   position: absolute;
   left: 50%;
   top: calc(100% + 6px);
   transform: translateX(-50%);
-  color: var(--nf-soft);
+  color: var(--color-muted);
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
 .step:first-child::after { left: 0; transform: none; }
 .step:last-child::after { left: auto; right: 0; transform: none; }
-.step.active::after { color: var(--nf-text); }
+.step.active::after { color: var(--color-ink); }
 
 .card-footer {
   margin-top: var(--nf-space-5);
@@ -438,13 +472,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
   text-align: center;
   font-size: 24px !important;
   letter-spacing: .34em;
-  font-weight: 700;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 .timer {
   margin: 14px 0 0;
   text-align: center;
-  color: var(--nf-soft);
+  color: var(--color-muted);
   font-size: var(--nf-text-sm);
+  font-variant-numeric: tabular-nums;
 }
 .status-icon {
   width: 56px;
@@ -452,14 +488,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   display: grid;
   place-items: center;
   margin: var(--nf-space-6) auto;
-  border: 1px solid var(--nf-border);
-  border-radius: var(--nf-radius-md);
-  background: rgba(255,255,255,.025);
-  color: var(--nf-violet);
+  border-radius: var(--radius-tile);
+  background: var(--color-paper-3);
+  color: var(--color-ink);
   font-size: 24px;
 }
-.status-icon.done { color: var(--nf-green); }
-.status-icon.sent { color: var(--nf-blue); }
+.status-icon.done { color: var(--color-success); }
+.status-icon.sent { color: var(--color-water); }
 
 /* Legacy reveal hooks: content is always visible. */
 .reveal, [data-anim] { opacity: 1; transform: none; }
@@ -475,11 +510,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 560px) {
   body { justify-content: center; padding: var(--nf-space-8) var(--nf-space-5); }
   .auth-card {
+    --auth-under: var(--color-paper-2);
     margin: 0;
-    padding: var(--nf-space-8);
-    border: 1px solid var(--nf-border);
-    border-radius: var(--nf-radius-xl);
-    background: var(--nf-surface);
+    padding: var(--space-xl);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-paper-2);
   }
   .auth-actions:has(.btn-back) {
     flex-direction: row-reverse;
