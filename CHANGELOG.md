@@ -19,6 +19,8 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
 
 - Messages above the sign-in form (such as "Password changed") showed as
   light boxes on the dark page; they now match it.
+- On a phone the Google and GitHub buttons of the first sign-up step no
+  longer break onto two lines.
 
 ## [0.12.1] - 2026-12-07
 
