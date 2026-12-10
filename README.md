@@ -1,321 +1,143 @@
 # NosiFit
 
-NosiFit is a full-stack web application for managing training, nutrition and recovery in one place.
+A free fitness tracker I'm building for myself: workouts, food, steps, sleep and
+recovery in one app instead of three.
 
-I started the project as a way to build something more than a simple workout tracker. The application combines workout planning, training load analysis, recovery data, nutrition tracking and daily dashboard analytics.
+I got tired of logging gym sessions in one place, calories in another and
+never connecting the two. NosiFit puts them on one "Today" screen, so I can see
+how a bad night or a light eating day lines up with how training went. It
+started as a plain workout log in spring 2026 and kept growing from there.
 
-NosiFit is in beta: the version starts with 0 until the public launch at 1.0.0. The current version is in [VERSION](VERSION), what changed in each one in [CHANGELOG.md](CHANGELOG.md), and how versions are chosen and released in [docs/versioning.md](docs/versioning.md). The core application modules are connected and working together, while the project continues to evolve toward a stable release.
+It's in beta: the version starts with 0 until the public launch at 1.0.0. The
+current version is in [VERSION](VERSION), what changed in each one in
+[CHANGELOG.md](CHANGELOG.md), and how versions are chosen in
+[docs/versioning.md](docs/versioning.md). Everything below works, but I still
+change things often.
 
-## Features
+## What it does
 
-### Authentication & Account
+**Start.** A short step-by-step setup before sign-up: goal, body, activity,
+sports and a steps goal first, the account last. The answers prefill the
+sign-up form.
 
-- Email and password authentication
-- Email verification
-- Password recovery
-- Google OAuth
-- GitHub OAuth
-- Telegram sign-in through the NosiFit bot (create an account, log in, or connect an existing account with a one-time link; no password goes through Telegram)
-- Connected accounts in the profile (Google, GitHub, Telegram) with safe disconnect
-- Profile management
-- Email and password changes
-- Account deletion
-- OAuth account management
+**Today.** One screen for the day: what's planned, what's logged, what to do
+next. The "+" button logs food, water, sleep or a set in a couple of taps.
 
-### Training
+**Training.** Workouts with sets, reps, weight and time, every exercise with its
+own icon. A weekly plan with a location (home, gym, outside) and the equipment
+you have for each day. Each sport you pick (running, swimming, cycling and
+more) gets its own tab. Training history with a heatmap of activity over time.
 
-- Workout sessions
-- Training plans
-- Exercise selection and management
-- Strength testing
-- Training load calculation
-- Muscle load analysis
-- Exercise recommendations
-- Equipment management
-- Injury information
-- Training history
-- Weekly training plan: a plan per weekday with a location (home, gym, outdoors) and available equipment for each day, rest days, and marking a day's planned workout as completed
-- Premium: a recommended weekly plan built by the training model's own rules (no AI service), returned as an editable draft
+Behind it there's a training model that estimates per-muscle load and fatigue
+from the sets you log and uses that for suggestions. It's a heuristic model,
+not science: research sets the direction of every effect, but a lot of the
+numbers are my own assumptions, and they are marked as such in the code.
+Details are in [docs/training-model.md](docs/training-model.md).
 
-### Dashboard
+**Nutrition.** A food diary with calories and macros, water and body weight,
+and a weekly calorie budget next to the daily one. Products can be added by
+barcode; when a barcode is missing, you add the product yourself and can
+suggest it for everyone, and I review suggestions before they reach the shared
+catalog. Missing values (fibre, sugar, salt) stay "unknown" instead of quietly
+becoming zero. More in [docs/nutrition-model.md](docs/nutrition-model.md).
 
-- Daily overview
-- Daily balance score
-- Training load
-- Recovery score
-- Sleep data
-- Nutrition summary
-- Training recommendations
-- Activity heatmap
-- Day details and history
-- Calendar view
-- Workout editor
+**Steps.** Daily steps against your goal, with week, month, year and custom
+range charts.
 
-### Recovery
+**Recovery.** Sleep and habit logging, and a daily recovery score.
 
-- Recovery score
-- Sleep tracking
-- Recovery habits
-- Habit logging
-- Recovery statistics
-- Fatigue and recovery analysis
-- Recovery recommendations
+**Telegram bot.** Most of my logging actually happens here. The bot logs food
+in three taps and sleep in two, reads a barcode from a photo, shows the day's
+card, and sends weigh-in and evening reminders and a weekly summary. It talks
+to the app only through the API, never to the database, and it never sees a
+password: you link it to your account on the website.
+Setup and the sign-in flow: [telegram_bot/README.md](telegram_bot/README.md).
 
-### Nutrition
+**Accounts.** Email and password with verification, Google and GitHub sign-in,
+explicit consent for health data, a personal data export and account deletion.
 
-- Daily calorie tracking
-- Protein, fat and carbohydrate tracking
-- Meal logging
-- Saved meals
-- Nutrition goals
-- Water intake tracking
-- Weight tracking
-- Nutrition statistics
-- Nutrition recommendations
+The interface is in English, Polish, Ukrainian and Russian.
 
-### Onboarding & Assessment
+**Mobile apps.** Native Android and iOS apps on the same API are started in
+[mobile/](mobile/README.md): sign-in and the Today screen so far.
 
-- User onboarding
-- Fitness questionnaire
-- Training assessment
-- Personal profile data
-- Training goals and experience
-- Equipment and injury information
+## Stack
 
-### Localization
+- **Backend:** Python 3.13, Flask, SQLAlchemy, Alembic / Flask-Migrate,
+  PostgreSQL, Redis (rate limits), Authlib for OAuth
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query,
+  React Router, Lucide icons
+- **Bot:** aiogram 3
+- **Mobile:** Kotlin with Jetpack Compose, Swift with SwiftUI
+- **API:** versioned JSON API (`/api/v1`) with an OpenAPI description
+- **Tests and CI:** pytest, GitHub Actions with real Postgres and Redis
+- **Hosting:** Railway (EU), gunicorn, a daily database backup that is restored
+  once to prove it loads
 
-The application currently supports:
-
-- English
-- Polish
-- Russian
-- Ukrainian
-
-Translations are separated by application module and are used across the frontend and server-rendered pages.
-
-## Tech Stack
-
-### Backend
-
-- Python
-- Flask
-- SQLAlchemy
-- Flask-Migrate
-- Flask-Login
-- Flask-Mail
-- Authlib
-- PostgreSQL
-- Redis (shared rate-limit counters; required in production)
-- Jinja2
-
-### Frontend
-
-- HTML
-- CSS
-- JavaScript
-- TypeScript
-- Jinja templates
-
-### Mobile apps (`mobile/`)
-
-- Android: Kotlin, Jetpack Compose, Material 3, OkHttp, kotlinx.serialization
-- iOS: Swift, SwiftUI, URLSession, Keychain (project generated with XcodeGen)
-- Both sign in with a bearer token from `POST /api/v1/mobile/auth/login` (see [mobile/README.md](mobile/README.md))
-
-### Development
-
-- Git
-- GitHub
-- pytest
-- pytest-cov
-- python-dotenv
-
-## Project Structure
-
-The project is split into a web layer and a backend layer.
+## How the code is laid out
 
 ```
-NosiFit/
-│
-├── backend/
-│   ├── app/
-│   │   ├── dashboard/
-│   │   ├── models/
-│   │   ├── recovery/
-│   │   ├── repositories/
-│   │   ├── services/
-│   │   └── training/
-│   │
-│   └── config.py
-│
-├── web/
-│   └── app/
-│       ├── i18n/
-│       ├── routes/
-│       ├── templates/
-│       ├── static/
-│       │   ├── css/
-│       │   ├── js/
-│       │   └── ts/
-│       └── ...
-│
-├── migrations/
-├── mobile/
-│   ├── android/   (Kotlin + Jetpack Compose)
-│   └── ios/       (Swift + SwiftUI)
-├── telegram_bot/
-├── requirements.txt
-├── run.py
-└── README.md
+backend/        models, services, the training and nutrition models
+api/            JSON API routes
+web/            Flask app: pages, sign-in, OAuth, tests
+frontend/       React app, built into web/app/static/app and served at /app
+telegram_bot/   the bot
+mobile/         Android and iOS apps
+auth/, shared/  session rules, translations and helpers used by several parts
+migrations/     database migrations
+ops/            the daily database backup job
+docs/           notes on the architecture, API and models
 ```
 
-The backend contains the main application logic, services, models and training/recovery calculations. The web layer contains Flask routes, Jinja templates and frontend assets.
+It's one repo and two processes for now: the Flask app and the bot. I'm
+splitting it into modules with strict import rules so the API can run as a
+separate service later. See [docs/architecture.md](docs/architecture.md).
 
-## Training & Recommendation System
+## Running it locally
 
-One of the main parts of NosiFit is the training analysis system.
-
-Training recommendations can use information such as:
-
-- Previous workouts
-- Exercise load
-- Training frequency
-- Muscle load
-- User experience
-- Weak and strong areas
-- Recovery state
-- Available equipment
-- Injuries and limitations
-
-The project also contains a training load calculation system with separate logic for exercises, repetitions, timed exercises, sessions and physiological factors.
-
-## Dashboard Analytics
-
-The dashboard combines information from several modules instead of showing training data separately.
-
-The daily overview can include:
-
-- Daily balance
-- Training score and load
-- Recovery score
-- Sleep
-- Nutrition
-- Water intake
-- Recommendations
-
-The heatmap is used to view daily activity and balance over time, with a calendar view for inspecting individual days.
-
-## Installation
-
-Clone the repository:
+You need Python 3.13, Node 22 and PostgreSQL.
 
 ```bash
-git clone https://github.com/YaroslavFedorak/NosiFit.git
-cd NosiFit
-```
+git clone https://github.com/YaroslavFedorak/nosifit.git
+cd nosifit
 
-Create and activate a virtual environment:
-
-### Windows
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### Linux / macOS
-
-```bash
 python3 -m venv .venv
-source .venv/bin/activate
-```
-
-Install the dependencies:
-
-```bash
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
 
-Create a `.env` file in the project root:
-
-```env
-SECRET_KEY=
-
-DATABASE_URL=
-
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
-
-MAIL_USERNAME=
-MAIL_PASSWORD=
-
-# Telegram bot + sign-in (same secret on the web app and the bot)
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_BOT_API_SECRET=
-```
-
-NosiFit uses PostgreSQL. Set `DATABASE_URL` to your local PostgreSQL connection string.
-
-Run the database migrations:
-
-```bash
-flask db upgrade
-```
-
-Rate limits work without Redis locally (counters per process). Production
-requires `RATELIMIT_REDIS_URL`; to try the shared limiter locally run
-`docker run --rm -p 6379:6379 redis:7-alpine` and set
-`RATELIMIT_REDIS_URL=redis://localhost:6379/0`.
-
-All variables are listed in `.env.example`. Production deployment (Railway): see [DEPLOY.md](DEPLOY.md).
-Telegram bot setup and its sign-in security model: see [telegram_bot/README.md](telegram_bot/README.md).
-
-Start the development server:
-
-```bash
+cp .env.example .env             # fill in at least SECRET_KEY and DATABASE_URL
+flask --app run db upgrade
 python run.py
 ```
 
-The application will run on:
+The site runs at http://localhost:5000, and the app itself at `/app`.
 
+To rebuild the frontend:
+
+```bash
+cd frontend
+npm ci
+npm run build
 ```
-http://localhost:5000
+
+The built files are committed, and CI fails if they don't match the source.
+
+Redis is optional locally (rate limits fall back to per-process counters). In
+production it's required. Every variable is listed in `.env.example`.
+Deployment notes are in [DEPLOY.md](DEPLOY.md).
+
+Tests:
+
+```bash
+python -m pytest -q web/tests
 ```
 
-## Current Status
+## What's next
 
-NosiFit is an active personal project and is still being developed.
+- The native apps, up to Google Play and the App Store
+- Clearer training and recovery analytics
+- Moving the API out into its own service
 
-The main application areas are already implemented:
+---
 
-- Authentication and OAuth
-- Training and workout management
-- Training plans
-- Training load analysis
-- Recovery tracking
-- Nutrition tracking
-- Dashboard analytics
-- Recommendations
-- Profile management
-- Onboarding and assessment
-- Localization
-
-Current development is focused on improving the existing modules, refining the dashboard and analytics, and continuing to improve the overall structure of the application.
-
-## Future Plans
-
-- More detailed training and recovery analytics
-- More personalized recommendations
-- Further nutrition improvements
-- Native Android and iOS apps (started in `mobile/`: sign-in and the Today screen) up to Google Play and the App Store
-- Performance improvements
-- More integrations and client interfaces
-
-## Author
-
-**Yaroslav Fedorak**
-
-GitHub: https://github.com/YaroslavFedorak
+Made by [Yaroslav Fedorak](https://github.com/YaroslavFedorak).

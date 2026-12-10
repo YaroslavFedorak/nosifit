@@ -7,6 +7,14 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.3] - 2026-12-10
+
+### Changed
+
+- The project README describes the app as it is now: the start before
+  sign-up, sport tabs, steps, the weekly calorie budget, product
+  suggestions, Telegram reminders and the mobile apps.
+
 ## [0.12.2] - 2026-12-08
 
 ### Changed
