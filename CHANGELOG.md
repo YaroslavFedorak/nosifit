@@ -7,6 +7,21 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.2] - 2026-12-08
+
+### Changed
+
+- The sign-in, sign-up, password reset and email check pages look like the
+  rest of the site: the same dark background with a dot grid, a light main
+  button and no coloured glow.
+
+### Fixed
+
+- Messages above the sign-in form (such as "Password changed") showed as
+  light boxes on the dark page; they now match it.
+- On a phone the Google and GitHub buttons of the first sign-up step no
+  longer break onto two lines.
+
 ## [0.12.1] - 2026-12-07
 
 ### Added
