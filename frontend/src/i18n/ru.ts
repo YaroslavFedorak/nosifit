@@ -261,6 +261,7 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "product.pieceGrams": "Вес одной штуки",
   "product.kcal": "Калорийность",
   "product.macros": "Белки, жиры, углеводы",
+  "product.category": "Категория",
   "product.per100g": "на 100 г",
   "product.per100ml": "на 100 мл",
   "product.create": "Создать продукт",

@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { useCreateProduct, useSubmitProduct } from "../../api/mutations";
-import type { FoodUnit, Product } from "../../api/types";
+import { PRODUCT_CATEGORIES, type FoodUnit, type Product, type ProductCategory } from "../../api/types";
 import { useT } from "../../i18n";
+import { useServerText } from "../../i18n/server";
 import { errorCode } from "../../lib/api";
 import { parseDecimal } from "../../lib/format";
 import { toast } from "../../lib/toast";
 import { Button } from "../../ui/Button";
 import { Chips, Switch } from "../../ui/Choice";
-import { TextField } from "../../ui/Field";
+import { SelectField, TextField } from "../../ui/Field";
 import { submitErrorKey } from "./SubmissionStatus";
 
 const amount = (text: string): number | null => {
@@ -17,15 +18,17 @@ const amount = (text: string): number | null => {
 };
 
 /**
- * A product of the user's own: a name, energy, and the three macros for
- * 100 g. Everything else the catalog knows is optional and left out.
+ * A product of the user's own: a name, energy, the three macros for 100 g
+ * and a category. Everything else the catalog knows is optional and left out.
  */
 export function ProductForm({ initialName = "", barcode, onCreated }: { initialName?: string; barcode?: string; onCreated: (product: Product) => void }) {
   const { t } = useT();
+  const text = useServerText();
   const create = useCreateProduct();
   const suggest = useSubmitProduct();
   const [share, setShare] = useState(false);
   const [name, setName] = useState(initialName);
+  const [category, setCategory] = useState<ProductCategory>("other");
   const [kcal, setKcal] = useState("");
   const [protein, setProtein] = useState("");
   const [fat, setFat] = useState("");
@@ -53,6 +56,7 @@ export function ProductForm({ initialName = "", barcode, onCreated }: { initialN
     create.mutate(
       {
         name: name.trim(),
+        category,
         kcal_per_100g: values.kcal ?? 0,
         protein_per_100g: values.protein ?? 0,
         fat_per_100g: values.fat ?? 0,
@@ -136,6 +140,13 @@ export function ProductForm({ initialName = "", barcode, onCreated }: { initialN
           </p>
         )}
       </fieldset>
+      <SelectField label={t("product.category")} value={category} onChange={(event) => setCategory(event.target.value as ProductCategory)}>
+        {PRODUCT_CATEGORIES.map((key) => (
+          <option key={key} value={key}>
+            {text.productCategory(key)}
+          </option>
+        ))}
+      </SelectField>
       {barcode && <Switch checked={share} onChange={setShare} label={t("submission.share")} hint={t("submission.shareHint")} />}
       {create.isError && !duplicate && (
         <p role="alert" className="text-sm text-error">

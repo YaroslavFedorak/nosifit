@@ -305,6 +305,36 @@ export type WeekBudget =
       days: BudgetDay[];
     };
 
+/** The categories the server accepts for an own product (PRODUCT_CATEGORIES); the first is the default. */
+export const PRODUCT_CATEGORIES = [
+  "other",
+  "meat",
+  "poultry",
+  "fish",
+  "seafood",
+  "eggs",
+  "dairy",
+  "cheese",
+  "grains",
+  "pasta",
+  "bread",
+  "legumes",
+  "vegetables",
+  "fruits",
+  "berries",
+  "nuts",
+  "seeds",
+  "oils",
+  "sauces",
+  "prepared",
+  "fast_food",
+  "sweets",
+  "snacks",
+  "beverages",
+  "ingredients",
+] as const;
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+
 export interface Product {
   id: number;
   name: string;
@@ -334,6 +364,7 @@ export interface ProductSubmission {
 export interface NewProduct {
   name: string;
   brand?: string;
+  category: ProductCategory;
   kcal_per_100g: number;
   protein_per_100g: number;
   fat_per_100g: number;

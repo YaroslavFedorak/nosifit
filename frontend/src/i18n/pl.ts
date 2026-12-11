@@ -261,6 +261,7 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "product.pieceGrams": "Waga jednej sztuki",
   "product.kcal": "Kaloryczność",
   "product.macros": "Białko, tłuszcz, węglowodany",
+  "product.category": "Kategoria",
   "product.per100g": "na 100 g",
   "product.per100ml": "na 100 ml",
   "product.create": "Utwórz produkt",

@@ -7,6 +7,15 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.1] - 2026-12-11
+
+### Added
+
+- A food of your own has a category again (meat, fish, vegetables, sweets
+  and others; "Other" unless you pick one). The diet advice uses it to tell
+  whole food from processed food; until now only the old nutrition page
+  asked for it.
+
 ## [0.13.0] - 2026-12-11
 
 ### Removed
