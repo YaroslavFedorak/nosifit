@@ -166,12 +166,6 @@ def test_legacy_delete_endpoint_cannot_skip_email_code(client, user):
     assert db.session.get(User, user.id) is not None
 
 
-def test_premium_self_activation_is_off_by_default(app):
-    from backend.config import Config
-
-    assert Config.PREMIUM_SELF_ACTIVATION is False
-
-
 # --- Horizontal access (BOLA) across nutrition resources ---------------------------------
 
 
@@ -380,14 +374,14 @@ def test_forged_session_for_another_user_is_rejected(client, user, victim):
         session["_user_id"] = f"{victim.id}:{'0' * 32}"
         session["_fresh"] = True
 
-    assert client.get("/profile/").status_code == 302
+    assert client.get("/app/profile").status_code == 302
 
 
 def test_username_is_escaped_in_html(client, user):
     login(client)
     client.post("/profile/update_full", data={"username": "<script>alert(1)</script>"})
 
-    for path in ("/profile/", "/profile/account"):
+    for path in ("/app/profile", "/app/settings"):
         page = client.get(path).get_data(as_text=True)
 
         assert "<script>alert(1)</script>" not in page
@@ -417,8 +411,7 @@ def test_profile_update_cannot_grant_premium(client, user):
     assert not user.is_premium
 
 
-def test_premium_activation_disabled(client, user, app):
-    app.config["PREMIUM_SELF_ACTIVATION"] = False
+def test_premium_activation_disabled(client, user):
     login(client)
 
     assert client.get("/premium/activate").status_code == 404

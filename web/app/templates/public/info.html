@@ -1,4 +1,4 @@
-{% extends base_template %}
+{% extends "public/base_public.html" %}
 
 {% block title %}{{ public_t("info.title") }} — nosifit{% endblock %}
 
@@ -17,7 +17,7 @@
     <div class="info-nav">
       <a
         class="link-back"
-        href="{{ url_for('public.about', layout=request.args.get('layout', 'public')) }}"
+        href="{{ url_for('public.about') }}"
       >
         ← {{ public_t("info.backToAbout") }}
       </a>
@@ -96,7 +96,7 @@
       {% endif %}
       <a
         class="btn btn-ghost"
-        href="{{ url_for('public.about', layout=request.args.get('layout', 'public')) }}"
+        href="{{ url_for('public.about') }}"
       >
         {{ public_t("info.aboutNosiFit") }}
       </a>

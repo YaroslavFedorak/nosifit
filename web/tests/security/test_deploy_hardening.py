@@ -72,7 +72,6 @@ def test_sleep_is_always_saved_for_current_user(app, client, user):
 
 
 def test_premium_self_activation_can_be_disabled(app, client, user):
-    app.config["PREMIUM_SELF_ACTIVATION"] = False
     login(client)
     assert client.get("/premium/activate").status_code == 404
 

@@ -1,4 +1,4 @@
-{% extends base_template %}
+{% extends "public/base_public.html" %}
 
 {% block title %}{{ public_t("about.title") }} — nosifit{% endblock %}
 
@@ -29,7 +29,7 @@
 
         <a
           class="about-btn about-btn-secondary"
-          href="{{ url_for('info.info_page', layout=request.args.get('layout', 'public')) }}"
+          href="{{ url_for('info.info_page') }}"
         >
           {{ public_t("common.howItWorks") }}
         </a>
@@ -95,7 +95,7 @@
       {% endif %}
       <a
         class="about-btn about-btn-secondary"
-        href="{{ url_for('info.info_page', layout=request.args.get('layout', 'public')) }}"
+        href="{{ url_for('info.info_page') }}"
       >
         {{ public_t("common.howItWorks") }}
       </a>

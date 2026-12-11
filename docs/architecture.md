@@ -70,10 +70,10 @@ authentication and deployment stay the same until the interim audit.
 2. **API registration**: `api.register_api` registers the ten API
    blueprints, `web.app.routes.register_pages` the pages; the URL map is
    identical. Done.
-   JSON endpoints outside `/api/` (`/profile/*` posts, `/plan/json`,
-   `/questionnaire/` post, `/verify/send_code`, Telegram link confirm) stay
-   in `web` for now: they serve the site's own forms, and whether each one
-   becomes part of the public API is decided in API v1.
+   JSON endpoints outside `/api/` (`/profile/*`, `/verify/send_code`,
+   Telegram link confirm) stay in `web` for now: they serve the site's own
+   forms, and whether each one becomes part of the public API is decided in
+   API v1.
 3. **One module at a time**: move a module's API routes into `api/routes/`
    and the database work they still do into `core` services, with tests
    green after each module. Route moves done for every module: injuries,
