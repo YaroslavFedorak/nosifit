@@ -245,6 +245,7 @@ export const en = {
   "product.pieceGrams": "Weight of one piece",
   "product.kcal": "Energy",
   "product.macros": "Protein, fat, carbs",
+  "product.category": "Category",
   "product.per100g": "per 100 g",
   "product.per100ml": "per 100 ml",
   "product.create": "Create the food",

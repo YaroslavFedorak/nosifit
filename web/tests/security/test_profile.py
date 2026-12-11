@@ -14,7 +14,7 @@ def login(client):
 
 
 def test_profile_requires_login(client):
-    response = client.get("/profile/")
+    response = client.get("/app/profile")
 
     assert response.status_code == 302
     assert "/auth/login" in response.location
@@ -23,10 +23,10 @@ def test_profile_requires_login(client):
 def test_profile_page(client, user):
     login(client)
 
-    response = client.get("/profile/")
+    response = client.get("/app/profile")
 
     assert response.status_code == 200
-    assert client.get("/profile/account").status_code == 200
+    assert client.get("/app/settings").status_code == 200
 
 
 def test_profile_update_full(client, user):

@@ -234,25 +234,6 @@ def test_goal_vocabulary_is_normalised(app, user, raw, goal):
     assert load_context(user).goal == goal
 
 
-# --- questionnaire -----------------------------------------------------------
-
-
-def test_questionnaire_saves_weak_points(client, user):
-    login(client)
-    response = client.post(
-        "/questionnaire/",
-        data={"environment": "home", "weak_points": ["back", "core", "nonsense"], "strong_points": ["legs"]},
-    )
-    assert response.status_code == 302
-    db.session.refresh(user)
-    assert user.weak_points == ["back", "core"]
-    assert user.strong_points == ["legs"]
-    assert user.environment == "home"
-
-    page = client.get("/questionnaire/").get_data(as_text=True)
-    assert 'name="weak_points" value="back" checked' in page
-
-
 # --- recovery ----------------------------------------------------------------
 
 

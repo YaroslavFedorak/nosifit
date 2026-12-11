@@ -7,6 +7,38 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.1] - 2026-12-11
+
+### Added
+
+- A food of your own has a category again (meat, fish, vegetables, sweets
+  and others; "Other" unless you pick one). The diet advice uses it to tell
+  whole food from processed food; until now only the old nutrition page
+  asked for it.
+
+## [0.13.0] - 2026-12-11
+
+### Removed
+
+- The old pages of the site (the classic dashboard, training, nutrition,
+  recovery and profile pages, the questionnaire, the tracker and the
+  Premium page) with their scripts and styles, and `/plan/json`, which only
+  the old plan page used. The app at `/app` does all of it; old addresses
+  and bookmarks lead to the matching page there.
+- `/premium/activate` and `PREMIUM_SELF_ACTIVATION`, which handed out
+  Premium for free during local development. Generating a training plan
+  still needs Premium.
+
+### Changed
+
+- Someone who has not agreed to the current privacy policy can still open
+  Settings in the app to download their data, withdraw consent or delete
+  the account; the consent page and the privacy policy point there.
+- After linking Telegram, the page leads to Settings instead of the old
+  profile.
+- The About, Info, Contact, Demo and Pricing pages always use the public
+  layout.
+
 ## [0.12.3] - 2026-12-10
 
 ### Changed
