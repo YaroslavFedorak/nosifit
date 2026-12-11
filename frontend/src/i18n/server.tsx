@@ -6,10 +6,10 @@ import { interpolate, type Params } from "./index";
 
 /**
  * Texts the server owns: recommendations arrive as translation keys, and the
- * names of exercises, muscles, habits and profile choices live in the
- * namespaces served at /api/i18n/<locale>/<namespace>. Reading them from
- * there keeps this interface and the Telegram bot on the same wording, in
- * every language the server has.
+ * names of exercises, muscles, habits, product categories and profile choices
+ * live in the namespaces served at /api/i18n/<locale>/<namespace>. Reading
+ * them from there keeps this interface and the Telegram bot on the same
+ * wording, in every language the server has.
  */
 type Tree = { [key: string]: string | Tree };
 
@@ -26,6 +26,8 @@ export interface ServerText {
   habit: (slug: string | null | undefined, fallback: string) => string;
   habitHint: (slug: string | null | undefined, fallback?: string) => string;
   habitCategory: (key: string) => string;
+  /** The name of an own product's category: productCategory("fast_food"). */
+  productCategory: (key: string) => string;
   /** The label of a profile choice: option("goals", "fat_loss"). */
   option: (group: OptionGroup, key: string | null | undefined) => string | null;
 }
@@ -72,6 +74,9 @@ function build(trees: Array<Tree | undefined>): ServerText {
     },
     habitCategory(key) {
       return walk(byName.recovery, ["categories", key]) ?? sentence(key);
+    },
+    productCategory(key) {
+      return walk(byName.nutrition, ["catalog", "categories", key]) ?? sentence(key);
     },
     option(group, key) {
       if (!key) return null;

@@ -1,6 +1,7 @@
-"""The category of an own product: labels, API, storage and what the quality score does with it."""
+"""The category of an own product: form, API, storage and what the quality score does with it."""
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ from backend.app.services.nutrition.item_service import add_item_service
 from backend.app.services.nutrition.product_service import PRODUCT_CATEGORIES
 
 ROOT = Path(__file__).resolve().parents[3]
+APP_TYPES = ROOT / "frontend" / "src" / "api" / "types.ts"
 LANGUAGES = ("uk", "en", "pl", "ru")
 
 BASE = {"name": "Chicken, homemade", "kcal_per_100g": 120, "protein_per_100g": 24, "fat_per_100g": 2,
@@ -26,7 +28,15 @@ def create(client, **extra):
     return client.post("/api/nutrition/products", json={**BASE, **extra})
 
 
-# --- the labels -------------------------------------------------------------
+# --- the form ---------------------------------------------------------------
+
+def test_the_form_offers_exactly_the_categories_the_server_accepts():
+    listed = re.search(r"PRODUCT_CATEGORIES = \[([^\]]*)\]", APP_TYPES.read_text(encoding="utf-8"))
+    assert listed, "frontend/src/api/types.ts lists no PRODUCT_CATEGORIES"
+    offered = re.findall(r'"([a-z_]+)"', listed.group(1))
+    assert set(offered) == PRODUCT_CATEGORIES and len(offered) == len(set(offered))
+    assert offered[0] == "other"                       # the default is the first option
+
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_every_category_has_a_label_in_every_language(language):
