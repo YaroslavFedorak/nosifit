@@ -21,7 +21,7 @@ profile_update_bp = Blueprint(
 
 
 def _wants_json() -> bool:
-    """The /app interface asks for JSON; the profile form gets its redirect."""
+    """The /app interface asks for JSON; a plain form post gets a redirect."""
     best = request.accept_mimetypes.best_match(["text/html", "application/json"])
     return best == "application/json"
 
@@ -30,13 +30,13 @@ def _answer(message, category, code, status=200):
     """A flash and a redirect for the form, the same outcome as JSON for a script."""
     if _wants_json():
         if category == "success":
-            # Imported here: the pages module imports this package's blueprints.
-            from web.app.routes.profile.pages import account_summary
+            # Imported here: the summary module imports this package's blueprints.
+            from web.app.routes.profile.summary import account_summary
 
             return jsonify({"status": "ok", "account": account_summary(current_user)})
         return jsonify({"status": "error", "message": code}), status
     flash(message, category)
-    return redirect(url_for("profile_pages.profile_page"))
+    return redirect(url_for("spa_pages.shell", page="profile"))
 
 
 def _flag(name, current):
@@ -126,7 +126,7 @@ def save_onboarding():
     from backend.app.services.nutrition.budget_service import clean_big_days
     from backend.app.utils.profile_options import SPORTS, STEPS_GOAL_RANGE
     from backend.app.utils.validation import ValidationError
-    from web.app.routes.profile.pages import account_summary
+    from web.app.routes.profile.summary import account_summary
 
     profile = current_user.profile
     if profile is None:

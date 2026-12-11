@@ -106,11 +106,6 @@ class Config:
         o for o in (os.getenv("TRUSTED_ORIGINS") or "").split(",") if o.strip()
     )
 
-    # /premium/activate grants premium for free. Off unless explicitly
-    # enabled (local development): a host without APP_ENV/RAILWAY_ENVIRONMENT
-    # must not hand out premium to everyone.
-    PREMIUM_SELF_ACTIVATION = _env_flag("PREMIUM_SELF_ACTIVATION", False)
-
     # --- Telegram ------------------------------------------------------------
     # Shared with the bot service; the bot signs its requests with it (see
     # shared.bot_signature). Unset -> Telegram sign-in is disabled.

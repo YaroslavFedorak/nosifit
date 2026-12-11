@@ -156,7 +156,7 @@ def test_password_change_logs_out_other_sessions(app, user):
     login(attacker)
     login(owner)
 
-    assert attacker.get("/profile/").status_code == 200
+    assert attacker.get("/app/profile").status_code == 200
 
     response = owner.post(
         "/profile/change_password",
@@ -173,9 +173,9 @@ def test_password_change_logs_out_other_sessions(app, user):
     g.pop("_login_user", None)
 
     # The stolen session is dead; the owner stays signed in.
-    assert attacker.get("/profile/").status_code == 302
+    assert attacker.get("/app/profile").status_code == 302
     g.pop("_login_user", None)
-    assert owner.get("/profile/").status_code == 200
+    assert owner.get("/app/profile").status_code == 200
 
 
 def test_session_with_plain_user_id_is_not_accepted(client, user):
@@ -183,7 +183,7 @@ def test_session_with_plain_user_id_is_not_accepted(client, user):
         session["_user_id"] = str(user.id)
         session["_fresh"] = True
 
-    assert client.get("/profile/").status_code == 302
+    assert client.get("/app/profile").status_code == 302
 
 
 def test_reset_link_works_only_once(client, user):
@@ -230,9 +230,9 @@ def test_reset_redirects_to_login_without_authenticating(client, user):
         assert any("Пароль змінено" in m for _, m in session.get("_flashes", []))
 
     g.pop("_login_user", None)
-    assert client.get("/profile/").status_code == 302
+    assert client.get("/app/profile").status_code == 302
     g.pop("_login_user", None)
-    assert client.get("/dashboard/").status_code == 302
+    assert client.get("/app/dashboard").status_code == 302
 
 
 def test_reset_password_works_for_login_and_old_one_does_not(client, user):
@@ -245,19 +245,19 @@ def test_reset_password_works_for_login_and_old_one_does_not(client, user):
     old = login(client)
     assert old.location.endswith("/auth/login")
     g.pop("_login_user", None)
-    assert client.get("/profile/").status_code == 302
+    assert client.get("/app/profile").status_code == 302
 
     new = login(client, password="first-new-password")
     assert new.location.endswith("/app/dashboard")
     g.pop("_login_user", None)
-    assert client.get("/profile/").status_code == 200
+    assert client.get("/app/profile").status_code == 200
 
 
 def test_reset_kills_previously_authenticated_session(app, user):
     attacker = app.test_client()
     victim = app.test_client()
     login(attacker)
-    assert attacker.get("/profile/").status_code == 200
+    assert attacker.get("/app/profile").status_code == 200
     token = _reset_token(victim, user)
 
     victim.post(
@@ -266,9 +266,9 @@ def test_reset_kills_previously_authenticated_session(app, user):
     )
 
     g.pop("_login_user", None)
-    assert attacker.get("/profile/").status_code == 302
+    assert attacker.get("/app/profile").status_code == 302
     g.pop("_login_user", None)
-    assert attacker.get("/dashboard/").status_code == 302
+    assert attacker.get("/app/dashboard").status_code == 302
 
 
 def test_reset_signs_out_the_browser_that_completes_it(client, user):
@@ -283,7 +283,7 @@ def test_reset_signs_out_the_browser_that_completes_it(client, user):
     with client.session_transaction() as session:
         assert "_user_id" not in session
     g.pop("_login_user", None)
-    assert client.get("/profile/").status_code == 302
+    assert client.get("/app/profile").status_code == 302
 
 
 @pytest.mark.parametrize(

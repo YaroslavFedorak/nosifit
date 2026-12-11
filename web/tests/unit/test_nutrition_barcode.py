@@ -815,12 +815,11 @@ def test_expired_cache_rows_are_purged(app, user, off):
 
 def test_camera_and_wasm_are_allowed_only_on_pages_with_the_scanner(app, client, user):
     login(client)
-    page = client.get("/nutrition/")
+    page = client.get("/app/nutrition")
     assert page.status_code == 200
     assert "camera=(self)" in page.headers["Permissions-Policy"]
     assert "'wasm-unsafe-eval'" in page.headers["Content-Security-Policy"]
     assert "'unsafe-eval'" not in page.headers["Content-Security-Policy"].replace("'wasm-unsafe-eval'", "")
-    assert b'id="open-barcode-scanner"' in page.data
 
     api = client.get("/api/nutrition/day")
     assert "camera=()" in api.headers["Permissions-Policy"]
