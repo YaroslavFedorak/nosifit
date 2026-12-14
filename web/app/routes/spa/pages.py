@@ -1,6 +1,6 @@
 """The React interface (see frontend/), served under /app.
 
-The classic pages are untouched. This blueprint only renders the HTML shell:
+This blueprint only renders the HTML shell:
 the page's language, the signed-in user and the built bundle. Everything
 else the interface needs it fetches from the JSON API with the same session.
 """

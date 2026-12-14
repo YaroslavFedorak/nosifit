@@ -23,9 +23,9 @@ def test_versioned_static_files_are_cached_long_term(app, client):
 
 
 def test_relative_module_imports_stay_versioned(app, client):
-    # nav.js imports "./scroll-end.js"; it resolves under the same prefix.
+    # i18n/index.js imports "./loader.js"; it resolves under the same prefix.
     version = app.config["ASSET_VERSION"]
-    response = client.get(f"/static/{version}/js/core/scroll-end.js")
+    response = client.get(f"/static/{version}/js/i18n/loader.js")
     assert response.status_code == 200
     assert response.headers["Cache-Control"] == IMMUTABLE_CACHE
 

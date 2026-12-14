@@ -20,18 +20,33 @@ from backend.app.training.models.exercise import Exercise
 PASSWORD = "password123"
 
 APP_PAGES = [
-    "/dashboard/",
-    "/training/",
-    "/nutrition/",
-    "/recovery/",
-    "/profile/",
-    "/tracker/",
-    "/training_plan/",
-    "/equipment/",
-    "/premium",
-    "/assessment/",
-    "/questionnaire/",
+    "/app/dashboard",
+    "/app/training",
+    "/app/nutrition",
+    "/app/recovery",
+    "/app/steps",
+    "/app/profile",
+    "/app/settings",
 ]
+
+# Addresses of the removed classic pages: bookmarks and old links still arrive.
+OLD_PAGES = {
+    "/dashboard/": "/app/dashboard",
+    "/dashboard": "/app/dashboard",
+    "/training/": "/app/training",
+    "/training_plan/": "/app/training",
+    "/plan/view": "/app/training",
+    "/training_explanation/": "/app/how-it-works",
+    "/nutrition/": "/app/nutrition",
+    "/recovery/": "/app/recovery",
+    "/profile/": "/app/profile",
+    "/profile/account": "/app/settings",
+    "/equipment/": "/app/dashboard",
+    "/questionnaire/": "/app/dashboard",
+    "/assessment/": "/app/dashboard",
+    "/tracker/": "/app/dashboard",
+    "/premium": "/app/dashboard",
+}
 
 PUBLIC_PAGES = ["/", "/about", "/pricing", "/contact", "/demo", "/info", "/auth/login", "/auth/register"]
 
@@ -79,6 +94,18 @@ def test_app_pages_send_guests_to_login(client, path):
     response = client.get(path)
     assert response.status_code == 302
     assert "/auth/login" in response.headers["Location"]
+
+
+@pytest.mark.parametrize("old, new", OLD_PAGES.items())
+def test_old_pages_lead_to_the_app(signed_in, old, new):
+    response = signed_in.get(old)
+    assert response.status_code == 302
+    assert response.headers["Location"] == new
+
+
+@pytest.mark.parametrize("path", ["/plan/json", "/premium/activate"])
+def test_removed_pages_are_gone(signed_in, path):
+    assert signed_in.get(path).status_code == 404
 
 
 # --- Dashboard ------------------------------------------------------------------------
@@ -449,4 +476,4 @@ def test_account_with_data_in_every_module_can_be_deleted(signed_in, user, bench
     assert db.session.get(User, other_id) is not None
     assert UserProfile.query.filter_by(user_id=other_id).count() == 1
     # Signed out: the app sends the browser to the login page.
-    assert signed_in.get("/dashboard/").status_code == 302
+    assert signed_in.get("/app/dashboard").status_code == 302

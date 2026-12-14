@@ -613,8 +613,8 @@ def test_login_is_rate_limited_per_telegram_user(client, victim_identity):
         ("post", "/profile/telegram/disconnect", {}),
         ("post", "/profile/oauth_disconnect", None),
         ("post", "/auth/telegram/link/confirm", None),
-        ("get", "/profile/", None),
-        ("get", "/dashboard/", None),
+        ("get", "/app/settings", None),
+        ("get", "/app/dashboard", None),
     ],
 )
 def test_telegram_session_cannot_manage_the_account(client, victim_identity, method, path, body):
@@ -1358,15 +1358,16 @@ def test_account_deletion_frees_the_telegram_account(client, mail):
     assert TelegramIdentity.query.one().user.email == "again@example.com"
 
 
-def test_profile_shows_connected_accounts(client, user, app):
+def test_settings_show_connected_accounts(client, user, app):
     app.config["TELEGRAM_BOT_USERNAME"] = "NosiFitBot"
     web_login(client)
-    page = client.get("/profile/account").get_data(as_text=True)
-    assert "https://t.me/NosiFitBot?start=connect" in page
+    sign_in = client.get("/profile/summary").get_json()["sign_in"]
+    assert sign_in["telegram_connect_url"] == "https://t.me/NosiFitBot?start=connect"
+    assert sign_in["telegram"] is False
 
     link(user, TG_ALICE, "alice_tg")
-    page = client.get("/profile/account").get_data(as_text=True)
-    assert "@alice_tg" in page and "modal-telegram-disconnect" in page
+    sign_in = client.get("/profile/summary").get_json()["sign_in"]
+    assert sign_in["telegram"] is True and sign_in["telegram_username"] == "alice_tg"
 
 
 def test_one_telegram_one_user_in_the_database(app, user):

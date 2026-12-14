@@ -527,7 +527,6 @@ TEMPLATES = Path(__file__).resolve().parents[2] / "app" / "templates"
 FORMS = [
     TEMPLATES / "auth" / "register.html",
     TEMPLATES / "auth" / "complete_profile.html",
-    TEMPLATES / "app" / "profile" / "modals" / "edit_profile.html",
 ]
 
 

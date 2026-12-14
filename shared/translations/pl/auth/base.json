@@ -123,7 +123,7 @@
     "cancel": "Anuluj",
     "linkedTitle": "Telegram połączony",
     "linkedText": "Telegram został połączony z Twoim kontem nosifit. Wróć do bota i naciśnij „Zaloguj się”.",
-    "toProfile": "Do profilu",
+    "toSettings": "Do ustawień",
     "alreadyHereTitle": "Już połączono",
     "alreadyHereText": "To konto Telegram jest już połączone z Twoim kontem.",
     "takenTitle": "Telegram jest już używany",

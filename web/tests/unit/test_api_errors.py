@@ -81,7 +81,7 @@ def test_every_signed_in_api_answers_401_json_without_a_session(app, client):
 
 
 def test_pages_still_redirect_to_the_sign_in_form(client):
-    for path in ("/dashboard/", "/nutrition/", "/training/"):
+    for path in ("/app/dashboard", "/app/nutrition", "/app/training"):
         response = client.get(path, headers={"Accept": "application/json"})
         assert response.status_code == 302, path
         assert "/auth/login" in response.headers["Location"]

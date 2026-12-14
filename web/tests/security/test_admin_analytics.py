@@ -363,7 +363,7 @@ def test_reads_failures_and_anonymous_requests_are_not_tracked(client, user):
     _login(client, "test@example.com")
     g.pop("_login_user", None)
     client.get("/api/nutrition/water")
-    client.get("/dashboard/")
+    client.get("/app/dashboard")
     assert _post_water(client, amount=999).status_code == 400
 
     assert _rows() == []

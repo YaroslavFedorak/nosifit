@@ -3,8 +3,8 @@
 A signed-in user who has not accepted the current privacy policy and given
 explicit consent to processing health data (backend/app/services/consent.py)
 can still sign in and out, read the policy, give consent, use public pages,
-see their profile, download their data (/privacy/my-data) and delete the
-account, but nothing else:
+open the settings page of /app, download their data (/privacy/my-data) and
+delete the account, but nothing else:
 
 - pages answer with a redirect to /consent (and back afterwards);
 - the JSON API and form posts answer 403 {"code": "consent_required"}; the
@@ -38,17 +38,24 @@ OPEN_BLUEPRINTS = frozenset(
         "legal",  # /privacy, /consent
         "consent_api",
         "i18n",
-        "profile_pages",  # the profile page: shows own data, holds "delete account"
+        "profile_summary",  # /profile/summary: the account data the settings page shows
         "delete_request",  # deleting the account is always possible
         "delete_confirm",
         "delete_final",
     }
 )
 OPEN_ENDPOINTS = frozenset({"static", "static_unversioned", "healthz"})
+# Pages of /app usable without consent: the settings page holds "download my
+# data", "withdraw consent" and "delete account".
+OPEN_APP_PAGES = frozenset({"settings"})
 
 
 def _blueprint() -> str:
     return (request.blueprint or "").removesuffix(V1_SUFFIX)
+
+
+def _app_page() -> str:
+    return str((request.view_args or {}).get("page", "")).strip("/")
 
 
 def enforce_consent():
@@ -56,6 +63,8 @@ def enforce_consent():
     if request.endpoint is None or request.endpoint in OPEN_ENDPOINTS:
         return None
     if _blueprint() in OPEN_BLUEPRINTS:
+        return None
+    if request.endpoint == "spa_pages.shell" and _app_page() in OPEN_APP_PAGES:
         return None
     if not current_user.is_authenticated or has_current_consent(current_user):
         return None

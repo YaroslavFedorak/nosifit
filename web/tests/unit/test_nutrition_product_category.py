@@ -1,7 +1,6 @@
-"""The category of an own product: form, API, storage and what the quality score does with it."""
+"""The category of an own product: labels, API, storage and what the quality score does with it."""
 import datetime as dt
 import json
-import re
 from pathlib import Path
 
 import pytest
@@ -13,7 +12,6 @@ from backend.app.services.nutrition.item_service import add_item_service
 from backend.app.services.nutrition.product_service import PRODUCT_CATEGORIES
 
 ROOT = Path(__file__).resolve().parents[3]
-TEMPLATE = ROOT / "web" / "app" / "templates" / "app" / "nutrition" / "modals" / "modal_add_item.html"
 LANGUAGES = ("uk", "en", "pl", "ru")
 
 BASE = {"name": "Chicken, homemade", "kcal_per_100g": 120, "protein_per_100g": 24, "fat_per_100g": 2,
@@ -28,15 +26,7 @@ def create(client, **extra):
     return client.post("/api/nutrition/products", json={**BASE, **extra})
 
 
-# --- the form ---------------------------------------------------------------
-
-def test_the_form_offers_exactly_the_categories_the_server_accepts():
-    source = TEMPLATE.read_text(encoding="utf-8")
-    block = source[source.index('id="product-category"'): source.index("</select>", source.index('id="product-category"'))]
-    offered = re.findall(r'"([a-z_]+)"', block.split("{% for")[1].split("%}")[0])
-    assert set(offered) == PRODUCT_CATEGORIES and len(offered) == len(set(offered))
-    assert offered[0] == "other"                       # the default is the first option
-
+# --- the labels -------------------------------------------------------------
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_every_category_has_a_label_in_every_language(language):
@@ -44,25 +34,6 @@ def test_every_category_has_a_label_in_every_language(language):
     assert set(tree["categories"]) == PRODUCT_CATEGORIES
     assert all(isinstance(v, str) and v.strip() for v in tree["categories"].values())
     assert tree["productCategory"].strip() and tree["productCategoryHint"].strip()
-
-
-def test_the_modal_renders_with_labels_in_the_users_language(app, user, client):
-    login(client, user)
-    html = client.get("/nutrition/").get_data(as_text=True)
-    assert 'id="product-category"' in html
-    assert html.count('<option value="') >= len(PRODUCT_CATEGORIES)
-    for category in PRODUCT_CATEGORIES:
-        assert f'<option value="{category}">' in html
-
-
-def test_the_script_sends_and_restores_the_category():
-    source = (ROOT / "web" / "app" / "static" / "ts" / "nutrition" / "modals" / "items.ts").read_text("utf-8")
-    compiled = (ROOT / "web" / "app" / "static" / "js" / "nutrition" / "modals" / "items.js").read_text("utf-8")
-    for text in (source, compiled):
-        assert 'getValue("product-category")' in text          # create and edit both send it
-        assert "setProductCategory" in text                     # and the modal restores it
-    # Edit and create share one payload: a category is sent on both.
-    assert source.count("category: getValue(") == 1 and "updateProduct(editingProduct.id, payload)" in source
 
 
 # --- create and edit ---------------------------------------------------------

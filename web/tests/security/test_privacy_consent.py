@@ -89,10 +89,10 @@ def test_links_to_the_policy_resolve(client):
 def test_pages_redirect_to_consent_and_back(client, plain_user):
     _login(client)
 
-    response = _get(client, "/dashboard/")
+    response = _get(client, "/app/dashboard")
 
     assert response.status_code == 302
-    assert response.location.startswith("/consent?next=/dashboard/")
+    assert response.location.startswith("/consent?next=/app/dashboard")
 
 
 @pytest.mark.parametrize("path", ["/api/nutrition/day", "/api/v1/nutrition/day"])
@@ -130,7 +130,7 @@ def test_what_stays_open_without_consent(client, plain_user):
 
 
 def test_anonymous_visitors_are_not_affected(client, no_auto_consent):
-    assert client.get("/dashboard/").location.startswith("/auth/login")
+    assert client.get("/app/dashboard").location.startswith("/auth/login")
     assert client.get("/api/nutrition/day").status_code == 401
 
 
@@ -150,7 +150,7 @@ def test_anonymous_visitors_are_not_affected(client, no_auto_consent):
 def test_both_consents_and_the_age_are_required(client, plain_user, partial):
     _login(client)
 
-    _post(client, "/consent", data={**partial, "next": "/dashboard/"})
+    _post(client, "/consent", data={**partial, "next": "/app/dashboard"})
 
     db.session.refresh(plain_user)
     assert not has_current_consent(plain_user)
@@ -160,14 +160,14 @@ def test_both_consents_and_the_age_are_required(client, plain_user, partial):
 def test_consent_is_recorded_and_unlocks_the_app(client, plain_user):
     _login(client)
 
-    response = _post(client, "/consent", data={**BOTH, "next": "/dashboard/"})
+    response = _post(client, "/consent", data={**BOTH, "next": "/app/dashboard"})
 
-    assert response.status_code == 302 and response.location == "/dashboard/"
+    assert response.status_code == 302 and response.location == "/app/dashboard"
     db.session.refresh(plain_user)
     assert has_current_consent(plain_user)
     assert plain_user.consent_version == CONSENT_VERSION
     assert isinstance(plain_user.health_data_consent_at, datetime)
-    assert _get(client, "/dashboard/").status_code == 200
+    assert _get(client, "/app/dashboard").status_code == 200
     assert _get(client, "/api/nutrition/day").status_code == 200
 
 
@@ -272,7 +272,7 @@ def test_registration_records_consent(client, no_auto_consent, sent_codes):
     user = User.query.filter_by(email="newbie@example.com").one()
     assert has_current_consent(user)
     g.pop("_login_user", None)
-    assert client.get("/dashboard/").status_code == 200  # no second consent screen
+    assert client.get("/app/dashboard").status_code == 200  # no second consent screen
 
 
 def test_registration_session_without_consent_cannot_complete(client, no_auto_consent):
@@ -387,7 +387,7 @@ def test_consent_is_refused_when_the_profile_says_under_16(client, young_user):
     _login(client)
 
     page = _get(client, "/consent").get_data(as_text=True)
-    _post(client, "/consent", data={**BOTH, "next": "/dashboard/"})
+    _post(client, "/consent", data={**BOTH, "next": "/app/dashboard"})
     api = _post(client, "/api/consent", json={"privacy_consent": True, "health_consent": True, "age_confirmed": True})
 
     assert "менше 16" in page and 'name="health_consent"' not in page
@@ -396,7 +396,7 @@ def test_consent_is_refused_when_the_profile_says_under_16(client, young_user):
     assert not has_current_consent(young_user)
     # ...but their data stays theirs to take or delete.
     assert _get(client, "/privacy/my-data").status_code == 200
-    assert _get(client, "/profile/").status_code == 200
+    assert _get(client, "/app/settings").status_code == 200
 
 
 # --- No loops, and data stays reachable without consent ---------------------------
@@ -404,7 +404,8 @@ def test_consent_is_refused_when_the_profile_says_under_16(client, young_user):
 
 @pytest.mark.parametrize(
     "path",
-    ["/dashboard/", "/nutrition/", "/training/", "/recovery/", "/", "/consent", "/consent?next=/consent"],
+    ["/app/dashboard", "/app/nutrition", "/app/training", "/app/recovery", "/dashboard/", "/", "/consent",
+     "/consent?next=/consent"],
 )
 def test_no_redirect_loop_without_consent(client, plain_user, path):
     _login(client)
@@ -420,14 +421,14 @@ def test_no_redirect_loop_without_consent(client, plain_user, path):
 def test_declining_keeps_the_user_on_a_working_consent_page(client, plain_user):
     _login(client)
 
-    response = _post(client, "/consent", data={"next": "/dashboard/"}, follow_redirects=True)
+    response = _post(client, "/consent", data={"next": "/app/dashboard"}, follow_redirects=True)
 
     assert response.status_code == 200 and len(response.history) == 1
     text = response.get_data(as_text=True)
     assert "/privacy/my-data" in text and "Вийти" in text and "Видалити акаунт" in text
 
 
-def test_profile_page_and_account_deletion_work_without_consent(client, plain_user, monkeypatch):
+def test_settings_page_and_account_deletion_work_without_consent(client, plain_user, monkeypatch):
     sent = {}
     monkeypatch.setattr(
         "web.app.routes.profile.delete_account_request.send_email_code",
@@ -436,7 +437,9 @@ def test_profile_page_and_account_deletion_work_without_consent(client, plain_us
     user_id = plain_user.id
     _login(client)
 
-    assert _get(client, "/profile/").status_code == 200
+    assert _get(client, "/app/settings").status_code == 200
+    assert _get(client, "/profile/summary").status_code == 200
+    assert _get(client, "/app/profile").location.startswith("/consent?next=/app/profile")
     _post(client, "/profile/delete/request")
     _post(client, "/profile/delete/confirm", json={"code": sent["code"]})
     final = _post(client, "/profile/delete/final", json={"email": "plain@example.com", "password": PASSWORD})
@@ -603,9 +606,9 @@ def test_after_withdrawal_the_user_can_consent_again_or_leave(client, rich_user)
     _post(client, "/consent/withdraw", data={"confirm_erase": "on"})
 
     assert _get(client, "/privacy/my-data").status_code == 200
-    assert _get(client, "/profile/").status_code == 200
-    _post(client, "/consent", data={**BOTH, "next": "/dashboard/"})
-    assert _get(client, "/dashboard/").status_code == 200
+    assert _get(client, "/app/settings").status_code == 200
+    _post(client, "/consent", data={**BOTH, "next": "/app/dashboard"})
+    assert _get(client, "/app/dashboard").status_code == 200
     assert _get(client, "/api/nutrition/day").status_code == 200
 
 
