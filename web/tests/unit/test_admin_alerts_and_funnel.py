@@ -61,29 +61,45 @@ def _count(step):
 # --- Funnel ------------------------------------------------------------------------
 
 
+def _post(client, step, agent=BROWSER):
+    return client.post("/funnel", json={"step": step}, headers={"User-Agent": agent})
+
+
 def test_onboarding_step_is_counted(client):
-    assert client.post("/funnel", json={"step": "ob_goal"}).status_code == 204
-    assert client.post("/funnel", json={"step": "ob_goal"}).status_code == 204
+    assert _post(client, "ob_goal").status_code == 204
+    assert _post(client, "ob_goal").status_code == 204
     assert _count("ob_goal") == 2
 
 
-@pytest.mark.parametrize("body", [{"step": "landing"}, {"step": "ob_nope"}, {"step": 5}, {}, None])
+@pytest.mark.parametrize("body", [{"step": "ob_nope"}, {"step": 5}, {}, None])
 def test_unknown_step_is_rejected(client, body):
     assert client.post("/funnel", json=body).status_code == 400
     assert FunnelCount.query.count() == 0
 
 
-def test_signed_in_user_is_not_counted(client, user):
+@pytest.mark.parametrize("step", ["ob_goal", "landing"])
+def test_signed_in_user_is_not_counted(client, user, step):
     client.post("/auth/login", data={"email": "test@example.com", "password": "password123"})
     g.pop("_login_user", None)
-    assert client.post("/funnel", json={"step": "ob_goal"}).status_code == 204
-    assert _count("ob_goal") == 0
+    assert _post(client, step).status_code == 204
+    assert _count(step) == 0
 
 
-def test_landing_counts_people_not_robots(client):
-    client.get("/", headers={"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)"})
-    assert _count("landing") == 0
+@pytest.mark.parametrize("agent", ["Mozilla/5.0 (compatible; Googlebot/2.1)", "Google-Safety", ""])
+def test_robots_are_not_counted(client, agent):
+    assert _post(client, "ob_goal", agent).status_code == 204
+    assert _post(client, "landing", agent).status_code == 204
+    assert FunnelCount.query.count() == 0
+
+
+def test_opening_the_landing_counts_nothing(client):
     assert client.get("/", headers={"User-Agent": BROWSER}).status_code == 200
+    assert _count("landing") == 0
+
+
+def test_landing_visit_counts_once_per_half_hour(client):
+    for _ in range(3):
+        assert _post(client, "landing").status_code == 204
     assert _count("landing") == 1
 
 

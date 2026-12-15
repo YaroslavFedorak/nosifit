@@ -1,9 +1,10 @@
 """Where new visitors drop off before they sign up.
 
-Each step is a plain daily counter (models/ops.py: FunnelCount). The landing
-page counts itself on the server; the onboarding screens are counted by the
-browser, once per tab session, through POST /funnel. After sign-up the users
-and activity_events tables take over: registrations and first actions.
+Each step is a plain daily counter (models/ops.py: FunnelCount). The browser
+counts the landing and each onboarding screen through POST /funnel, and only
+once the visitor has tapped, scrolled or pressed a key: crawlers and link
+scanners render pages too but never touch them. After sign-up the users and
+activity_events tables take over: registrations and first actions.
 """
 
 import re
@@ -32,8 +33,8 @@ ONBOARDING = (
 )
 STEPS = {"landing": "Головна сторінка", **{f"ob_{key}": label for key, label in ONBOARDING}}
 
-# Crawlers and link previews open the landing too; they are not visitors.
-_ROBOT = re.compile(r"bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|headless", re.I)
+# Crawlers, link previews and link scanners ("Google-Safety") are not visitors.
+_ROBOT = re.compile(r"bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|headless|google", re.I)
 
 
 def is_robot(user_agent: str | None) -> bool:

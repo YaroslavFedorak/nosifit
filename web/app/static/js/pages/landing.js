@@ -37,6 +37,31 @@ function initDock(dock) {
         observer.observe(el);
     }
 }
+// The visit counts (POST /funnel) once the visitor taps, scrolls or presses a
+// key: crawlers and link scanners render the page too but never touch it. The
+// server counts one visit per address per half hour.
+function countVisitOnFirstTouch() {
+    const events = ["pointerdown", "keydown", "wheel"];
+    const touched = (event) => {
+        if (!event.isTrusted) {
+            return;
+        }
+        for (const name of events) {
+            window.removeEventListener(name, touched, true);
+        }
+        void fetch("/funnel", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ step: "landing" }),
+            keepalive: true,
+        }).catch(() => undefined);
+    };
+    for (const name of events) {
+        window.addEventListener(name, touched, { capture: true, passive: true });
+    }
+}
+countVisitOnFirstTouch();
 for (const week of document.querySelectorAll("[data-week]")) {
     initWeekSwitch(week);
 }
