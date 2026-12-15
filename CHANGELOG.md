@@ -7,6 +7,15 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.2] - 2026-12-15
+
+### Changed
+
+- A new version reaches the site as soon as its checks pass. The iOS app
+  is now built and tested on pull requests and by hand only, so a merge no
+  longer waits for a macOS machine that GitHub sometimes never gives, which
+  held back two releases.
+
 ## [0.13.1] - 2026-12-11
 
 ### Added
