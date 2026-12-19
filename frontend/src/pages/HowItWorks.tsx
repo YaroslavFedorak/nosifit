@@ -92,16 +92,13 @@ function Content() {
         <p className="mt-2 max-w-[60ch] text-ink-2">{t("hw.history.text")}</p>
       </section>
 
-      <div className="flex flex-wrap gap-2">
-        <a href="/demo" className={buttonClass({ variant: bootstrap.user ? "secondary" : "primary", size: "lg" })}>
-          {t("hw.cta.demo")}
-        </a>
-        {!bootstrap.user && (
+      {!bootstrap.user && (
+        <div className="flex flex-wrap gap-2">
           <Link to="/start" className={buttonClass({ size: "lg" })}>
             {t("hw.cta.signup")}
           </Link>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

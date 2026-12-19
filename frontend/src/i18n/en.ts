@@ -575,7 +575,6 @@ export const en = {
   "lp.nav.open": "Open Today",
   "lp.footer.label": "More about NosiFit",
   "lp.footer.how": "How it works",
-  "lp.footer.demo": "Demo",
   "lp.footer.privacy": "Privacy",
   "lp.footer.contact": "Contact",
   "lp.footer.rights": "© {year} NosiFit",
@@ -613,7 +612,6 @@ export const en = {
   "hw.model.note": "Levels and states are shown, not exact percentages. This is decision support, not a medical measurement.",
   "hw.history.title": "Your history in a calendar",
   "hw.history.text": "Every module has a calendar. Open any day to see what you logged on it.",
-  "hw.cta.demo": "Try the demo",
   "hw.cta.signup": "Create an account",
 
   // Onboarding (/app/start)

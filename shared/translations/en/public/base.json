@@ -3,15 +3,6 @@
     "title": "nosifit",
     "landingTitle": "NosiFit: a food and training plan in two minutes"
   },
-  "nav": {
-    "home": "Home",
-    "about": "About us",
-    "contact": "Contact",
-    "demo": "Demo",
-    "login": "Log in",
-    "register": "Register",
-    "dashboard": "Open dashboard"
-  },
   "landing": {
     "skip": "Skip to content",
     "description": "Answer a few questions and NosiFit works out your calories, protein, steps and workouts. Free, and the account is created with the plan already in it.",
@@ -29,7 +20,7 @@
       "lead": "A few questions, and NosiFit works out calories, protein, steps and workouts.",
       "start": "Build my plan",
       "open": "Open Today",
-      "demo": "See the demo",
+      "tour": "See how it works",
       "terms": "Free, no card. You create the account with the plan already made.",
       "pick": "Start here: what is your main goal?"
     },
@@ -194,7 +185,6 @@
       "account": "Account",
       "help": "Help",
       "how": "How it works",
-      "demo": "Demo",
       "about": "About",
       "contact": "Contact",
       "privacy": "Privacy",
@@ -243,98 +233,66 @@
     "instagramAction": "Open profile",
     "telegramAction": "Send a message"
   },
-  "common": {
-    "openNosiFit": "Open nosifit",
-    "createAccount": "Create an account",
-    "howItWorks": "How it works"
-  },
   "about": {
-    "title": "About nosifit",
-    "lead": "Record your workouts, track recovery and see how your metrics change over time.",
-    "problem": {
-      "title": "Training does not happen in isolation.",
-      "text": "A workout is one part of your day. Sleep, nutrition, water and habits can change how that workload feels. nosifit puts these records together so you can see the bigger picture without turning it into a game."
+    "title": "About NosiFit",
+    "lead": "NosiFit is a free diary for training, food, sleep and steps. A day takes a few taps to log, and the app shows how those days add up to a week.",
+    "why": {
+      "title": "Training is not the whole story",
+      "text": "After a bad night or a hungry day even a familiar workout feels harder. So NosiFit keeps training, food, sleep and steps in one place, where you can see what affects what."
     },
-    "flow": {
-      "title": "From records to context",
-      "text": "nosifit collects everyday data, compares it over time and turns it into a few practical signals.",
-      "data": "Records",
-      "analysis": "Analysis",
-      "metrics": "Metrics",
-      "recommendations": "Recommendations"
+    "modules": {
+      "title": "What you can log",
+      "text": "Six parts that work together. Use the ones you need.",
+      "items": {
+        "training": {
+          "title": "Training",
+          "text": "The gym and other sports: each sport you pick gets its own tab. Sets, reps and weight."
+        },
+        "nutrition": {
+          "title": "Nutrition",
+          "text": "Foods from the catalog or by barcode, calories, macros and a weekly calorie budget."
+        },
+        "recovery": {
+          "title": "Sleep",
+          "text": "When you went to bed and when you woke up. The calendar shows how your sleep changes week to week."
+        },
+        "steps": {
+          "title": "Steps",
+          "text": "A daily goal and charts by week, month, year or a range you choose."
+        },
+        "habits": {
+          "title": "Habits",
+          "text": "A short daily list; each item is ticked with one tap."
+        },
+        "telegram": {
+          "title": "Telegram",
+          "text": "The bot shows a Today card, logs food and sleep and reminds you to weigh in."
+        }
+      }
     },
-    "what": {
-      "title": "The basics, in one place",
-      "text": "The main areas nosifit brings together for a clearer view of your routine.",
-      "training": "Training",
-      "sleep": "Sleep",
-      "nutrition": "Nutrition",
-      "habits": "Habits"
+    "principles": {
+      "title": "How we build it",
+      "items": {
+        "free": {
+          "title": "Free",
+          "text": "No paid plans and no subscriptions."
+        },
+        "empty": {
+          "title": "Empty means not logged",
+          "text": "When there is no data you see an empty space, not a made-up zero."
+        },
+        "advice": {
+          "title": "A hint, not a diagnosis",
+          "text": "Advice is heuristic and informed by research. It helps you decide; it is not a medical opinion."
+        },
+        "data": {
+          "title": "Your data is yours",
+          "text": "Data is stored in the EU. You can download it or delete it with your account at any time."
+        }
+      }
     },
-    "score": {
-      "title": "Recovery Score",
-      "text": "Recovery Score combines selected recovery signals into one number. It is a quick reference, not a medical measure or a replacement for your own judgment.",
-      "noteTitle": "Keep the context",
-      "noteText": "A score is useful when you look at the records behind it."
-    },
-    "audience": {
-      "title": "Built for people who track their routine",
-      "text": "nosifit is for people who want a simple place to record training and recovery data.",
-      "training": "Regular training and workload tracking.",
-      "recovery": "Sleep and recovery tracking.",
-      "data": "A preference for seeing changes over time."
+    "close": {
+      "title": "Start with a plan: it takes a minute"
     }
-  },
-  "info": {
-    "title": "How nosifit works",
-    "lead": "A closer look at what you can record, how it is processed and where it appears in the app.",
-    "backToAbout": "About nosifit",
-    "actions": {
-      "title": "What you can track",
-      "lead": "nosifit focuses on a small set of records that are useful together.",
-      "trainingTitle": "Training",
-      "training": "Exercises, sets, repetitions and workload.",
-      "sleepTitle": "Sleep",
-      "sleep": "Sleep start and end times, including overnight sessions.",
-      "nutritionTitle": "Nutrition",
-      "nutrition": "Meals, calories and macronutrients.",
-      "waterTitle": "Water",
-      "water": "Daily water intake.",
-      "habitsTitle": "Habits",
-      "habits": "Regular actions that can affect recovery.",
-      "recommendationsTitle": "Recommendations",
-      "recommendations": "Short suggestions based on your recent records."
-    },
-    "dataFlow": {
-      "title": "How the data is used",
-      "lead": "The app turns individual records into a more useful overview.",
-      "data": "Records",
-      "dataText": "Training, sleep, nutrition, water and habits are stored as separate pieces of your routine.",
-      "analysis": "Analysis",
-      "analysisText": "Recent records are processed and compared with your previous data.",
-      "metrics": "Metrics",
-      "metricsText": "The dashboard presents Recovery Score and other useful indicators.",
-      "recommendations": "Recommendations",
-      "recommendationsText": "Suggestions use the available context rather than a single data point."
-    },
-    "sections": {
-      "title": "Main areas",
-      "lead": "Each section has a specific role in the overall picture.",
-      "dashboardTitle": "Dashboard",
-      "dashboard": "A quick overview of your current data.",
-      "trainingTitle": "Training",
-      "training": "Your training records and workload.",
-      "recoveryTitle": "Recovery",
-      "recovery": "Sleep, habits and recovery-related data.",
-      "nutritionTitle": "Nutrition",
-      "nutrition": "Meals, macros and water.",
-      "progressTitle": "Progress / Tracker",
-      "progress": "Changes in your records over time."
-    },
-    "purpose": {
-      "title": "The idea is simple",
-      "text": "nosifit is built to make your own data easier to read. Instead of keeping training and recovery records in separate places, you can view them together and decide what makes sense for your next day."
-    },
-    "aboutNosiFit": "About nosifit"
   }
 }

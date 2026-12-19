@@ -3,15 +3,6 @@
     "title": "nosifit",
     "landingTitle": "NosiFit: plan jedzenia i treningów w dwie minuty"
   },
-  "nav": {
-    "home": "Strona główna",
-    "about": "O nas",
-    "contact": "Kontakt",
-    "demo": "Demo",
-    "login": "Zaloguj się",
-    "register": "Rejestracja",
-    "dashboard": "Otwórz panel"
-  },
   "landing": {
     "skip": "Przejdź do treści",
     "description": "Odpowiadasz na kilka pytań, a NosiFit liczy kalorie, białko, kroki i treningi. Za darmo, a konto zakładasz z gotowym planem.",
@@ -29,7 +20,7 @@
       "lead": "Kilka pytań, a NosiFit liczy kalorie, białko, kroki i treningi.",
       "start": "Ułóż mój plan",
       "open": "Otwórz Dziś",
-      "demo": "Zobacz demo",
+      "tour": "Zobacz, jak to działa",
       "terms": "Za darmo, bez karty. Konto zakładasz, gdy plan jest już gotowy.",
       "pick": "Zacznij tutaj: jaki jest Twój główny cel?"
     },
@@ -194,7 +185,6 @@
       "account": "Konto",
       "help": "Pomoc",
       "how": "Jak to działa",
-      "demo": "Demo",
       "about": "O nas",
       "contact": "Kontakt",
       "privacy": "Prywatność",
@@ -243,98 +233,66 @@
     "instagramAction": "Otwórz profil",
     "telegramAction": "Napisz wiadomość"
   },
-  "common": {
-    "openNosiFit": "Otwórz nosifit",
-    "createAccount": "Utwórz konto",
-    "howItWorks": "Jak to działa"
-  },
   "about": {
-    "title": "O nosifit",
-    "lead": "Zapisuj treningi, śledź regenerację i obserwuj, jak zmieniają się Twoje wyniki.",
-    "problem": {
-      "title": "Trening nie odbywa się w próżni.",
-      "text": "Trening jest tylko częścią dnia. Sen, odżywianie, woda i nawyki mogą zmienić to, jak odczuwasz obciążenie. nosifit łączy te dane, aby pokazać szerszy obraz bez zamieniania go w grę."
+    "title": "O NosiFit",
+    "lead": "NosiFit to darmowy dziennik treningów, jedzenia, snu i kroków. Zapisanie dnia zajmuje kilka dotknięć, a aplikacja pokazuje, jak te dni składają się na tydzień.",
+    "why": {
+      "title": "Trening to nie wszystko",
+      "text": "Po złej nocy albo głodnym dniu nawet znajomy trening idzie ciężej. Dlatego NosiFit trzyma trening, jedzenie, sen i kroki w jednym miejscu: widać, co na co wpływa."
     },
-    "flow": {
-      "title": "Od zapisów do kontekstu",
-      "text": "nosifit zbiera codzienne dane, porównuje je w czasie i zamienia w kilka praktycznych wskaźników.",
-      "data": "Zapisy",
-      "analysis": "Analiza",
-      "metrics": "Wskaźniki",
-      "recommendations": "Rekomendacje"
+    "modules": {
+      "title": "Co możesz zapisywać",
+      "text": "Sześć części, które działają razem. Korzystaj z tych, których potrzebujesz.",
+      "items": {
+        "training": {
+          "title": "Trening",
+          "text": "Siłownia i inne sporty: każdy wybrany sport dostaje własną zakładkę. Serie, powtórzenia i ciężar."
+        },
+        "nutrition": {
+          "title": "Odżywianie",
+          "text": "Produkty z katalogu lub z kodu kreskowego, kalorie, makro i tygodniowy budżet kalorii."
+        },
+        "recovery": {
+          "title": "Sen",
+          "text": "Pora zaśnięcia i pobudki. Kalendarz pokazuje, jak sen zmienia się z tygodnia na tydzień."
+        },
+        "steps": {
+          "title": "Kroki",
+          "text": "Dzienny cel i wykresy za tydzień, miesiąc, rok lub własny okres."
+        },
+        "habits": {
+          "title": "Nawyki",
+          "text": "Krótka codzienna lista, każdy punkt odhaczasz jednym dotknięciem."
+        },
+        "telegram": {
+          "title": "Telegram",
+          "text": "Bot pokazuje kartę „Dziś”, zapisuje jedzenie i sen oraz przypomina o ważeniu."
+        }
+      }
     },
-    "what": {
-      "title": "Podstawy w jednym miejscu",
-      "text": "Najważniejsze obszary, które nosifit łączy dla lepszego obrazu Twojej rutyny.",
-      "training": "Trening",
-      "sleep": "Sen",
-      "nutrition": "Odżywianie",
-      "habits": "Nawyki"
+    "principles": {
+      "title": "Jak go tworzymy",
+      "items": {
+        "free": {
+          "title": "Za darmo",
+          "text": "Bez płatnych planów i subskrypcji."
+        },
+        "empty": {
+          "title": "Pusto znaczy niezapisane",
+          "text": "Gdy nie ma danych, widzisz puste miejsce, a nie wymyślone zero."
+        },
+        "advice": {
+          "title": "Podpowiedź, nie diagnoza",
+          "text": "Porady są heurystyczne i oparte na badaniach. Pomagają decydować, ale nie są opinią medyczną."
+        },
+        "data": {
+          "title": "Twoje dane należą do ciebie",
+          "text": "Dane są przechowywane w UE. W każdej chwili możesz je pobrać albo usunąć razem z kontem."
+        }
+      }
     },
-    "score": {
-      "title": "Recovery Score",
-      "text": "Recovery Score łączy wybrane sygnały regeneracji w jedną liczbę. To szybki punkt odniesienia, a nie miara medyczna ani zastępstwo własnej oceny.",
-      "noteTitle": "Patrz na kontekst",
-      "noteText": "Wskaźnik jest najbardziej użyteczny razem z danymi, które za nim stoją."
-    },
-    "audience": {
-      "title": "Dla osób, które śledzą swoją rutynę",
-      "text": "nosifit jest dla osób, które chcą w prosty sposób zapisywać dane o treningu i regeneracji.",
-      "training": "Regularny trening i śledzenie obciążenia.",
-      "recovery": "Śledzenie snu i regeneracji.",
-      "data": "Chęć obserwowania zmian w czasie."
+    "close": {
+      "title": "Zacznij od planu: to zajmie minutę"
     }
-  },
-  "info": {
-    "title": "Jak działa nosifit",
-    "lead": "Bliżej o tym, co możesz zapisywać, jak dane są przetwarzane i gdzie pojawiają się w aplikacji.",
-    "backToAbout": "O nosifit",
-    "actions": {
-      "title": "Co możesz śledzić",
-      "lead": "nosifit skupia się na niewielkim zestawie danych, które mają sens razem.",
-      "trainingTitle": "Trening",
-      "training": "Ćwiczenia, serie, powtórzenia i obciążenie.",
-      "sleepTitle": "Sen",
-      "sleep": "Godziny rozpoczęcia i zakończenia snu, także przez północ.",
-      "nutritionTitle": "Odżywianie",
-      "nutrition": "Posiłki, kalorie i makroskładniki.",
-      "waterTitle": "Woda",
-      "water": "Dzienne spożycie wody.",
-      "habitsTitle": "Nawyki",
-      "habits": "Regularne działania, które mogą wpływać na regenerację.",
-      "recommendationsTitle": "Rekomendacje",
-      "recommendations": "Krótkie sugestie na podstawie ostatnich danych."
-    },
-    "dataFlow": {
-      "title": "Jak wykorzystywane są dane",
-      "lead": "Aplikacja zamienia pojedyncze zapisy w bardziej użyteczny obraz.",
-      "data": "Zapisy",
-      "dataText": "Trening, sen, odżywianie, woda i nawyki są przechowywane jako osobne elementy Twojej rutyny.",
-      "analysis": "Analiza",
-      "analysisText": "Najnowsze dane są przetwarzane i porównywane z wcześniejszymi zapisami.",
-      "metrics": "Wskaźniki",
-      "metricsText": "Dashboard pokazuje Recovery Score i inne przydatne wskaźniki.",
-      "recommendations": "Rekomendacje",
-      "recommendationsText": "Sugestie uwzględniają dostępny kontekst, a nie pojedynczy pomiar."
-    },
-    "sections": {
-      "title": "Główne obszary",
-      "lead": "Każda sekcja ma konkretną rolę w całościowym obrazie.",
-      "dashboardTitle": "Dashboard",
-      "dashboard": "Szybki przegląd bieżących danych.",
-      "trainingTitle": "Trening",
-      "training": "Zapisy treningów i obciążenie.",
-      "recoveryTitle": "Regeneracja",
-      "recovery": "Sen, nawyki i dane związane z regeneracją.",
-      "nutritionTitle": "Odżywianie",
-      "nutrition": "Posiłki, makroskładniki i woda.",
-      "progressTitle": "Postęp / Tracker",
-      "progress": "Zmiany w danych w czasie."
-    },
-    "purpose": {
-      "title": "Pomysł jest prosty",
-      "text": "nosifit ma ułatwić odczytywanie własnych danych. Zamiast trzymać trening i regenerację w osobnych miejscach, możesz zobaczyć je razem i zdecydować, co ma sens na kolejny dzień."
-    },
-    "aboutNosiFit": "O nosifit"
   }
 }

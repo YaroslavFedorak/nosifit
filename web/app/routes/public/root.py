@@ -23,7 +23,10 @@ def _landing_url():
             return url_for("root.landing", **{HOME_PARAM: 1})
         return url_for("root.landing")
 
-    return {"landing_url": landing_url}
+    def public_copy():
+        return load_translation(getattr(g, "locale", DEFAULT_LOCALE), "public")
+
+    return {"landing_url": landing_url, "public_copy": public_copy, "current_year": date.today().year}
 
 
 @root_bp.route("/")
@@ -83,8 +86,6 @@ def robots():
 SITEMAP_ENDPOINTS = (
     "root.landing",
     "public.about",
-    "public.pricing",
-    "public.demo",
     "public.contact",
     "legal.privacy",
 )

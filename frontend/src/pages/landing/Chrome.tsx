@@ -45,9 +45,6 @@ export function LandingFooter() {
           <Link to="/how-it-works" className={FOOTER_LINK}>
             {t("lp.footer.how")}
           </Link>
-          <a href="/demo" className={FOOTER_LINK}>
-            {t("lp.footer.demo")}
-          </a>
           <a href="/privacy" className={FOOTER_LINK}>
             {t("lp.footer.privacy")}
           </a>
