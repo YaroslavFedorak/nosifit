@@ -591,7 +591,6 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "lp.nav.open": "Otwórz „Dziś”",
   "lp.footer.label": "Więcej o NosiFit",
   "lp.footer.how": "Jak to działa",
-  "lp.footer.demo": "Demo",
   "lp.footer.privacy": "Prywatność",
   "lp.footer.contact": "Kontakt",
   "lp.footer.rights": "© {year} NosiFit",
@@ -629,7 +628,6 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "hw.model.note": "Pokazujemy poziomy i stany, a nie dokładne procenty. To wsparcie decyzji, a nie pomiar medyczny.",
   "hw.history.title": "Twoja historia w kalendarzu",
   "hw.history.text": "Każdy moduł ma kalendarz. Otwórz dowolny dzień, aby zobaczyć, co wtedy zapisałeś.",
-  "hw.cta.demo": "Wypróbuj demo",
   "hw.cta.signup": "Utwórz konto",
 
   // Onboarding (/app/start)

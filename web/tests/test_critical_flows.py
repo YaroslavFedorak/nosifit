@@ -48,7 +48,8 @@ OLD_PAGES = {
     "/premium": "/app/dashboard",
 }
 
-PUBLIC_PAGES = ["/", "/about", "/pricing", "/contact", "/demo", "/info", "/auth/login", "/auth/register"]
+PUBLIC_PAGES = ["/", "/about", "/contact", "/privacy", "/auth/login", "/auth/register"]
+RETIRED_PAGES = {"/pricing": "/", "/demo": "/#tour", "/info": "/app/how-it-works"}
 
 
 @pytest.fixture
@@ -82,6 +83,13 @@ def dashboard_today(client):
 @pytest.mark.parametrize("path", PUBLIC_PAGES)
 def test_public_pages_render(client, path):
     assert client.get(path).status_code == 200
+
+
+@pytest.mark.parametrize("path, target", RETIRED_PAGES.items())
+def test_retired_public_pages_redirect(client, path, target):
+    response = client.get(path)
+    assert response.status_code == 301
+    assert response.headers["Location"].endswith(target)
 
 
 @pytest.mark.parametrize("path", APP_PAGES)

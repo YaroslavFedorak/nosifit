@@ -7,6 +7,30 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.0] - 2026-12-19
+
+### Changed
+
+- The About, Contact and privacy pages now look like the home page: the same
+  backdrop, floating menu, buttons and footer instead of the old coloured glow.
+  About is rewritten to describe the app as it is now (training and other
+  sports, nutrition, sleep, steps, habits, the Telegram bot) and how it is
+  made, in all four languages.
+- The home page's second button now scrolls to the tour of the app.
+
+### Fixed
+
+- On tablet widths the menu button no longer sits next to the logo; it goes
+  to the right edge.
+
+### Removed
+
+- The demo page, which still showed the old dashboard with figures the app
+  no longer has: `/demo` opens the tour on the home page.
+- The old "How it works" page: `/info` opens the one inside the app.
+- The empty pricing page: `/pricing` opens the home page. NosiFit has no paid
+  plan.
+
 ## [0.13.4] - 2026-12-19
 
 ### Security

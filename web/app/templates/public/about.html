@@ -1,105 +1,68 @@
 {% extends "public/base_public.html" %}
+{% set A = public_copy().about %}
+{% set module_tones = [("training", "training"), ("nutrition", "nutrition"), ("recovery", "recovery"), ("steps", "water"), ("habits", "recovery"), ("telegram", "water")] %}
 
-{% block title %}{{ public_t("about.title") }} — nosifit{% endblock %}
-
-{% block styles %}
-<link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='css/pages/about.css') }}"
-/>
-{% endblock %}
+{% block title %}{{ A.title }} — NosiFit{% endblock %}
 
 {% block body %}
-<main class="about-root">
-  <header class="about-hero">
-    <div class="about-hero-left">
-      <h1 class="about-title">nosifit</h1>
-      <p class="about-lead">{{ public_t("about.lead") }}</p>
+<section class="container page-head" aria-labelledby="about-title">
+  <h1 id="about-title">{{ A.title }}</h1>
+  <p class="lead">{{ A.lead }}</p>
+  <div class="actions">
+    {% if signed_in %}
+    <a href="{{ open_url }}" class="btn btn-primary">{{ L.hero.open }}</a>
+    {% else %}
+    <a href="{{ start_url }}" class="btn btn-primary">{{ L.hero.start }}</a>
+    {% endif %}
+    <a href="{{ how_url }}" class="btn btn-quiet">{{ L.footer.how }}</a>
+  </div>
+</section>
 
-      <div class="about-cta">
-        {% if current_user.is_authenticated %}
-        <a class="about-btn about-btn-primary" href="{{ url_for('spa_pages.shell', page='dashboard') }}">
-          {{ public_t("common.openNosiFit") }}
-        </a>
-        {% else %}
-        <a class="about-btn about-btn-primary" href="{{ url_for('auth.register') }}">
-          {{ public_t("common.createAccount") }}
-        </a>
-        {% endif %}
+<section class="container band" aria-labelledby="about-why">
+  <div class="band-head">
+    <h2 id="about-why">{{ A.why.title }}</h2>
+    <p>{{ A.why.text }}</p>
+  </div>
+</section>
 
-        <a
-          class="about-btn about-btn-secondary"
-          href="{{ url_for('info.info_page') }}"
-        >
-          {{ public_t("common.howItWorks") }}
-        </a>
-      </div>
-    </div>
+<section class="container band" aria-labelledby="about-modules">
+  <div class="band-head">
+    <h2 id="about-modules">{{ A.modules.title }}</h2>
+    <p>{{ A.modules.text }}</p>
+  </div>
+  <ul class="tiles">
+    {% for key, tone in module_tones %}
+    {% set item = A.modules["items"][key] %}
+    <li class="tile" data-tone="{{ tone }}">
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.text }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
 
-  </header>
+<section class="container band" aria-labelledby="about-principles">
+  <div class="band-head">
+    <h2 id="about-principles">{{ A.principles.title }}</h2>
+  </div>
+  <ol class="rows">
+    {% for key in ["free", "empty", "advice", "data"] %}
+    {% set item = A.principles["items"][key] %}
+    <li>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.text }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
 
-  <section class="about-section about-problem">
-    <h2>{{ public_t("about.problem.title") }}</h2>
-    <p>{{ public_t("about.problem.text") }}</p>
-  </section>
-
-  <section class="about-section about-flow">
-    <h2>{{ public_t("about.flow.title") }}</h2>
-    <p>{{ public_t("about.flow.text") }}</p>
-    <div class="about-flow-row">
-      <div class="about-step">{{ public_t("about.flow.data") }} →</div>
-      <div class="about-step">{{ public_t("about.flow.analysis") }} →</div>
-      <div class="about-step">{{ public_t("about.flow.metrics") }} →</div>
-      <div class="about-step">{{ public_t("about.flow.recommendations") }}</div>
-    </div>
-  </section>
-
-  <section class="about-section about-what">
-    <h2>{{ public_t("about.what.title") }}</h2>
-    <p>{{ public_t("about.what.text") }}</p>
-    <div class="about-grid">
-      <div class="about-chip">{{ public_t("about.what.training") }}</div>
-      <div class="about-chip">{{ public_t("about.what.sleep") }}</div>
-      <div class="about-chip">{{ public_t("about.what.nutrition") }}</div>
-      <div class="about-chip">{{ public_t("about.what.habits") }}</div>
-    </div>
-  </section>
-
-  <section class="about-section about-score">
-    <h2>{{ public_t("about.score.title") }}</h2>
-    <p>{{ public_t("about.score.text") }}</p>
-    <h3>{{ public_t("about.score.noteTitle") }}</h3>
-    <p>{{ public_t("about.score.noteText") }}</p>
-  </section>
-
-  <section class="about-section about-audience">
-    <h2>{{ public_t("about.audience.title") }}</h2>
-    <p>{{ public_t("about.audience.text") }}</p>
-    <ul class="about-list">
-      <li>{{ public_t("about.audience.training") }}</li>
-      <li>{{ public_t("about.audience.recovery") }}</li>
-      <li>{{ public_t("about.audience.data") }}</li>
-    </ul>
-  </section>
-
-  <footer class="about-footer">
-    <div class="about-cta">
-      {% if current_user.is_authenticated %}
-      <a class="about-btn about-btn-primary" href="{{ url_for('spa_pages.shell', page='dashboard') }}">
-        {{ public_t("common.openNosiFit") }}
-      </a>
-      {% else %}
-      <a class="about-btn about-btn-primary" href="{{ url_for('auth.register') }}">
-        {{ public_t("common.createAccount") }}
-      </a>
-      {% endif %}
-      <a
-        class="about-btn about-btn-secondary"
-        href="{{ url_for('info.info_page') }}"
-      >
-        {{ public_t("common.howItWorks") }}
-      </a>
-    </div>
-  </footer>
-</main>
+{% if not signed_in %}
+<section class="container close-band" aria-labelledby="about-close">
+  <h2 id="about-close">{{ A.close.title }}</h2>
+  <div class="actions">
+    <a href="{{ start_url }}" class="btn btn-primary">{{ L.hero.start }}</a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-quiet">{{ L.nav.login }}</a>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

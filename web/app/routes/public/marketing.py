@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, redirect, render_template, url_for
 
 public_bp = Blueprint("public", __name__)
 
@@ -13,11 +13,12 @@ def contact():
     return render_template("public/contact.html")
 
 
+# Retired pages: the landing is the tour of the app and NosiFit has no paid plan.
 @public_bp.route("/pricing")
 def pricing():
-    return render_template("public/pricing.html")
+    return redirect(url_for("root.landing"), code=301)
 
 
 @public_bp.route("/demo")
 def demo():
-    return render_template("public/demo.html")
+    return redirect(url_for("root.landing", _anchor="tour"), code=301)

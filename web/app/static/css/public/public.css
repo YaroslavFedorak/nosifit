@@ -1,0 +1,95 @@
+/* About, contact and the legal pages: the landing's tokens and chrome
+   (backdrop, floating nav, footer) around plain content columns. */
+@import url("../landing/tokens.css");
+@import url("../landing/base.css");
+@import url("../landing/chrome.css");
+
+.page-head { padding-block: var(--space-3xl) var(--space-2xl); }
+.page-head h1 { max-width: 18ch; }
+.page-head .lead { margin-top: var(--space-lg); }
+.page-head .actions { margin-top: var(--space-xl); }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+.band { padding-block: var(--space-2xl); border-top: 1px solid var(--color-rule); }
+.band-head { display: grid; gap: var(--space-sm); margin-bottom: var(--space-xl); }
+.band-head h2 { font-size: var(--text-2xl); max-width: 24ch; }
+.band-head p { color: var(--color-ink-2); max-width: 60ch; }
+
+/* Modules as tiles, each with its own hue on a thin top rule. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-rule);
+  border-top: 2px solid var(--tone, var(--color-edge));
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+.tile h3 { font-size: var(--text-lg); }
+.tile p { color: var(--color-ink-2); font-size: var(--text-sm); }
+
+/* Principles as numbered rows. */
+.rows { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: row; }
+.rows li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: var(--space-xs) var(--space-md);
+  padding-block: var(--space-lg);
+  border-top: 1px solid var(--color-rule);
+  counter-increment: row;
+}
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows li::before {
+  content: counter(row, decimal-leading-zero);
+  grid-row: span 2;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9;
+}
+.rows h3 { font-size: var(--text-lg); }
+.rows p { color: var(--color-ink-2); max-width: 60ch; }
+
+.close-band { padding-block: var(--space-2xl) var(--space-3xl); border-top: 1px solid var(--color-rule); }
+.close-band h2 { font-size: var(--text-2xl); }
+.close-band .actions { margin-top: var(--space-lg); }
+
+/* Contact: one card per channel, the whole card is the link. */
+.channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); padding-bottom: var(--space-3xl); }
+.channel {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  text-decoration: none;
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.channel strong { font-size: var(--text-lg); font-weight: 600; overflow-wrap: anywhere; }
+.channel .go { margin-top: var(--space-sm); color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 500; }
+@media (hover: hover) {
+  .channel:hover { background: var(--color-paper-3); border-color: var(--color-edge); }
+}
+
+.bar-links a[aria-current="page"] { color: var(--color-ink); background: var(--color-paper-3); }
+
+@media (max-width: 60rem) {
+  .tiles, .channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-head { padding-block: var(--space-2xl) var(--space-xl); }
+}
+
+@media (max-width: 40rem) {
+  .tiles, .channels { grid-template-columns: minmax(0, 1fr); }
+  .actions .btn { flex: 1 1 100%; }
+}
