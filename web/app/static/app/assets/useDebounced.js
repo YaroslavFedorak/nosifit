@@ -1,1 +1,1 @@
-import{et as e,nt as t}from"./brand.js";var n=t(e(),1);function r(e,t=250){let[r,i]=(0,n.useState)(e);return(0,n.useEffect)(()=>{let n=window.setTimeout(()=>i(e),t);return()=>window.clearTimeout(n)},[e,t]),r}export{r as t};
+import{cr as e,lr as t}from"./app.js";var n=t(e(),1);function r(e,t=250){let[r,i]=n.useState(e);return n.useEffect(()=>{let n=window.setTimeout(()=>i(e),t);return()=>window.clearTimeout(n)},[e,t]),r}export{r as t};

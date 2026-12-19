@@ -7,6 +7,26 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.4] - 2026-12-19
+
+### Security
+
+- The build tool for the app interface (Vite) is updated to 8.4.4, which
+  closes a critical advisory about its development server. The live site
+  never runs that server, so it was not exposed; the interface is rebuilt
+  and works as before.
+
+## [0.13.3] - 2026-12-15
+
+### Fixed
+
+- The sign-up funnel on the admin page counts people, not robots. A visit to
+  the home page or an onboarding screen now counts once the visitor taps,
+  scrolls or presses a key; link scanners and crawlers that open a page and
+  never touch it were counted as visitors, which made it look as if every
+  visitor left the onboarding at the same question. Google's link scanner
+  is no longer taken for a person either.
+
 ## [0.13.2] - 2026-12-15
 
 ### Changed

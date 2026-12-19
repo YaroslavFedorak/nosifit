@@ -1,7 +1,7 @@
 {
   "name": "nosifit-frontend",
   "private": true,
-  "version": "0.13.2",
+  "version": "0.13.4",
   "description": "NosiFit mobile-first interface (React, Tailwind CSS, Lucide). Built into web/app/static/app and served by Flask under /app.",
   "type": "module",
   "scripts": {
@@ -24,6 +24,6 @@
     "@vitejs/plugin-react": "6.1.2",
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2",
-    "vite": "8.3.4"
+    "vite": "^8.4.4"
   }
 }
