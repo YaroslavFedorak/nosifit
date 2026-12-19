@@ -7,6 +7,15 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.4] - 2026-12-19
+
+### Security
+
+- The build tool for the app interface (Vite) is updated to 8.4.4, which
+  closes a critical advisory about its development server. The live site
+  never runs that server, so it was not exposed; the interface is rebuilt
+  and works as before.
+
 ## [0.13.3] - 2026-12-15
 
 ### Fixed
