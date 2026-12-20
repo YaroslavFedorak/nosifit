@@ -1,5 +1,6 @@
 import { Check, Plus, Settings2, Trash2, Wand2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { useCompletePlanDay, useDeletePlan, useGeneratePlan, useSavePlan } from "../../api/mutations";
 import { usePlanWeek, usePlans } from "../../api/queries";
 import { WEEKDAYS, type ExerciseOption, type Plan, type PlanDraft, type PlanEntry, type PlanWeekDay, type Weekday } from "../../api/types";
@@ -193,6 +194,9 @@ function GenerateSheet({ onClose }: { onClose: () => void }) {
         )
       }
     >
+      {draft?.injuries && draft.injuries.length > 0 && (
+        <p className="mb-3 text-sm text-muted">{t("plan.spares", { areas: draft.injuries.map((area) => t(`injury.${area}`).toLowerCase()).join(", ") })}</p>
+      )}
       {draft ? (
         filled.length === 0 ? (
           <Empty title={t("plan.generatedEmpty")} />
@@ -210,6 +214,11 @@ function GenerateSheet({ onClose }: { onClose: () => void }) {
         <div className="space-y-3">
           <p className="text-ink-2">{t("plan.generateText")}</p>
           <Chips wrap label={t("plan.daysPerWeek")} options={options} value={days} onChange={setDays} />
+          <p className="text-sm text-muted">
+            <Link to="/profile" className="underline underline-offset-2 hover:text-ink">
+              {t("plan.setupHint")}
+            </Link>
+          </p>
         </div>
       )}
     </Sheet>

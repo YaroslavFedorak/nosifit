@@ -18,6 +18,7 @@ from backend.app.training.exercises.prescription import default_entry
 
 from . import parameters as P
 from .context import TrainingContext
+from .injuries import strains
 from .numeric import clamp, round_half_up
 from .priority import MusclePlan, availability
 from .records import ExerciseInfo
@@ -55,6 +56,8 @@ def is_suitable(exercise: ExerciseInfo, context: TrainingContext) -> bool:
         required = set(exercise.equipment) - {"bodyweight"}
         if not required <= context.available_equipment:
             return False
+    if context.injuries and strains(exercise, context.injuries):
+        return False
     return True
 
 

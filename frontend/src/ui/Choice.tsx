@@ -121,6 +121,42 @@ export function Chips<T extends string>({
   );
 }
 
+/** Several of many: chips that toggle on their own, each a pressed or unpressed button. */
+export function MultiChips<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: Option<T>[];
+  value: readonly T[];
+  onChange: (next: T[]) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const selected = value.includes(option.id);
+        return (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(selected ? value.filter((id) => id !== option.id) : [...value, option.id])}
+            className={cn(
+              "press relative inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border px-3 text-sm font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
+              selected ? "border-tone-soft bg-tone-soft text-ink" : "border-rule text-ink-2 hover:bg-paper-3 hover:text-ink",
+            )}
+          >
+            {selected && <Check size={14} strokeWidth={3} aria-hidden="true" />}
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** On or off, applied at once. A checkbox underneath, so the platform handles the keyboard. */
 export function Switch({
   checked,

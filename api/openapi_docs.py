@@ -284,6 +284,12 @@ SCHEMAS = {
         updated_at=nullable(STR),
     ),
     "Injury": obj(["id", "name"], id=INT, name=STR, description=nullable(STR)),
+    "TrainingSetup": obj(
+        ["equipment", "injuries", "options"],
+        equipment=arr(STR),
+        injuries=arr(STR),
+        options=obj(["equipment", "injuries"], equipment=arr(STR), injuries=arr(STR)),
+    ),
     "RecoveryHabit": obj(
         ["id", "slug", "name", "points", "premium_only"],
         id=INT,
@@ -474,6 +480,16 @@ OPERATIONS = {
         "summary": "An unsaved recommended weekly plan built by the training model's rules (no AI).",
         "request": obj([], training_days=arr(STR), days=ANY_OBJECT),
         "response": ANY_OBJECT,
+        "errors": [400],
+    },
+    "training_api.training_setup": {
+        "summary": "The equipment the user owns, the body areas to spare, and the options for both.",
+        "response": ref("TrainingSetup"),
+    },
+    "training_api.save_training_setup": {
+        "summary": "Replace the owned equipment and the body areas a generated plan spares.",
+        "request": obj([], equipment=arr(STR), injuries=arr(STR)),
+        "response": ref("TrainingSetup"),
         "errors": [400],
     },
     "training_api.plan_week": {

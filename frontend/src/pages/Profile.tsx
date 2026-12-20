@@ -1,9 +1,10 @@
 import { BookOpen, LogOut, Settings } from "lucide-react";
 import { useState } from "react";
-import { useAccount, useDiaryDay } from "../api/queries";
+import { useAccount, useDiaryDay, useTrainingSetup } from "../api/queries";
 import { Page } from "../app/Page";
 import { Avatar } from "../app/Sidebar";
 import { ProfileSheet } from "../features/account/ProfileSheet";
+import { TrainingSetupSheet, useEquipmentName } from "../features/account/TrainingSetupSheet";
 import { useT } from "../i18n";
 import { useServerText } from "../i18n/server";
 import { dateText, num, parseDay } from "../lib/format";
@@ -16,7 +17,10 @@ export default function Profile() {
   const text = useServerText();
   const account = useAccount();
   const diary = useDiaryDay();
+  const setup = useTrainingSetup();
+  const equipmentName = useEquipmentName();
   const [editing, setEditing] = useState(false);
+  const [editingSetup, setEditingSetup] = useState(false);
 
   const data = account.data;
   const profile = data?.profile;
@@ -87,6 +91,29 @@ export default function Profile() {
                 </Panel>
               )}
             </Section>
+
+            {setup.data && (
+              <Section
+                title={t("profile.training")}
+                note={t("profile.trainingNote")}
+                action={<Button onClick={() => setEditingSetup(true)}>{t("common.edit")}</Button>}
+              >
+                <Panel className="py-1.5">
+                  <Facts
+                    items={[
+                      {
+                        label: t("profile.equipment"),
+                        value: setup.data.equipment.length ? setup.data.equipment.map(equipmentName).join(", ") : t("profile.equipmentNone"),
+                      },
+                      {
+                        label: t("profile.injuries"),
+                        value: setup.data.injuries.length ? setup.data.injuries.map((area) => t(`injury.${area}`)).join(", ") : t("profile.injuriesNone"),
+                      },
+                    ]}
+                  />
+                </Panel>
+              </Section>
+            )}
           </div>
 
           <div className="space-y-8 desk:col-span-5">
@@ -116,6 +143,7 @@ export default function Profile() {
       )}
 
       {editing && data && <ProfileSheet account={data} onClose={() => setEditing(false)} />}
+      {editingSetup && setup.data && <TrainingSetupSheet setup={setup.data} onClose={() => setEditingSetup(false)} />}
     </Page>
   );
 }

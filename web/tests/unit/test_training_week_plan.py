@@ -1,8 +1,8 @@
-"""Weekly training plan: manual editing, completion, Premium generation.
+"""Weekly training plan: manual editing, completion, generation.
 
 The builder tests need no database: they feed the real exercise catalog to the
-pure planner. The API tests cover ownership, validation, completion history
-and the backend Premium check.
+pure planner. The API tests cover ownership, validation, completion history,
+and the equipment and injuries generation reads.
 """
 
 import datetime as dt
@@ -17,6 +17,7 @@ from backend.app.models.user import User
 from backend.app.models.user_injury import UserInjury
 from backend.app.services.training import plan_builder, plan_days, plan_service
 from backend.app.utils import clock
+from backend.app.services.training.model import injuries
 from backend.app.services.training.model.context import TrainingContext
 from backend.app.services.training.model.records import ExerciseInfo
 from backend.app.training.exercises.catalog import load_exercise_catalog
@@ -393,7 +394,7 @@ def test_generation_returns_an_editable_unsaved_draft(signed_in, library):
     assert draft["rest_days"] == ["mon", "wed", "fri", "sun"]
     assert draft["days"]["thu"]["equipment"] == ["bench", "dumbbells"]
     assert draft["days"]["sat"]["equipment"] == ["bar"]  # the barbell is not for the park
-    assert draft["explanation"]["tue"]["label"] and draft["injuries_considered"] is False
+    assert draft["explanation"]["tue"]["label"] and draft["injuries"] == []
     for key in ("thu", "sat"):
         allowed = set(draft["days"][key]["equipment"]) | {"bodyweight"}
         for item in draft["days"][key]["exercises"]:
@@ -420,19 +421,113 @@ def test_generation_refuses_a_number_of_days_outside_the_week(signed_in, library
     assert signed_in.post("/api/training/plans/generate", json={"training_days": count}).status_code == 400
 
 
-def test_generation_rejects_bad_input_and_says_when_injuries_are_not_considered(signed_in, library, user):
+def test_generation_rejects_bad_input(signed_in, library):
     assert signed_in.post("/api/training/plans/generate", json={"training_days": ["mon", "xyz"]}).status_code == 400
     assert signed_in.post("/api/training/plans/generate", json={"training_days": list(plan_days.WEEKDAYS)}).status_code == 400
     assert signed_in.post("/api/training/plans/generate", json={"days": {"mon": "gym"}}).status_code == 400
 
+
+def _gym_draft(client):
+    days = {key: {"location": "gym"} for key in ("mon", "wed", "fri", "sat")}
+    return client.post("/api/training/plans/generate", json={"training_days": list(days), "days": days}).get_json()
+
+
+def _planned(draft):
+    return {item["exercise"]["id"] for day in draft["days"].values() for item in day["exercises"]}
+
+
+def _strains_knee(exercise_id):
+    return injuries.strains(ExerciseInfo.from_mapping(Exercise.query.get(exercise_id).to_dict()), ["knee"])
+
+
+def test_a_sore_knee_keeps_knee_work_out_of_the_plan(signed_in, library):
+    assert any(_strains_knee(i) for i in _planned(_gym_draft(signed_in)))
+
+    assert signed_in.put("/api/training/setup", json={"equipment": [], "injuries": ["knee"]}).status_code == 200
+    draft = _gym_draft(signed_in)
+
+    assert draft["injuries"] == ["knee"]
+    planned = _planned(draft)
+    assert planned
+    for exercise_id in planned:
+        exercise = Exercise.query.get(exercise_id)
+        assert not _strains_knee(exercise_id), exercise.slug
+        assert exercise.movement_pattern not in ("squat", "lunge", "jump", "locomotion"), exercise.slug
+        assert "quads" not in exercise.muscles_primary, exercise.slug
+
+
+@pytest.mark.parametrize(
+    ("slug", "area", "spared"),
+    [
+        ("squat", "knee", True),
+        ("box-jump", "ankle", True),
+        ("overhead-press", "shoulder", True),
+        ("lat-pulldown", "shoulder", True),
+        ("barbell-row", "lower_back", True),
+        ("leg-press", "lower_back", True),
+        ("glute-bridge-hold", "knee", False),
+        ("bicep-curl", "knee", False),
+        ("leg-curl", "elbow", False),
+        ("seated-row", "lower_back", False),
+        ("cat-cow", "lower_back", False),
+    ],
+)
+def test_injury_rules_on_the_catalog(catalog, slug, area, spared):
+    assert injuries.strains(catalog[slug], [area]) is spared
+
+
+def test_a_legacy_free_text_injury_named_after_an_area_counts(signed_in, library, user):
     knee = Injury(name="Knee")
     db.session.add(knee)
     db.session.commit()
     db.session.add(UserInjury(user_id=user.id, injury_id=knee.id))
     db.session.commit()
 
-    notes = signed_in.post("/api/training/plans/generate", json={}).get_json()["notes"]
-    assert {"code": "injuries_not_considered"} in notes
+    assert _gym_draft(signed_in)["injuries"] == ["knee"]
+    assert signed_in.get("/api/training/setup").get_json()["injuries"] == ["knee"]
+
+
+def test_setup_saves_equipment_and_injuries_and_home_days_use_them(signed_in, library):
+    empty = signed_in.get("/api/training/setup").get_json()
+    assert empty["equipment"] == [] and empty["injuries"] == []
+    assert "dumbbells" in empty["options"]["equipment"] and "bodyweight" not in empty["options"]["equipment"]
+    assert empty["options"]["injuries"][0] == "neck"
+
+    saved = signed_in.put("/api/training/setup", json={"equipment": ["dumbbells", "bench", "dumbbells"], "injuries": ["wrist", "neck"]})
+    assert saved.status_code == 200
+    assert saved.get_json()["equipment"] == ["bench", "dumbbells"]
+    assert saved.get_json()["injuries"] == ["neck", "wrist"]
+
+    days = {"tue": {"location": "home"}, "thu": {"location": "home"}}
+    draft = signed_in.post("/api/training/plans/generate", json={"training_days": list(days), "days": days}).get_json()
+    for exercise_id in _planned(draft):
+        assert set(Exercise.query.get(exercise_id).equipment) <= {"bodyweight", "bench", "dumbbells"}
+
+    cleared = signed_in.put("/api/training/setup", json={"equipment": [], "injuries": []}).get_json()
+    assert cleared["equipment"] == [] and cleared["injuries"] == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"equipment": ["spaceship"]},
+        {"equipment": "dumbbells"},
+        {"injuries": ["heart"]},
+        {"injuries": [1]},
+        {"injuries": "knee"},
+    ],
+)
+def test_setup_refuses_unknown_values_and_changes_nothing(signed_in, library, body):
+    signed_in.put("/api/training/setup", json={"equipment": ["band"], "injuries": ["knee"]})
+
+    assert signed_in.put("/api/training/setup", json=body).status_code == 400
+    kept = signed_in.get("/api/training/setup").get_json()
+    assert kept["equipment"] == ["band"] and kept["injuries"] == ["knee"]
+
+
+def test_setup_needs_a_signed_in_user(client):
+    assert client.get("/api/training/setup").status_code == 401
+    assert client.put("/api/training/setup", json={}).status_code == 401
 
 
 def test_a_user_with_no_equipment_and_no_gym_gets_bodyweight_exercises_only(signed_in, library):

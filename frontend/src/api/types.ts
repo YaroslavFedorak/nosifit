@@ -120,6 +120,17 @@ export interface PlanWeek {
 export interface PlanDraft {
   days: Partial<Record<Weekday, PlanDay>>;
   notes?: Array<{ code: string }>;
+  /** Body areas the plan spares, from the training setup. */
+  injuries?: InjuryArea[];
+}
+
+export type InjuryArea = "neck" | "shoulder" | "elbow" | "wrist" | "lower_back" | "hip" | "knee" | "ankle";
+
+/** The equipment the user owns (slugs, never "bodyweight") and the body areas to spare. */
+export interface TrainingSetup {
+  equipment: string[];
+  injuries: InjuryArea[];
+  options: { equipment: string[]; injuries: InjuryArea[] };
 }
 
 export interface WeeklyMuscle {
