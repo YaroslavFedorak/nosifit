@@ -27,7 +27,8 @@ BUDGETS = {
     "/api/dashboard/heatmap": 9,
     # The training, recovery and nutrition parts share one analysis of the
     # training history per request (services/training/model/request_memo.py).
-    "/api/dashboard/recommendation": 17,
+    # Loading the training context reads the equipment and the spared areas.
+    "/api/dashboard/recommendation": 18,
     "/api/dashboard/training": 10,
     "/api/nutrition/day": 15,
     "/api/nutrition/stats": 6,
@@ -42,7 +43,7 @@ BUDGETS = {
     "/api/recovery/heatmap/{user}": 4,
     "/api/recovery/recommendations/{user}?date={today}": 40,
     # The day's training stress is computed once for the summary and the notes.
-    "/api/recovery/day-details/{user}?date={today}": 13,
+    "/api/recovery/day-details/{user}?date={today}": 14,
 }
 
 

@@ -60,10 +60,14 @@ cannot reach the weekly band (equipment, no pulling exercise at home) are
 reported in `notes` (`volume_short`, `split_skips`), as are back-to-back days
 that train the same muscles and days the weekly volume does not need.
 
-### Limitation: injuries
+### Equipment and injuries
 
-`injuries` and `user_injuries` hold only a name, a description and a note. Nothing
-links an injury to a muscle, movement or exercise, so generation cannot avoid
-anything for an injury and never claims to. When the user has injuries the
-draft carries the note `injuries_not_considered`. Real contraindications need a
-mapping on the exercise catalog first.
+`GET /api/training/setup` returns the equipment the user owns, the body areas
+to spare and the options for both; `PUT` with `{equipment, injuries}` replaces
+them (Profile > Training). An injury is a body area (`model/injuries.AREAS`:
+neck, shoulder, elbow, wrist, lower back, hip, knee, ankle), stored as an
+`injuries` row named after the area. `model/injuries.strains` leaves out an
+exercise whose primary muscles, movement pattern (some only when loaded) or
+name load that area; mobility work stays. This is a broad heuristic, not a
+medical rule. The draft lists the spared areas in `injuries`, and the same
+filter applies to every recommendation of the training model.

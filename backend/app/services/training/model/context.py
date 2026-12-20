@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, FrozenSet, Iterable, Mapping, Optional
 
 from . import parameters as P
+from .injuries import clean_areas
 
 GOALS = ("maintenance", "hypertrophy", "strength", "general_fitness", "fat_loss")
 EXPERIENCE_LEVELS = ("beginner", "intermediate", "advanced")
@@ -114,6 +115,8 @@ class TrainingContext:
     # None = no restriction (gym, or nothing known about a gym user).
     available_equipment: Optional[FrozenSet[str]] = None
     body_weight_kg: Optional[float] = None
+    # Body areas to spare (injuries.AREAS): no exercise that strains them is suggested.
+    injuries: FrozenSet[str] = frozenset()
 
 
 def build_context(
@@ -121,6 +124,7 @@ def build_context(
     profile: Any = None,
     training_goals: Any = None,
     equipment_slugs: Optional[Iterable[str]] = None,
+    injury_areas: Optional[Iterable[str]] = None,
 ) -> TrainingContext:
     """Context from ORM-like objects.
 
@@ -167,4 +171,5 @@ def build_context(
         ),
         available_equipment=available,
         body_weight_kg=body_weight,
+        injuries=clean_areas(injury_areas),
     )

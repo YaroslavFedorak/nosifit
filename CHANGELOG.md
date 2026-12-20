@@ -7,6 +7,19 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.16.0] - 2026-12-20
+
+### Added
+
+- Profile has a Training section: the equipment you own and the body areas to
+  spare (neck, shoulder, elbow, wrist, lower back, hip, knee, ankle).
+- A generated plan, and the training model's other suggestions, leave out
+  exercises that load a spared area: by their main muscles, their movement
+  and some known hard cases such as overhead work for a shoulder. It is a broad
+  filter, not medical advice, and the app says so. The plan sheet names the
+  spared areas.
+- Home and outdoor days of a generated plan use the equipment saved there.
+
 ## [0.15.0] - 2026-12-20
 
 ### Changed

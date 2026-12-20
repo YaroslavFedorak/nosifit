@@ -17,13 +17,13 @@ from backend.app.services.training import (
     plan_builder,
     plan_days,
     plan_service,
+    setup_service,
 )
 from backend.app.services.training.model import repository as model_repository
 from backend.app.utils import clock
 from backend.app.services.training.exercise_search import search_exercises
 from backend.app.services.training.session_service import TrainingSessionService
 from backend.app.services.training.model import TrainingModelService, build_recommendations
-from backend.app.services.injury_service import InjuryService
 import datetime as dt
 
 from werkzeug.exceptions import BadRequest, HTTPException
@@ -719,12 +719,29 @@ def generate_plan():
         )
         draft = week.to_payload()
         draft["days"] = _plan_days_struct(draft["days"])
-        # Injuries are stored by name only, with nothing that links them to
-        # exercises, so the plan cannot take them into account.
-        draft["injuries_considered"] = False
-        if InjuryService.user_has_injuries(current_user.id):
-            draft["notes"].append({"code": "injuries_not_considered"})
+        draft["injuries"] = sorted(context.injuries)
         return jsonify(draft)
+    except Exception as e:
+        return _error(e)
+
+
+@training_api_bp.route("/setup", methods=["GET"])
+@login_required
+def training_setup():
+    """The equipment the user owns and the body areas to spare."""
+    try:
+        return jsonify(setup_service.read(current_user.id))
+    except Exception as e:
+        return _error(e)
+
+
+@training_api_bp.route("/setup", methods=["PUT"])
+@login_required
+def save_training_setup():
+    """Replaces the owned equipment and the injured body areas."""
+    try:
+        data = _json_body()
+        return jsonify(setup_service.save(current_user.id, data.get("equipment"), data.get("injuries")))
     except Exception as e:
         return _error(e)
 

@@ -14,7 +14,9 @@ from sqlalchemy.orm import selectinload
 from backend.app.extensions import db
 from backend.app.models.recovery.sleep_entry import SleepEntry
 from backend.app.models.training_session import TrainingSession
+from backend.app.models.injury import Injury
 from backend.app.models.user_equipment import UserEquipment
+from backend.app.models.user_injury import UserInjury
 from backend.app.models.user_goals import UserTrainingGoals
 from backend.app.models.user_profile import UserProfile
 from backend.app.training.exercises.prescription import performed_values
@@ -23,6 +25,7 @@ from backend.app.training.models.exercise import Exercise
 from backend.app.utils import clock
 
 from .context import TrainingContext, build_context
+from .injuries import clean_areas
 from .records import ExerciseInfo, LoggedEntry, SleepNight
 
 
@@ -108,9 +111,20 @@ def load_equipment_slugs(user_id: int) -> List[str]:
     return sorted(row.slug for row in rows)
 
 
+def load_injury_areas(user_id: int) -> List[str]:
+    rows = (
+        db.session.query(Injury.name)
+        .join(UserInjury, UserInjury.injury_id == Injury.id)
+        .filter(UserInjury.user_id == user_id)
+        .all()
+    )
+    return sorted(clean_areas(name for (name,) in rows))
+
+
 def load_context(user) -> TrainingContext:
     user_id = getattr(user, "id", None)
     profile = UserProfile.query.filter_by(user_id=user_id).first() if user_id else None
     goals = UserTrainingGoals.query.filter_by(user_id=user_id).first() if user_id else None
     equipment = load_equipment_slugs(user_id) if user_id else []
-    return build_context(user, profile, goals, equipment)
+    injuries = load_injury_areas(user_id) if user_id else []
+    return build_context(user, profile, goals, equipment, injuries)

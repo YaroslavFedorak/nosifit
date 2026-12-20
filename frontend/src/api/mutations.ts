@@ -10,6 +10,7 @@ import type {
   Dish,
   FoodUnit,
   Habit,
+  InjuryArea,
   LoggedExercise,
   MealCategory,
   NewProduct,
@@ -22,6 +23,7 @@ import type {
   ReminderKind,
   ReminderSettings,
   Reminders,
+  TrainingSetup,
   Weekday,
 } from "./types";
 
@@ -142,6 +144,13 @@ export function useSavePlan() {
       };
       return input.id ? api.put<Plan>(`/api/training/plans/${input.id}`, body) : api.post<Plan>("/api/training/plans", body);
     },
+    ...useDefaults("training"),
+  });
+}
+
+export function useSaveTrainingSetup() {
+  return useMutation({
+    mutationFn: (input: { equipment: string[]; injuries: InjuryArea[] }) => api.put<TrainingSetup>("/api/training/setup", input),
     ...useDefaults("training"),
   });
 }

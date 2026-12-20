@@ -105,7 +105,8 @@ separate, weaker signal. Neither is relative to other muscles.
   not from research.
 * Half-life, readiness scale, novelty premium, sleep penalty and the volume
   bands are heuristics; tests check that recommendations are robust to them.
-* No muscle-specific recovery rates, no eccentric emphasis, no injuries.
+* No muscle-specific recovery rates, no eccentric emphasis. Injuries only
+  exclude exercises by body area (`model/injuries.py`), a broad heuristic.
 * Age and sex are deliberately not used.
 
 ## Pending cleanup
