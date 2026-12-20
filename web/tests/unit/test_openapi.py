@@ -273,8 +273,6 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
         path=f"{SERVER_URL}/training/plans/{plan['id']}/days/{today_key}/complete",
         body={},
     )
-    user.is_premium = True
-    db.session.commit()
     check.call("training_api.generate_plan", body={"training_days": ["mon", "thu"]})
     check.call("training_api.delete_plan", path=f"{SERVER_URL}/training/plans/{plan['id']}")
     check.call("training_api.start_session", body={})

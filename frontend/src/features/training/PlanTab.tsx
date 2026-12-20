@@ -6,7 +6,6 @@ import { WEEKDAYS, type ExerciseOption, type Plan, type PlanDraft, type PlanEntr
 import { isTimed, planDayEntries, planEntryFromOption, trainingDaysOf } from "../../domain/training";
 import { useT } from "../../i18n";
 import { useServerText } from "../../i18n/server";
-import { bootstrap } from "../../lib/bootstrap";
 import { cn } from "../../lib/cn";
 import { capitalize, clamp, dateText, isoDay, parseDecimal } from "../../lib/format";
 import { Button, IconButton } from "../../ui/Button";
@@ -293,7 +292,6 @@ export function PlanTab() {
   const week = usePlanWeek(active?.id);
   const [day, setDay] = useState<Weekday | null>(null);
   const [sheet, setSheet] = useState<"new" | "generate" | "manage" | null>(null);
-  const canGenerate = bootstrap.features.planGeneration;
 
   if (plans.isError) return <ErrorNote onRetry={() => void plans.refetch()} />;
   if (plans.isPending) return <Skeleton className="h-72" />;
@@ -303,11 +301,9 @@ export function PlanTab() {
       <Button variant="primary" size="lg" icon={<Plus size={18} aria-hidden="true" />} onClick={() => setSheet("new")}>
         {t("plan.new")}
       </Button>
-      {canGenerate && (
-        <Button size="lg" icon={<Wand2 size={18} aria-hidden="true" />} onClick={() => setSheet("generate")}>
-          {t("plan.generate")}
-        </Button>
-      )}
+      <Button size="lg" icon={<Wand2 size={18} aria-hidden="true" />} onClick={() => setSheet("generate")}>
+        {t("plan.generate")}
+      </Button>
     </div>
   );
 
@@ -380,11 +376,9 @@ export function PlanTab() {
             <Button variant="quiet" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setSheet("new")}>
               {t("plan.another")}
             </Button>
-            {canGenerate && (
-              <Button variant="quiet" icon={<Wand2 size={16} aria-hidden="true" />} onClick={() => setSheet("generate")}>
-                {t("plan.generate")}
-              </Button>
-            )}
+            <Button variant="quiet" icon={<Wand2 size={16} aria-hidden="true" />} onClick={() => setSheet("generate")}>
+              {t("plan.generate")}
+            </Button>
           </div>
         </Section>
       )}

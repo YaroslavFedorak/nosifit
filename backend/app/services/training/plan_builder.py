@@ -23,7 +23,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Collection, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Collection, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from backend.app.utils.validation import ValidationError
 
@@ -169,9 +169,16 @@ def default_training_days(workouts_per_week: int) -> Tuple[str, ...]:
 
 
 def clean_training_days(value: Any, context: TrainingContext) -> List[str]:
-    """Selected training days in week order; the rest of the week is rest."""
+    """Selected training days in week order; the rest of the week is rest.
+
+    A number asks for that many days spread over the week, as the app sends it.
+    """
     if value in (None, []):
         return list(default_training_days(context.workouts_per_week))
+    if isinstance(value, int) and not isinstance(value, bool):
+        if not 1 <= value <= MAX_TRAINING_DAYS:
+            raise ValidationError("at least one rest day a week is required")
+        return list(default_training_days(value))
     if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
         raise ValidationError("training_days must be a list of weekdays")
     days = {item.strip().lower() for item in value}
@@ -232,13 +239,13 @@ def build_week(
     context: TrainingContext,
     catalog: Mapping[str, ExerciseInfo],
     *,
-    training_days: Optional[Sequence[str]] = None,
+    training_days: Union[Sequence[str], int, None] = None,
     day_settings: Optional[Mapping[str, Mapping[str, Any]]] = None,
     owned_equipment: Sequence[str] = (),
     templates=load_template,
     library: Optional[Collection[str]] = None,
 ) -> GeneratedWeek:
-    days = clean_training_days(list(training_days) if training_days else None, context)
+    days = clean_training_days(list(training_days) if isinstance(training_days, (list, tuple)) else training_days, context)
     settings = day_settings or {}
     by_slug = {exercise.slug: exercise for exercise in catalog.values()}
     # Without a list of owned equipment, a home or outdoor day gets what the

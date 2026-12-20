@@ -369,17 +369,7 @@ def test_the_unique_index_stops_a_second_session_for_one_plan_date(signed_in, li
     db.session.rollback()
 
 
-# --- Premium generation -----------------------------------------------------------------
-
-
-def test_generation_is_refused_without_premium_on_the_backend(signed_in, library):
-    before = TrainingPlan.query.count()
-
-    response = signed_in.post("/api/training/plans/generate", json={"training_days": ["mon", "wed"]})
-
-    assert response.status_code == 403
-    assert response.get_json()["code"] == "premium_required"
-    assert TrainingPlan.query.count() == before
+# --- Generation ------------------------------------------------------------------------
 
 
 def test_generation_needs_a_signed_in_user(client, library):
@@ -388,17 +378,8 @@ def test_generation_needs_a_signed_in_user(client, library):
     assert response.status_code == 401
 
 
-def test_manual_plans_work_without_premium(signed_in, library):
-    assert make_plan(signed_in, [entry(library["push-ups"])])["id"]
-
-
-@pytest.fixture
-def premium(user):
-    user.is_premium = True
-    db.session.commit()
-
-
-def test_premium_generation_returns_an_editable_unsaved_draft(signed_in, library, premium):
+def test_generation_returns_an_editable_unsaved_draft(signed_in, library):
+    before = TrainingPlan.query.count()
     response = signed_in.post("/api/training/plans/generate", json={
         "training_days": ["tue", "thu", "sat"],
         "days": {"tue": {"location": "gym"}, "thu": {"location": "home", "equipment": ["dumbbells", "bench"]},
@@ -407,7 +388,7 @@ def test_premium_generation_returns_an_editable_unsaved_draft(signed_in, library
 
     assert response.status_code == 200
     draft = response.get_json()
-    assert TrainingPlan.query.count() == 0  # a draft: nothing is saved until the user saves it
+    assert TrainingPlan.query.count() == before  # a draft: nothing is saved until the user saves it
     assert set(draft["days"]) == {"tue", "thu", "sat"}
     assert draft["rest_days"] == ["mon", "wed", "fri", "sun"]
     assert draft["days"]["thu"]["equipment"] == ["bench", "dumbbells"]
@@ -423,7 +404,23 @@ def test_premium_generation_returns_an_editable_unsaved_draft(signed_in, library
     assert saved.get_json()["days"]["sat"]["equipment"] == ["bar"]
 
 
-def test_generation_rejects_bad_input_and_says_when_injuries_are_not_considered(signed_in, library, premium, user):
+@pytest.mark.parametrize("count", [2, 3, 6])
+def test_generation_takes_a_number_of_days_as_the_app_sends_it(signed_in, library, count):
+    response = signed_in.post("/api/training/plans/generate", json={"training_days": count})
+    spread = list(plan_builder.default_training_days(count))
+    same = signed_in.post("/api/training/plans/generate", json={"training_days": spread})
+
+    assert len(spread) == count
+    assert response.status_code == 200
+    assert response.get_json() == same.get_json()
+
+
+@pytest.mark.parametrize("count", [0, 7, True, 2.5])
+def test_generation_refuses_a_number_of_days_outside_the_week(signed_in, library, count):
+    assert signed_in.post("/api/training/plans/generate", json={"training_days": count}).status_code == 400
+
+
+def test_generation_rejects_bad_input_and_says_when_injuries_are_not_considered(signed_in, library, user):
     assert signed_in.post("/api/training/plans/generate", json={"training_days": ["mon", "xyz"]}).status_code == 400
     assert signed_in.post("/api/training/plans/generate", json={"training_days": list(plan_days.WEEKDAYS)}).status_code == 400
     assert signed_in.post("/api/training/plans/generate", json={"days": {"mon": "gym"}}).status_code == 400
@@ -438,7 +435,7 @@ def test_generation_rejects_bad_input_and_says_when_injuries_are_not_considered(
     assert {"code": "injuries_not_considered"} in notes
 
 
-def test_a_user_with_no_equipment_and_no_gym_gets_bodyweight_exercises_only(signed_in, library, premium):
+def test_a_user_with_no_equipment_and_no_gym_gets_bodyweight_exercises_only(signed_in, library):
     draft = signed_in.post("/api/training/plans/generate", json={"training_days": ["mon", "thu"]}).get_json()
 
     for day in draft["days"].values():

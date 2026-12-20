@@ -7,6 +7,20 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.15.0] - 2026-12-20
+
+### Changed
+
+- Every signed-in user can now ask for a recommended weekly plan on the Plan
+  tab of Training. It used to need Premium, which nothing could grant any
+  more, so nobody saw the button.
+
+### Fixed
+
+- Generating a plan no longer fails with a server error: the app sends the
+  number of training days, and the server now spreads that many days over the
+  week instead of expecting a list of weekdays.
+
 ## [0.14.0] - 2026-12-19
 
 ### Changed

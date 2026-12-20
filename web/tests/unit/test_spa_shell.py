@@ -78,7 +78,6 @@ def test_shell_tells_the_interface_what_the_account_may_use(client, user):
     assert _bootstrap(client.get("/app/how-it-works"))["features"] == {}
     _login(client, user)
     assert _bootstrap(client.get("/app/dashboard"))["features"] == {
-        "plan_generation": bool(user.is_premium),
         "admin": False,
     }
 
