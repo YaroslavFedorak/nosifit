@@ -5959,7 +5959,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "Premium: an unsaved recommended weekly plan built by the training model's rules (no AI).",
+        "summary": "An unsaved recommended weekly plan built by the training model's rules (no AI).",
         "requestBody": {
           "required": false,
           "content": {

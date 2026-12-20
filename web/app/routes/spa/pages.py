@@ -70,7 +70,6 @@ def shell(page):
         # What the account may use. The API checks each one itself; this only
         # keeps the interface from offering what would be refused.
         features = {
-            "plan_generation": bool(current_user.is_premium),
             # Only shows the links to the admin pages; they check access themselves.
             "admin": is_admin(current_user, current_app.config.get("ADMIN_EMAILS")),
         }

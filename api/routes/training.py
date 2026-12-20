@@ -20,7 +20,6 @@ from backend.app.services.training import (
 )
 from backend.app.services.training.model import repository as model_repository
 from backend.app.utils import clock
-from backend.app.utils.decorators import api_premium_required
 from backend.app.services.training.exercise_search import search_exercises
 from backend.app.services.training.session_service import TrainingSessionService
 from backend.app.services.training.model import TrainingModelService, build_recommendations
@@ -701,9 +700,9 @@ def _generation_settings(raw):
 
 
 @training_api_bp.route("/plans/generate", methods=["POST"])
-@api_premium_required
+@login_required
 def generate_plan():
-    """A recommended weekly plan as an unsaved draft (Premium).
+    """A recommended weekly plan as an unsaved draft.
 
     Plain rules of the training model, no AI service. The client edits the
     draft and saves it through the ordinary plan routes.

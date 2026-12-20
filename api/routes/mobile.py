@@ -36,7 +36,8 @@ def _account(user):
     return {
         "user": {"id": user.id, "name": user.username, "email": user.email},
         "consent_required": not has_current_consent(user),
-        "features": {"plan_generation": bool(user.is_premium)},
+        # Old app builds hide plan generation unless this is true.
+        "features": {"plan_generation": True},
     }
 
 
