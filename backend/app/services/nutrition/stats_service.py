@@ -125,7 +125,7 @@ def average_logged_kcal(daily, today):
     return round(sum(used.values()) / len(used)), len(used)
 
 
-def get_stats(user_id, days=7):
+def get_stats(user_id, days=7, every_weighing=False):
     today = clock.today()
     start_date = today - timedelta(days=days - 1)
 
@@ -142,20 +142,15 @@ def get_stats(user_id, days=7):
         kcal_values.append(kcal if entries > 0 else None)
 
     trend_start = today - timedelta(days=max(days, TREND_MIN_DAYS) - 1)
-    trend_rows = (
-        UserWeight.query
-        .filter(
-            UserWeight.user_id == user_id,
-            UserWeight.date >= trend_start,
-            UserWeight.date <= today,
-        )
-        .order_by(UserWeight.date.asc())
-        .all()
-    )
-    weights = [entry for entry in trend_rows if entry.date >= start_date]
+    weighings = UserWeight.query.filter(UserWeight.user_id == user_id, UserWeight.date <= today)
+    wanted = weighings if every_weighing else weighings.filter(UserWeight.date >= trend_start)
+    rows = wanted.order_by(UserWeight.date.asc()).all()
+    weights = [entry for entry in rows if every_weighing or entry.date >= start_date]
+    trend_rows = [entry for entry in rows if entry.date >= trend_start]
+    # The window counts all rows before first() keeps only the latest one.
     latest = (
-        UserWeight.query
-        .filter(UserWeight.user_id == user_id, UserWeight.date <= today)
+        weighings
+        .with_entities(UserWeight.weight, func.count().over().label("total"))
         .order_by(UserWeight.date.desc())
         .first()
     )
@@ -169,6 +164,7 @@ def get_stats(user_id, days=7):
             "labels": [entry.date.strftime("%d.%m") for entry in weights],
             "dates": [entry.date.isoformat() for entry in weights],
             "values": [entry.weight for entry in weights],
+            "total": latest.total if latest is not None else 0,
         },
         "avg_kcal": average,
         "avg_kcal_days": average_days,

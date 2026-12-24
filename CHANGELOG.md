@@ -7,6 +7,14 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.17.1] - 2026-12-24
+
+### Fixed
+
+- The weight history stays within reach after a break in weighing: its card is
+  on Nutrition from the second weighing on, however old, instead of only while
+  the last month has two. A new "All" period shows weighings older than a year.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added

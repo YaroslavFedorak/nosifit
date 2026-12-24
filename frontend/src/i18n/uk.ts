@@ -319,6 +319,7 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "weight.trend.wait": "замало зважувань, щоб побачити тенденцію",
   "weight.history": "Історія ваги",
   "weight.span.quarter": "3 місяці",
+  "weight.span.all": "Усе",
   "weight.latest": "останнє зважування",
   "weight.change": "зміна за період",
   "weight.historyEmpty": "За цей період зважувань немає",

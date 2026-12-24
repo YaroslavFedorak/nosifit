@@ -319,6 +319,7 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "weight.trend.wait": "слишком мало взвешиваний, чтобы увидеть тенденцию",
   "weight.history": "История веса",
   "weight.span.quarter": "3 месяца",
+  "weight.span.all": "Всё",
   "weight.latest": "последнее взвешивание",
   "weight.change": "изменение за период",
   "weight.historyEmpty": "За этот период взвешиваний нет",

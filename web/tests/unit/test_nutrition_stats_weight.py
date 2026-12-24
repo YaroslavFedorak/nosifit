@@ -187,6 +187,30 @@ def test_the_current_weight_is_the_latest_even_outside_the_window(app, user, fix
     assert data["weight"]["values"] == [] and data["current_weight"] == 77.5
 
 
+@pytest.fixture
+def old_weighings(app, user, fixed_today):
+    db.session.add_all([UserWeight(user_id=user.id, date=TODAY - dt.timedelta(days=ago), weight=kg)
+                        for ago, kg in ((500, 82.0), (40, 80.0))])
+    db.session.commit()
+
+
+def test_weighings_older_than_the_window_are_still_counted(user, old_weighings):
+    weight = stats.get_stats(user.id, 30)["weight"]
+    assert weight["values"] == [] and weight["total"] == 2
+
+
+def test_a_new_user_has_no_weighings(app, user, fixed_today):
+    assert stats.get_stats(user.id, 30)["weight"] == {"labels": [], "dates": [], "values": [], "total": 0}
+
+
+def test_all_days_bring_weighings_older_than_a_year(user, client, old_weighings):
+    client.post("/auth/login", data={"email": user.email, "password": "password123"})
+    body = client.get("/api/nutrition/stats?days=all").get_json()
+    assert body["weight"]["values"] == [82.0, 80.0]
+    # Calories and the trend stay within a year.
+    assert len(body["kcal"]["labels"]) == 365 and body["weight_trend_detail"]["measurements"] == 1
+
+
 def test_the_stats_endpoint_clamps_the_window(app, user, client, fixed_today):
     client.post("/auth/login", data={"email": user.email, "password": "password123"})
     assert len(client.get("/api/nutrition/stats?days=0").get_json()["kcal"]["labels"]) == 1

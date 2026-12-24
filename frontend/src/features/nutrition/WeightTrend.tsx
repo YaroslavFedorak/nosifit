@@ -15,13 +15,13 @@ const TREND: Record<string, TKey> = {
   decreasing: "weight.trend.down",
 };
 
-/** Where the weight is heading. Shown once there are two weighings in the last month. Opens the full history. */
+/** Where the weight is heading over the last month. Shown from the second weighing on, however old. Opens the full history. */
 export function WeightTrend() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const stats = useNutritionStats(DAYS);
   const data = stats.data;
-  if (!data || data.weight.values.length < 2) return null;
+  if (!data || data.weight.total < 2) return null;
 
   const trend = TREND[data.weight_trend];
   const change = data.weight_trend_detail?.change_kg;
@@ -43,7 +43,7 @@ export function WeightTrend() {
         <Sparkline values={data.weight.values} label={t("weight.chart")} tone="nutrition" />
         <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
       </button>
-      {open && <WeightHistorySheet onClose={() => setOpen(false)} />}
+      {open && <WeightHistorySheet initial={data.weight.values.length > 1 ? "30" : "all"} onClose={() => setOpen(false)} />}
     </>
   );
 }

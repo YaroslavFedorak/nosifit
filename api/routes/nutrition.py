@@ -718,13 +718,15 @@ def api_get_weight():
 @nutrition_api.get("/stats")
 @login_required
 def api_stats():
+    asked = request.args.get("days", 7)
+    every_weighing = asked == "all"
     try:
-        days = int(request.args.get("days", 7))
+        days = 365 if every_weighing else int(asked)
     except (TypeError, ValueError):
         days = 7
 
     days = max(1, min(days, 365))
-    return jsonify(get_stats(current_user.id, days))
+    return jsonify(get_stats(current_user.id, days, every_weighing=every_weighing))
 
 
 @nutrition_api.get("/budget")
