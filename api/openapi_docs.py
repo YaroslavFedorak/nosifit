@@ -524,11 +524,13 @@ OPERATIONS = {
     },
     "training_api.complete_session": {
         "summary": "Save a whole workout: over the session session_id names, or as a new one. An empty list deletes it. "
-                   "With date it is the workout of a past day (a new one up to a year back), and an unknown session_id is a 404.",
+                   "With date it is the workout of a past day (a new one up to a year back), and an unknown session_id is a 404. "
+                   "client_key (8 to 64 letters, digits, - or _) names a new workout: sent again under it, the workout is updated, not added twice.",
         "request": obj(
             ["exercises"],
             exercises=arr(ANY_OBJECT),
             session_id=nullable(INT),
+            client_key=STR,
             date=DATE,
             strict=BOOL,
             fatigue_before=INT,

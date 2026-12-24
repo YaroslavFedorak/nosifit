@@ -32,6 +32,7 @@ from werkzeug.exceptions import BadRequest, HTTPException
 from backend.app.utils.validation import ValidationError, as_db_id, bounded_number
 from backend.app.services.training.validation import (
     check_set_entries as _check_set_entries,
+    clean_client_key as _clean_client_key,
     clean_exercise_id as _clean_exercise_id,
     clean_fatigue as _clean_fatigue,
     clean_reps as _clean_reps,
@@ -879,7 +880,7 @@ def _saved_workout(session_id, day):
     session_id = as_db_id(session_id)
     if session_id is None:
         return None
-    session = TrainingSessionService.session_for_user(session_id, current_user.id)
+    session = TrainingSessionService.session_to_replace(current_user.id, id=session_id)
     if session is None or session.started_at is None:
         return None
     if _local_date(session.started_at) != day:
@@ -926,11 +927,16 @@ def _empty_session_payload(deleted):
 @training_api_bp.route("/sessions/complete", methods=["POST"])
 @login_required
 def complete_session():
-    """Save a whole workout: today's or, with ``date``, that of a past day."""
+    """Save a whole workout: today's or, with ``date``, that of a past day.
+
+    A new one sent again under the same ``client_key`` updates the session the
+    first try has made.
+    """
     try:
         data = _json_body()
         fatigue_before = _clean_fatigue(data.get("fatigue_before"))
         fatigue_after = _clean_fatigue(data.get("fatigue_after"))
+        client_key = _clean_client_key(data.get("client_key"))
 
         raw = data.get("exercises", [])
         if isinstance(raw, dict):
@@ -977,6 +983,13 @@ def complete_session():
             # edit one known session; a stale id (another day, deleted) must
             # not start a new one with its exercises.
             return jsonify({"error": "session_not_found"}), 404
+        if saved is None and client_key is not None:
+            saved = TrainingSessionService.session_to_replace(current_user.id, client_key=client_key)
+            if saved is not None and _local_date(saved.started_at) != day:
+                if data.get("date") is not None:
+                    return jsonify({"error": "session_not_found"}), 404
+                # Repeated after midnight, it still belongs to the day it started on.
+                day, past = _local_date(saved.started_at), True
         if not exercises:
             # Deleting the last exercise removes the session; an empty save
             # never creates one.
@@ -995,6 +1008,7 @@ def complete_session():
             fatigue_before=fatigue_before,
             fatigue_after=fatigue_after,
             past_day=day if past else None,
+            client_key=client_key,
         )
         payload = _completed_session_payload(session, summary)
         if past:

@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from backend.app.extensions import db
@@ -16,12 +17,13 @@ from backend.app.utils import clock
 class TrainingSessionService:
 
     @staticmethod
-    def _new_session(user, fatigue_before=None, started_at=None):
+    def _new_session(user, fatigue_before=None, started_at=None, client_key=None):
         session = TrainingSession(
             user_id=user.id,
             fatigue_before=fatigue_before,
             status="active",
             started_at=started_at or datetime.utcnow(),
+            client_key=client_key,
         )
 
         db.session.add(session)
@@ -138,11 +140,15 @@ class TrainingSessionService:
         return TrainingSessionService._close(session, finished_at)
 
     @staticmethod
-    def save_workout(user, exercises, session=None, fatigue_before=None, fatigue_after=None, past_day=None):
+    def save_workout(
+        user, exercises, session=None, fatigue_before=None, fatigue_after=None, past_day=None, client_key=None
+    ):
         """Store a logged workout in one transaction: all of it or nothing.
 
         ``session`` is the session to save over. Without it a new finished
         session is created, and one left in progress is finished first.
+        ``client_key`` names the new session, so that a repeat of this save
+        finds it instead of creating another.
 
         A workout of a ``past_day`` keeps the times it has, a new one gets
         noon, and the session in progress is left alone: finishing any of them
@@ -159,10 +165,15 @@ class TrainingSessionService:
                 TrainingSessionService._close(existing)
 
             performed_at = clock.noon_utc(past_day) if past_day else None
-            session = TrainingSessionService._new_session(user, fatigue_before, performed_at)
-            session.fatigue_after = fatigue_after
-            TrainingSessionService._add_exercises(session, exercises)
-            summary = TrainingSessionService._close(session, performed_at)
+            try:
+                with db.session.begin_nested():
+                    session = TrainingSessionService._new_session(user, fatigue_before, performed_at, client_key)
+            except IntegrityError:
+                if client_key is None:
+                    raise
+                # The same save arrived twice at once, and the other one was first.
+                session = TrainingSessionService.session_to_replace(user.id, client_key=client_key)
+            summary = TrainingSessionService._replace_exercises(session, exercises, fatigue_after, performed_at)
 
         db.session.commit()
         return session, summary
@@ -251,8 +262,13 @@ class TrainingSessionService:
         )
 
     @staticmethod
-    def session_for_user(session_id, user_id):
-        return TrainingSession.query.filter_by(id=session_id, user_id=user_id).first()
+    def session_to_replace(user_id, **key):
+        """The user's session with this ``id`` or ``client_key``, locked until the save is stored.
+
+        Two saves over one session at the same moment would otherwise both
+        add their exercises to it.
+        """
+        return TrainingSession.query.filter_by(user_id=user_id, **key).with_for_update().first()
 
     @staticmethod
     def active_session_for_user(session_id, user_id):
