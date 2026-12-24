@@ -208,12 +208,12 @@ export const useWater = (date: string = isoDay()) => useQuery(waterQuery(date));
 export const weightQuery = () => queryOptions({ queryKey: ["nutrition", "weight"], queryFn: () => api.get<WeightInfo>("/api/nutrition/weight") });
 export const useWeight = () => useQuery(weightQuery());
 
-export const nutritionStatsQuery = (days = 7) =>
+export const nutritionStatsQuery = (days: number | "all" = 7) =>
   queryOptions({
     queryKey: ["nutrition", "stats", days],
     queryFn: () => api.get<NutritionStats>(`/api/nutrition/stats?days=${days}`),
   });
-export const useNutritionStats = (days = 7) => useQuery(nutritionStatsQuery(days));
+export const useNutritionStats = (days: number | "all" = 7) => useQuery(nutritionStatsQuery(days));
 
 export const useReminders = () => useQuery({ queryKey: ["account", "reminders"], queryFn: () => api.get<Reminders>("/api/reminders") });
 

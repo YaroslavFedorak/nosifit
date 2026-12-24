@@ -303,6 +303,7 @@ export const en = {
   "weight.trend.wait": "too few weighings to see a trend",
   "weight.history": "Weight history",
   "weight.span.quarter": "3 months",
+  "weight.span.all": "All",
   "weight.latest": "latest weighing",
   "weight.change": "change over the period",
   "weight.historyEmpty": "No weighings in this period",

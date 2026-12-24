@@ -95,7 +95,7 @@ def test_the_stats_response_keeps_its_keys(app, user, client):
     client.post("/auth/login", data={"email": user.email, "password": "password123"})
     body = client.get("/api/nutrition/stats").get_json()
     assert {"kcal", "weight", "avg_kcal", "goal_kcal", "current_weight", "weight_trend"} <= set(body)
-    assert set(body["kcal"]) >= {"labels", "values"} and set(body["weight"]) == {"labels", "dates", "values"}
+    assert set(body["kcal"]) >= {"labels", "values"} and set(body["weight"]) == {"labels", "dates", "values", "total"}
 
 
 def test_the_dashboard_exposes_real_water(app, user, client):

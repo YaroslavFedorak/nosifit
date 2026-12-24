@@ -254,8 +254,10 @@ rule is gone; it fired on missing data, and the specific rules replace it.
 * **Average** `avg_kcal` = mean over days with logged energy; today is left
   out while earlier logged days exist (a day in progress is not an intake);
   `avg_kcal_days` counts them; `null` without any.
-* **Weight series** covers the requested window only; `current_weight` is the
-  latest weighing anywhere.
+* **Weight series** covers the requested window only; `weight.total` counts
+  every weighing and `current_weight` is the latest one, however old.
+  `days=all` returns every weighing, with the calories and the trend of the
+  last year.
 * **Weight trend** `weight_trend` is a code (`insufficient_data`, `stable`,
   `increasing`, `decreasing`) with `weight_trend_detail` (`change_kg`,
   `kg_per_week`, `span_days`, `measurements`). Over the last max(N, 14) days

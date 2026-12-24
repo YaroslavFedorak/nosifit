@@ -274,7 +274,8 @@ export interface NutritionHeatmapDay {
 
 export interface NutritionStats {
   kcal: { labels: string[]; values: Array<number | null>; logged: boolean[] };
-  weight: { labels: string[]; dates: string[]; values: number[] };
+  /** `total` also counts the weighings outside the asked days. */
+  weight: { labels: string[]; dates: string[]; values: number[]; total: number };
   avg_kcal: number | null;
   avg_kcal_days: number;
   goal_kcal: number | null;

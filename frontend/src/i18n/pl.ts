@@ -319,6 +319,7 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "weight.trend.wait": "za mało ważeń, by zobaczyć trend",
   "weight.history": "Historia wagi",
   "weight.span.quarter": "3 miesiące",
+  "weight.span.all": "Całość",
   "weight.latest": "ostatnie ważenie",
   "weight.change": "zmiana w tym okresie",
   "weight.historyEmpty": "Brak ważeń w tym okresie",
