@@ -29,17 +29,32 @@ export function SkeletonRows({ rows = 3, className }: { rows?: number; className
   );
 }
 
+interface ErrorNoteProps {
+  /** The content is there, only not refreshed: the note stands above it, not in its place. */
+  outdated?: boolean;
+  busy?: boolean;
+  onRetry?: () => void;
+  className?: string;
+}
+
 /** What broke and what to do about it, in place of the content that failed to load. */
-export function ErrorNote({ onRetry, className }: { onRetry?: () => void; className?: string }) {
+export function ErrorNote({ outdated = false, busy = false, onRetry, className }: ErrorNoteProps) {
   const { t } = useT();
   return (
     <div role="alert" className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-paper-2 px-4 py-3", className)}>
       <TriangleAlert size={18} className="text-warn" aria-hidden="true" />
       <p className="min-w-0 flex-1 text-sm text-ink-2">
-        <span className="font-medium text-ink">{t("common.errorTitle")}.</span> {t("common.errorText")}
+        <span className="font-medium text-ink">{t(outdated ? "common.outdatedTitle" : "common.errorTitle")}.</span>{" "}
+        {t(outdated ? "common.outdatedText" : "common.errorText")}
       </p>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="press min-h-control rounded-control px-3 text-sm font-medium text-ink hover:bg-paper-3">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onRetry}
+          className="press inline-flex min-h-control items-center gap-2 rounded-control px-3 text-sm font-medium text-ink hover:bg-paper-3 disabled:opacity-55"
+        >
+          {busy && <Spinner size={16} />}
           {t("common.retry")}
         </button>
       )}

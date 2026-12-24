@@ -1,5 +1,8 @@
 import { createContext, lazy, Suspense, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { MealCategory } from "../../api/types";
+import { useT } from "../../i18n";
+import { CrashNote, ErrorBoundary } from "../../ui/ErrorBoundary";
+import { Sheet } from "../../ui/Sheet";
 import { WeightSheet } from "../nutrition/WeightSheet";
 import { SleepSheet } from "../recovery/SleepSheet";
 import { StepsSheet } from "../steps/StepsSheet";
@@ -41,6 +44,7 @@ const LogContext = createContext<LogApi | null>(null);
  * same way from Today, from a module's page and from the "+" button.
  */
 export function LogProvider({ children }: { children: ReactNode }) {
+  const { t } = useT();
   const [request, setRequest] = useState<LogRequest | null>(null);
   const close = useCallback(() => setRequest(null), []);
   const api = useMemo<LogApi>(() => ({ open: setRequest, close }), [close]);
@@ -51,15 +55,24 @@ export function LogProvider({ children }: { children: ReactNode }) {
   return (
     <LogContext value={api}>
       {children}
-      {request?.kind === "menu" && <QuickLogSheet onClose={close} onPick={setRequest} />}
-      {request?.kind === "food" && (
-        <Suspense fallback={null}>
-          <FoodPicker initialCategory={request.category} date={request.date} startWithScan={request.scan} onClose={close} />
-        </Suspense>
-      )}
-      {request?.kind === "sleep" && <SleepSheet onClose={close} />}
-      {request?.kind === "weight" && <WeightSheet onClose={close} />}
-      {request?.kind === "steps" && <StepsSheet date={request.date} onClose={close} />}
+      <ErrorBoundary
+        resetKey={request?.kind}
+        fallback={
+          <Sheet open onClose={close} title={t("log.title")}>
+            <CrashNote />
+          </Sheet>
+        }
+      >
+        {request?.kind === "menu" && <QuickLogSheet onClose={close} onPick={setRequest} />}
+        {request?.kind === "food" && (
+          <Suspense fallback={null}>
+            <FoodPicker initialCategory={request.category} date={request.date} startWithScan={request.scan} onClose={close} />
+          </Suspense>
+        )}
+        {request?.kind === "sleep" && <SleepSheet onClose={close} />}
+        {request?.kind === "weight" && <WeightSheet onClose={close} />}
+        {request?.kind === "steps" && <StepsSheet date={request.date} onClose={close} />}
+      </ErrorBoundary>
     </LogContext>
   );
 }

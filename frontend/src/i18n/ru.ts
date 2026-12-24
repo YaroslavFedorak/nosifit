@@ -33,6 +33,10 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "common.failed": "Не удалось сохранить. Попробуйте ещё раз.",
   "common.errorTitle": "Не удалось загрузить",
   "common.errorText": "Проверьте соединение и попробуйте ещё раз.",
+  "common.outdatedTitle": "Не удалось обновить",
+  "common.outdatedText": "Показаны последние известные данные.",
+  "common.crashTitle": "Произошла ошибка",
+  "common.crashText": "Всё сохранённое на месте.",
 
   "unit.kcal": "ккал",
   "unit.kg": "кг",

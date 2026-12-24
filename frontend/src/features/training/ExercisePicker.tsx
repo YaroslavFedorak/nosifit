@@ -60,8 +60,9 @@ export function ExercisePicker({
   /** Ids already in the list being built. */
   taken: Set<string>;
   busy?: boolean;
-  onPick: (option: ExerciseOption) => void;
-  onUnpick?: (id: string) => void;
+  /** A rejected promise means that the change was not saved. */
+  onPick: (option: ExerciseOption) => Promise<void> | void;
+  onUnpick?: (id: string) => Promise<void> | void;
   onClose: () => void;
 }) {
   const { t } = useT();
@@ -69,7 +70,8 @@ export function ExercisePicker({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("recent");
   // Only picks made in this sheet can be undone here: an exercise that was in
-  // the list before may already hold logged sets.
+  // the list before may already hold logged sets. A pick that failed to save is
+  // not one of them: it may be stored after all, and the next try would undo it.
   const [pickedHere, setPickedHere] = useState<ReadonlySet<string>>(() => new Set());
   const input = useRef<HTMLInputElement>(null);
   const search = useDebounced(query.trim());
@@ -82,6 +84,15 @@ export function ExercisePicker({
   const options = source.data ?? [];
 
   const filters: Option<Filter>[] = [{ id: "recent", label: t("exercise.recent") }, ...GROUPS.map((id) => ({ id, label: text.muscle(id) }))];
+
+  const toggle = async (option: ExerciseOption, id: string, undo: boolean) => {
+    try {
+      await (undo ? onUnpick?.(id) : onPick({ ...option, id }));
+    } catch {
+      return;
+    }
+    setPickedHere((set) => new Set(undo ? [...set].filter((item) => item !== id) : [...set, id]));
+  };
 
   const lastTime = (option: ExerciseOption): string | null => {
     const last = option.last;
@@ -159,15 +170,7 @@ export function ExercisePicker({
                     disabled={(added && !undoable) || busy}
                     aria-pressed={undoable || undefined}
                     title={undoable ? t("exercise.undoPick") : undefined}
-                    onClick={() => {
-                      if (undoable) {
-                        setPickedHere((set) => new Set([...set].filter((item) => item !== id)));
-                        onUnpick?.(id);
-                      } else {
-                        setPickedHere((set) => new Set(set).add(id));
-                        onPick({ ...option, id });
-                      }
-                    }}
+                    onClick={() => void toggle(option, id, undoable)}
                     className="flex min-h-[3.25rem] w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 ease-out hover:bg-paper-3 disabled:cursor-not-allowed"
                   >
                     <ExerciseBadge slug={option.slug} />

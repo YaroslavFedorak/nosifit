@@ -33,6 +33,10 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "common.failed": "Nie udało się zapisać. Spróbuj ponownie.",
   "common.errorTitle": "Nie udało się wczytać",
   "common.errorText": "Sprawdź połączenie i spróbuj ponownie.",
+  "common.outdatedTitle": "Nie udało się odświeżyć",
+  "common.outdatedText": "Pokazano ostatnie znane dane.",
+  "common.crashTitle": "Wystąpił błąd",
+  "common.crashText": "Zapisane dane są bezpieczne.",
 
   "unit.kcal": "kcal",
   "unit.kg": "kg",

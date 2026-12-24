@@ -31,6 +31,10 @@ export const en = {
   "common.failed": "That did not save. Try again.",
   "common.errorTitle": "This did not load",
   "common.errorText": "Check the connection and try again.",
+  "common.outdatedTitle": "This did not refresh",
+  "common.outdatedText": "Showing the last known data.",
+  "common.crashTitle": "Something went wrong",
+  "common.crashText": "Everything you saved is safe.",
 
   "unit.kcal": "kcal",
   "unit.kg": "kg",

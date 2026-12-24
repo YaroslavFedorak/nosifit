@@ -26,18 +26,16 @@ function dayTitle(locale: Locale, iso: string): string {
 /** One workout of the day, edited the way today's is: the whole list is sent and every change is saved at once. */
 function DayWorkout({ date, session, title }: { date: string; session?: TrainingDayDetails["sessions"][number]; title?: string }) {
   const { t } = useT();
-  const save = useSaveSession();
+  const save = useSaveSession("day");
   const [picking, setPicking] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  // The id and not a flag: once this workout is gone, the next one of the day stands in its place.
+  const [confirming, setConfirming] = useState<number | null>(null);
   const exercises = session?.exercises ?? [];
   const canAdd = session !== undefined || date >= oldestDay();
   const persist = async (next: LoggedExercise[]) => {
     await save.mutateAsync({ sessionId: session?.session_id ?? null, date, exercises: next });
   };
-  const remove = () =>
-    void persist([])
-      .then(() => setConfirming(false))
-      .catch(() => undefined);
+  const remove = () => void persist([]).catch(() => undefined);
   const add = (
     <Button variant="primary" size="lg" icon={<Plus size={18} aria-hidden="true" />} onClick={() => setPicking(true)}>
       {t("exercise.add")}
@@ -54,10 +52,10 @@ function DayWorkout({ date, session, title }: { date: string; session?: Training
             {add}
           </div>
           <div className="space-y-4 desk:col-span-7 desk:col-start-1 desk:row-start-1">
-            <ExerciseList exercises={exercises} busy={save.isPending} persist={persist} />
-            {confirming ? (
+            <ExerciseList key={session?.session_id} exercises={exercises} busy={save.isPending} persist={persist} />
+            {confirming === session?.session_id ? (
               <div className="flex gap-2">
-                <Button block onClick={() => setConfirming(false)}>
+                <Button block onClick={() => setConfirming(null)}>
                   {t("common.cancel")}
                 </Button>
                 <Button variant="danger" block busy={save.isPending} onClick={remove}>
@@ -65,7 +63,7 @@ function DayWorkout({ date, session, title }: { date: string; session?: Training
                 </Button>
               </div>
             ) : (
-              <Button variant="danger" onClick={() => setConfirming(true)}>
+              <Button variant="danger" onClick={() => setConfirming(session?.session_id ?? null)}>
                 {t("history.delete")}
               </Button>
             )}
@@ -101,8 +99,8 @@ export function WorkoutDay({ date }: { date: string }) {
         {t("history.back")}
       </ButtonLink>
       <DaySwitcher date={date} label={date === isoDay() ? t("food.day.today") : dayTitle(locale, date)} onChange={goTo} onCalendar={() => setCalendar(true)} />
-      {day.isError ? (
-        <ErrorNote onRetry={() => void day.refetch()} />
+      {day.isLoadingError ? (
+        <ErrorNote busy={day.isFetching} onRetry={() => void day.refetch()} />
       ) : day.isPending ? (
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-16" />
@@ -110,6 +108,7 @@ export function WorkoutDay({ date }: { date: string }) {
         </div>
       ) : (
         <div className="space-y-10">
+          {day.isError && <ErrorNote outdated busy={day.isFetching} onRetry={() => void day.refetch()} />}
           {/* Keyed by place, not by id: the first save gives the workout an id, and the open picker must live on. */}
           {(sessions.length > 0 ? sessions : [undefined]).map((session, index) => (
             <DayWorkout

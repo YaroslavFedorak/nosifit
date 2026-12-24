@@ -70,14 +70,13 @@ export function ExerciseList({ exercises, busy, persist }: Editable) {
 /** Adds exercises one tap at a time; every pick is saved at once. */
 export function AddExercises({ exercises, busy, persist, onClose }: Editable & { onClose: () => void }) {
   const { t } = useT();
-  const save = (next: LoggedExercise[]) => void persist(next).catch(() => undefined);
   return (
     <ExercisePicker
       title={t("exercise.add")}
       taken={new Set(exercises.map((exercise) => exercise.id))}
       busy={busy}
-      onPick={(option) => save([...exercises, exerciseFromOption(option)])}
-      onUnpick={(id) => save(exercises.filter((exercise) => exercise.id !== id))}
+      onPick={(option) => persist([...exercises, exerciseFromOption(option)])}
+      onUnpick={(id) => persist(exercises.filter((exercise) => exercise.id !== id))}
       onClose={onClose}
     />
   );

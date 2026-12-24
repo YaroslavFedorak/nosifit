@@ -1,4 +1,15 @@
-import type { ExerciseOption, LoggedExercise, Plan, PlanDay, PlanEntry, SetEntry, Weekday } from "../api/types";
+import type {
+  ExerciseOption,
+  LoggedExercise,
+  Plan,
+  PlanDay,
+  PlanEntry,
+  SavedSession,
+  SetEntry,
+  TrainingDayDetails,
+  TrainingSession,
+  Weekday,
+} from "../api/types";
 import { WEEKDAYS } from "../api/types";
 
 const DEFAULT_SETS = 3;
@@ -116,9 +127,10 @@ export const wholeSets = (value: number): number => Math.max(1, Math.round(value
 export const totalSets = (exercises: LoggedExercise[]): number => exercises.reduce((sum, exercise) => sum + entriesOf(exercise).length, 0);
 
 /** The body POST /api/training/sessions/complete expects: the whole workout of a day, replaced. */
-export function sessionPayload(sessionId: number | null, exercises: LoggedExercise[], date?: string) {
+export function sessionPayload(sessionId: number | null, key: string, exercises: LoggedExercise[], date?: string) {
   return {
     session_id: sessionId,
+    client_key: key,
     date,
     exercises: exercises.map((exercise) => {
       const entries = entriesOf(exercise);
@@ -136,6 +148,20 @@ export function sessionPayload(sessionId: number | null, exercises: LoggedExerci
       };
     }),
   };
+}
+
+/** Today's workout as it is after a save; one saved after midnight is no longer today's. */
+export const savedToday = (saved: SavedSession, exercises: LoggedExercise[]): TrainingSession | null =>
+  saved.id !== null && saved.is_today
+    ? { id: saved.id, date: saved.date, status: "finished", exercises, totals: { exercises: exercises.length, sets: totalSets(exercises) } }
+    : null;
+
+/** A day as it is after one of its workouts was saved or removed; the others keep their places. */
+export function savedInDay(day: TrainingDayDetails, saved: SavedSession, sentId: number | null, exercises: LoggedExercise[]): TrainingDayDetails {
+  const sessions = [...day.sessions];
+  const place = sessions.findIndex((session) => session.session_id === (sentId ?? saved.id));
+  sessions.splice(place < 0 ? sessions.length : place, 1, ...(saved.id === null ? [] : [{ session_id: saved.id, exercises }]));
+  return { sessions };
 }
 
 /* Plans */

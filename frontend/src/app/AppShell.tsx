@@ -4,6 +4,7 @@ import { LogProvider } from "../features/log/LogProvider";
 import { useSendAnswers } from "../features/onboarding/useSendAnswers";
 import { useT } from "../i18n";
 import { ServerTextProvider } from "../i18n/server";
+import { CrashNote, ErrorBoundary } from "../ui/ErrorBoundary";
 import { PageFallback, ToastHost } from "../ui/Feedback";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
@@ -15,7 +16,7 @@ import { TabBar } from "./TabBar";
  */
 export function AppShell() {
   const { t } = useT();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   useSendAnswers();
 
   useEffect(() => {
@@ -35,10 +36,12 @@ export function AppShell() {
           className="min-h-dvh pb-[calc(var(--tabbar)+env(safe-area-inset-bottom)+1.5rem)] pt-[max(1rem,env(safe-area-inset-top))] outline-none tab:pb-10 tab:pl-rail tab:pt-6 desk:pl-sidebar desk:pt-8"
         >
           <div className="page">
-            {/* Here and not around the routes: while a page's code loads, the navigation stays. */}
-            <Suspense fallback={<PageFallback />}>
-              <Outlet />
-            </Suspense>
+            {/* Here and not around the routes: while a page's code loads, or if it crashes, the navigation stays. */}
+            <ErrorBoundary resetKey={key} fallback={<CrashNote />}>
+              <Suspense fallback={<PageFallback />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
         <TabBar />
