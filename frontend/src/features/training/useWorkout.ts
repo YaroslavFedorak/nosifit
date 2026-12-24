@@ -42,9 +42,9 @@ export function setLabel(entry: SetEntry, timed: boolean, t: I18n["t"]): string 
 }
 
 /** An exercise's sets in one line: "3 × 10 × 40 кг" when they match, each set otherwise. */
-export function setsLabel(exercise: LoggedExercise, t: I18n["t"]): string {
-  const entries = entriesOf(exercise);
-  const timed = isTimed(exercise);
+export const setsLabel = (exercise: LoggedExercise, t: I18n["t"]): string => entriesLabel(entriesOf(exercise), isTimed(exercise), t);
+
+export function entriesLabel(entries: SetEntry[], timed: boolean, t: I18n["t"]): string {
   const labels = entries.map((entry) => setLabel(entry, timed, t));
   const first = labels[0];
   if (first && labels.every((label) => label === first)) return `${entries.length} × ${first}`;

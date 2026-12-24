@@ -1,18 +1,21 @@
 import { ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useExerciseHistory } from "../../api/queries";
 import type { ExerciseOption, LoggedExercise, SetEntry } from "../../api/types";
-import { entriesOf, exerciseFromOption, isTimed, totalSets, totalVolume, withEntries } from "../../domain/training";
+import { beats, entriesOf, exerciseFromOption, isTimed, totalSets, totalVolume, withEntries } from "../../domain/training";
 import { useT } from "../../i18n";
 import { useServerText } from "../../i18n/server";
 import { cn } from "../../lib/cn";
-import { clamp, clock, num, parseDecimal } from "../../lib/format";
+import { clamp, clock, num, parseDay, parseDecimal, shortDay } from "../../lib/format";
+import { toast } from "../../lib/toast";
 import { Button, IconButton } from "../../ui/Button";
 import { Tick } from "../../ui/Choice";
 import { Stepper } from "../../ui/Field";
 import { Stat } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
 import { ExercisePicker } from "./ExercisePicker";
-import { setLabel } from "./useWorkout";
+import { RestTimer } from "./RestTimer";
+import { entriesLabel, setLabel } from "./useWorkout";
 import { ExerciseBadge } from "./ExerciseBadge";
 
 export interface PlayerItem {
@@ -82,7 +85,7 @@ export function WorkoutPlayer({
   busy: boolean;
   onClose: () => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const text = useServerText();
   const [items, setItems] = useState<PlayerItem[]>(initial);
   const [index, setIndex] = useState(() => Math.max(0, initial.findIndex((item) => item.done < entriesOf(item.exercise).length)));
@@ -93,6 +96,11 @@ export function WorkoutPlayer({
   const entries = item ? entriesOf(item.exercise) : [];
   const timed = item ? isTimed(item.exercise) : false;
   const current: SetEntry | undefined = item ? entries[item.done] : undefined;
+  const history = useExerciseHistory(item?.exercise.id).data;
+  const last = history?.days.find((day) => !day.is_today);
+  const record = history?.previous_best;
+  // Counts the pauses, so each confirmed set starts a fresh one; 0 = none running.
+  const [rest, setRest] = useState(0);
   const [amount, setAmount] = useState("");
   const [load, setLoad] = useState("");
 
@@ -102,8 +110,8 @@ export function WorkoutPlayer({
     if (!current) return;
     setAmount(num(timed ? (current.duration_sec ?? 30) : (current.reps ?? 10), 0));
     setLoad(current.load ? num(current.load) : "0");
-    // The key names the set; its values are read when it changes.
-  }, [setKey]);
+    // The key names the set; repeating last time's sets keeps the key but changes the values.
+  }, [setKey, item?.exercise.set_entries]);
 
   const done = confirmed(items);
 
@@ -113,17 +121,32 @@ export function WorkoutPlayer({
     const entry: SetEntry = timed
       ? { duration_sec: Math.round(clamp(parseDecimal(amount) ?? 30, 1, 3600)), load: weight }
       : { reps: Math.round(clamp(parseDecimal(amount) ?? 10, 1, 100)), load: weight };
-    const nextEntries = entries.map((existing, position) => (position === item.done ? entry : existing));
+    // A corrected weight carries over to the later sets that shared the old one.
+    const nextEntries = entries.map((existing, position) =>
+      position === item.done ? entry : position > item.done && (existing.load ?? 0) === (current.load ?? 0) ? { ...existing, load: weight } : existing,
+    );
     const next = items.map((existing, position) =>
       position === index ? { exercise: withEntries(existing.exercise, nextEntries), done: existing.done + 1 } : existing,
     );
     setItems(next);
     try {
       await persist(confirmed(next));
+      setRest((count) => count + 1);
+      const toBeat = record && entries.slice(0, item.done).reduce((best, done) => (beats(done, best) ? done : best), record);
+      if (toBeat && beats(entry, toBeat)) toast(t("player.record", { set: setLabel(entry, timed, t) }));
     } catch {
       // The save failed and said so: the set goes back to being unconfirmed.
       setItems(items);
     }
+  };
+
+  const repeatLast = () => {
+    if (!last) return;
+    setItems(
+      items.map((existing, position) =>
+        position === index ? { ...existing, exercise: withEntries(existing.exercise, last.set_entries.map((entry) => ({ ...entry }))) } : existing,
+      ),
+    );
   };
 
   const addSet = () => {
@@ -191,9 +214,9 @@ export function WorkoutPlayer({
           <IconButton tonal label={t("player.next")} disabled={isLast} onClick={() => setIndex(index + 1)}>
             <ChevronRight size={20} />
           </IconButton>
-          <Button variant="quiet" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setPicking(true)}>
-            {t("exercise.add")}
-          </Button>
+          <IconButton tonal label={t("exercise.add")} onClick={() => setPicking(true)}>
+            <Plus size={20} />
+          </IconButton>
           <Button className="ml-auto" onClick={() => setFinished(true)}>
             {t("player.finish")}
           </Button>
@@ -221,6 +244,23 @@ export function WorkoutPlayer({
             </div>
           </div>
         </div>
+
+        {last && (
+          <div className="flex items-center justify-between gap-3 border-y border-rule py-2.5">
+            <div className="min-w-0 text-sm">
+              <p className="text-muted">{t("player.last", { date: shortDay(locale, parseDay(last.date)) })}</p>
+              <p className="figure mt-0.5 font-normal text-ink-2">{entriesLabel(last.set_entries, timed, t)}</p>
+              {record && <p className="mt-0.5 text-muted">{t("player.best", { set: setLabel(record, timed, t) })}</p>}
+            </div>
+            {item.done === 0 && entriesLabel(last.set_entries, timed, t) !== entriesLabel(entries, timed, t) && (
+              <Button className="shrink-0" onClick={repeatLast}>
+                {t("player.repeat")}
+              </Button>
+            )}
+          </div>
+        )}
+
+        {rest > 0 && <RestTimer key={rest} onDone={() => setRest(0)} />}
 
         {current ? (
           <>

@@ -416,3 +416,45 @@ def test_saving_without_sets_drops_stale_sets(client, user, catalog):
     row = SessionExercise.query.one()
     assert row.set_entries is None
     assert today(client)["exercises"][0]["set_entries"] == [{"reps": 6, "load": 80.0}] * 4
+
+
+# --- history of one exercise ----------------------------------------------------------
+
+
+def history(client, exercise, **params):
+    response = client.get(f"/api/training/exercises/{exercise.id}/history", query_string=params)
+    assert response.status_code == 200, response.get_json()
+    return response.get_json()
+
+
+def test_exercise_history_lists_days_and_keeps_the_record_apart_from_today(client, user, catalog):
+    login(client)
+    bench = catalog["bench-press"]
+    past_session(user, catalog, 9, [("bench-press", {"set_entries": [{"reps": 5, "load": 80.0}, {"reps": 6, "load": 80.0}]})])
+    past_session(user, catalog, 3, [("bench-press", {"sets_done": 2, "reps_done": "10", "load_done": 60}), ("plank", {"sets_done": 1, "duration_sec_done": 40})])
+    assert history(client, bench)["previous_best"] == {"reps": 6, "load": 80.0}
+
+    save(client, [{"exercise": {"id": bench.id}, "set_entries": [{"reps": 3, "load": 90}]}])
+    body = history(client, bench)
+    assert [day["is_today"] for day in body["days"]] == [True, False, False]
+    assert body["days"][1]["set_entries"] == [{"reps": 10, "load": 60.0}] * 2
+    assert body["best"] == {"reps": 3, "load": 90.0}
+    assert body["previous_best"] == {"reps": 6, "load": 80.0}
+    assert len(history(client, bench, limit=1)["days"]) == 1
+
+
+def test_exercise_history_is_private_and_skips_unfinished_sessions(client, user, catalog):
+    from backend.app.models import User
+
+    other = User(username="other", email="other@example.com", password="x")
+    db.session.add(other)
+    db.session.commit()
+    past_session(other, catalog, 2, [("bench-press", {"sets_done": 1, "reps_done": "5", "load_done": 200})])
+    started = past_session(user, catalog, 1, [("bench-press", {"sets_planned": 3, "reps_planned": "10"})])
+    started.status = "active"
+    db.session.commit()
+
+    login(client)
+    body = history(client, catalog["bench-press"])
+    assert (body["days"], body["best"], body["previous_best"]) == ([], None, None)
+    assert client.get("/api/training/exercises/nope/history").status_code == 400

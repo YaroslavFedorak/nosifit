@@ -247,6 +247,7 @@ def exercises():
 
 SEARCH_LIMIT_MAX = 20
 RECENT_LIMIT_MAX = 20
+HISTORY_LIMIT_MAX = 60
 
 
 def _request_locale():
@@ -413,6 +414,59 @@ def recent_exercises():
                     for row in rows
                     if row.exercise_id in catalog
                 ]
+            }
+        )
+    except Exception as e:
+        return _error(e)
+
+
+def _best_set(entries):
+    """The heaviest set, the longer one of equals; None when nothing was done."""
+    return max(
+        (entry for entry in entries if entry.get("reps") or entry.get("duration_sec")),
+        key=lambda entry: (
+            entry.get("load") or 0,
+            entry.get("reps") or entry.get("duration_sec") or 0,
+        ),
+        default=None,
+    )
+
+
+@training_api_bp.route("/exercises/<exercise_id>/history")
+@login_required
+def exercise_history(exercise_id):
+    """The user's past days with one exercise, newest first, and the best set.
+
+    ``previous_best`` leaves today out, so a client can tell a new record.
+    """
+    try:
+        exercise_id = _clean_exercise_id(exercise_id)
+        exercise = catalog_service.exercises_by_id([exercise_id])[exercise_id]
+
+        limit = _bounded_arg("limit", 12, 1, HISTORY_LIMIT_MAX)
+        today = _local_today()
+        days = {}
+        for row, started_at in TrainingSessionService.exercise_rows(current_user.id, exercise_id):
+            entries = _logged_values(exercise, row)["set_entries"]
+            if entries:
+                days.setdefault(_local_date(started_at), []).extend(entries)
+
+        return jsonify(
+            {
+                "exercise": _exercise_brief(exercise, _exercise_names(_request_locale())),
+                "days": [
+                    {
+                        "date": day.isoformat(),
+                        "is_today": day == today,
+                        "set_entries": entries,
+                        "best": _best_set(entries),
+                    }
+                    for day, entries in list(days.items())[:limit]
+                ],
+                "best": _best_set(entry for entries in days.values() for entry in entries),
+                "previous_best": _best_set(
+                    entry for day, entries in days.items() if day != today for entry in entries
+                ),
             }
         )
     except Exception as e:
@@ -1019,6 +1073,7 @@ def day_details(date):
                     duration = is_duration_exercise(obj)
                     exercises.append(
                         {
+                            "id": obj.id,
                             "name": obj.name,
                             "slug": obj.slug,
                             "measurement_type": measurement_type_of(obj),

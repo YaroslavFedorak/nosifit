@@ -1,1 +1,1 @@
-import{dr as e,ur as t}from"./app.js";var n=e(t(),1);function r(e,t=250){let[r,i]=n.useState(e);return n.useEffect(()=>{let n=window.setTimeout(()=>i(e),t);return()=>window.clearTimeout(n)},[e,t]),r}export{r as t};
+import{mr as e,pr as t}from"./app.js";var n=e(t(),1);function r(e,t=250){let[r,i]=n.useState(e);return n.useEffect(()=>{let n=window.setTimeout(()=>i(e),t);return()=>window.clearTimeout(n)},[e,t]),r}export{r as t};

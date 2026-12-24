@@ -115,3 +115,71 @@ export function Sparkline({ values, label, tone, className }: { values: number[]
     </svg>
   );
 }
+
+/**
+ * Values over real dates: a gap between two records is as wide as the time
+ * between them. The scale starts near the lowest value, so it is labelled.
+ */
+export function LineChart({
+  points,
+  label,
+  format,
+  formatDate,
+  tone,
+}: {
+  points: Array<{ date: string; value: number }>;
+  label: string;
+  format: (value: number) => string;
+  formatDate: (date: string) => string;
+  tone?: Tone;
+}) {
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (!first || !last || points.length < 2) return null;
+  const values = points.map((point) => point.value);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const start = Date.parse(first.date);
+  const time = Date.parse(last.date) - start || 1;
+  const placed = points.map((point) => ({
+    ...point,
+    x: ((Date.parse(point.date) - start) / time) * 100,
+    y: high === low ? 50 : 100 - ((point.value - low) / (high - low)) * 100,
+  }));
+
+  return (
+    <figure data-tone={tone} role="img" aria-label={`${label}: ${formatDate(first.date)} ${format(first.value)}, ${formatDate(last.date)} ${format(last.value)}`}>
+      <div className="flex gap-3">
+        <div className="figure flex h-32 flex-col justify-between text-xs font-normal text-muted" aria-hidden="true">
+          <span>{format(high)}</span>
+          {high !== low && <span>{format(low)}</span>}
+        </div>
+        <div className="relative my-2 mr-1 h-28 flex-1">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+            <path d="M0 0H100M0 100H100" className="stroke-rule" vectorEffect="non-scaling-stroke" />
+            <polyline
+              points={placed.map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ")}
+              fill="none"
+              className="stroke-tone"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          {(placed.length <= 31 ? placed : placed.slice(-1)).map((point) => (
+            <span
+              key={point.date}
+              title={`${formatDate(point.date)}: ${format(point.value)}`}
+              className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-tone"
+              style={{ left: `${point.x}%`, top: `${point.y}%` }}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="mt-1 flex justify-between pl-9 text-xs text-muted" aria-hidden="true">
+        <span>{formatDate(first.date)}</span>
+        <span>{formatDate(last.date)}</span>
+      </div>
+    </figure>
+  );
+}

@@ -7,6 +7,32 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.17.0] - 2026-12-24
+
+### Added
+
+- During a workout the exercise shows what you did last time and your best
+  set, and one button repeats last time's sets. A set that beats your best is
+  called out as a new record.
+- A rest timer starts after every confirmed set. Its length can be changed and
+  is remembered; it stays right while the phone is locked.
+- Tapping an exercise in the training history opens its own history: the best
+  set, a chart of the best set of each day, and every day's sets.
+- Weight history: a chart and the weighings of the last month, three months or
+  year. The weight card on Nutrition opens it and now covers a month, so
+  weighing once a week is enough to see it.
+
+### Changed
+
+- A weight corrected on one set carries over to the later sets that had the
+  same weight, instead of having to be typed again.
+
+### Fixed
+
+- On a phone the Finish button of a workout is no longer cut off at the edge.
+- A past workout that fails to load says so and offers a retry instead of
+  showing an empty list.
+
 ## [0.16.0] - 2026-12-20
 
 ### Added
