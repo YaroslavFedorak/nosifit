@@ -32,7 +32,8 @@ export function ProfileSheet({ account, onClose }: { account: AccountSummary; on
   const [gender, setGender] = useState(profile.gender ?? "");
   const [age, setAge] = useState(profile.age != null ? String(profile.age) : "");
   const [height, setHeight] = useState(profile.height != null ? String(profile.height) : "");
-  const [weight, setWeight] = useState(profile.weight != null ? String(profile.weight) : "");
+  const [typedWeight, setTypedWeight] = useState<string | null>(null);
+  const weight = typedWeight ?? (profile.weight != null ? String(profile.weight) : "");
   const [activity, setActivity] = useState(profile.activity ?? "");
   const [experience, setExperience] = useState(profile.experience ?? "");
   const [workouts, setWorkouts] = useState(profile.workouts_per_week != null ? String(profile.workouts_per_week) : "");
@@ -66,7 +67,7 @@ export function ProfileSheet({ account, onClose }: { account: AccountSummary; on
         gender: gender || null,
         age: number(parsed.age),
         height: number(parsed.height),
-        weight: number(parsed.weight),
+        ...(typedWeight !== null ? { weight: number(parsed.weight) } : {}),
         activity: activity || null,
         experience: experience || null,
         workouts_per_week: number(parsed.workouts),
@@ -101,7 +102,7 @@ export function ProfileSheet({ account, onClose }: { account: AccountSummary; on
         <div className="grid grid-cols-3 gap-2">
           <TextField label={t("profile.age")} inputMode="numeric" value={age} onChange={(event) => setAge(event.target.value)} error={touched ? errors.age : null} />
           <TextField label={t("profile.height")} inputMode="decimal" value={height} onChange={(event) => setHeight(event.target.value)} suffix={t("unit.cm")} error={touched ? errors.height : null} />
-          <TextField label={t("profile.weight")} inputMode="decimal" value={weight} onChange={(event) => setWeight(event.target.value)} suffix={t("unit.kg")} error={touched ? errors.weight : null} />
+          <TextField label={t("profile.weight")} inputMode="decimal" value={weight} onChange={(event) => setTypedWeight(event.target.value)} suffix={t("unit.kg")} error={touched ? errors.weight : null} />
         </div>
 
         <SelectField label={t("profile.activity")} value={activity} onChange={(event) => setActivity(event.target.value)}>

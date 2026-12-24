@@ -81,7 +81,12 @@ def update_full():
         values = {
             "age": parse_account_age(request.form.get("age")),
             "height": parse_profile_number("height", request.form.get("height")),
-            "weight": parse_profile_number("weight", request.form.get("weight")),
+            # Left out when nobody changed it: the form may be older than the last weighing.
+            "weight": (
+                parse_profile_number("weight", request.form["weight"])
+                if "weight" in request.form
+                else profile.weight
+            ),
             "workouts_per_week": parse_profile_number(
                 "workouts_per_week", request.form.get("workouts_per_week")
             ),

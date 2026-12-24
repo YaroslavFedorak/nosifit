@@ -25,6 +25,11 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
 - A new weight saved in the profile is kept in the weight history as today's
   weighing.
 
+### Fixed
+
+- Saving a profile form that was opened before a weighing no longer brings the
+  old weight back.
+
 ## [0.17.1] - 2026-12-24
 
 ### Fixed

@@ -244,9 +244,11 @@ def test_an_account_without_a_weight_takes_the_newest_weighing_however_old(signe
 
 
 def save_profile(client, **values):
+    """Send the profile form; a field given as None is left out of it."""
     fields = {"username": "testuser", "age": "30", "height": "180", "weight": "80", "gender": "male",
               "activity": "moderate", "goal": "maintenance", **values}
-    response = client.post("/profile/update_full", data=fields, headers={"Accept": "application/json"})
+    sent = {name: value for name, value in fields.items() if value is not None}
+    response = client.post("/profile/update_full", data=sent, headers={"Accept": "application/json"})
     assert response.status_code == 200, response.get_json()
 
 
@@ -265,3 +267,13 @@ def test_a_profile_saved_without_a_new_weight_records_no_weighing(signed_in, use
 
     assert history(user) == []
     assert current(user) == kept
+
+
+def test_a_profile_form_that_leaves_the_weight_out_keeps_the_weighing(signed_in, user):
+    """The interface leaves out a weight nobody changed: the form may be older than the weighing."""
+    weigh(signed_in, 78)
+
+    save_profile(signed_in, weight=None, age="31")
+
+    assert history(user) == [(day(0), 78)]
+    assert current(user) == 78

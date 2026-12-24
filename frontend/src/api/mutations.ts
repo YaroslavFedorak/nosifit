@@ -368,7 +368,11 @@ export function useRemoveHabit() {
 
 /* Account */
 
-export type ProfileInput = Omit<AccountProfile, "wants_nutrition" | "wants_recovery" | "steps_goal" | "sports" | "big_days"> & { username: string };
+export type ProfileInput = Omit<AccountProfile, "weight" | "wants_nutrition" | "wants_recovery" | "steps_goal" | "sports" | "big_days"> & {
+  username: string;
+  /** Only when it was changed: a changed weight is recorded as today's weighing. */
+  weight?: number | null;
+};
 
 const text = (value: string | number | null): string => (value == null ? "" : String(value));
 
@@ -381,7 +385,7 @@ export function useUpdateProfile() {
         username: input.username,
         age: text(input.age),
         height: text(input.height),
-        weight: text(input.weight),
+        ...(input.weight !== undefined ? { weight: text(input.weight) } : {}),
         workouts_per_week: text(input.workouts_per_week),
         gender: text(input.gender),
         activity: text(input.activity),
