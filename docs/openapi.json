@@ -5292,6 +5292,127 @@
         }
       }
     },
+    "/training/exercises/{exercise_id}/history": {
+      "get": {
+        "operationId": "training_api.exercise_history",
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "The days one exercise was done, newest first, with the best set overall and before today.",
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "exercise": {
+                      "type": "object"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "is_today": {
+                            "type": "boolean"
+                          },
+                          "set_entries": {
+                            "type": "array",
+                            "items": {
+                              "type": "object"
+                            }
+                          },
+                          "best": {
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "best",
+                          "date",
+                          "is_today",
+                          "set_entries"
+                        ]
+                      }
+                    },
+                    "best": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "previous_best": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "best",
+                    "days",
+                    "exercise",
+                    "previous_best"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
     "/training/exercises/recent": {
       "get": {
         "operationId": "training_api.recent_exercises",

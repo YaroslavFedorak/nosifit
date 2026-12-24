@@ -167,6 +167,7 @@ def get_stats(user_id, days=7):
         "kcal": {"labels": labels, "values": kcal_values, "logged": logged},
         "weight": {
             "labels": [entry.date.strftime("%d.%m") for entry in weights],
+            "dates": [entry.date.isoformat() for entry in weights],
             "values": [entry.weight for entry in weights],
         },
         "avg_kcal": average,

@@ -95,6 +95,13 @@ export function planEntryFromOption(option: ExerciseOption): PlanEntry {
   };
 }
 
+/** Heavier wins; at the same weight, more reps or seconds do. */
+export function beats(entry: SetEntry, other: SetEntry): boolean {
+  const load = (entry.load ?? 0) - (other.load ?? 0);
+  if (load !== 0) return load > 0;
+  return (entry.reps ?? entry.duration_sec ?? 0) > (other.reps ?? other.duration_sec ?? 0);
+}
+
 /** Sum of reps × weight over all sets of reps-based exercises. */
 export function totalVolume(exercises: LoggedExercise[]): number {
   return exercises.reduce(

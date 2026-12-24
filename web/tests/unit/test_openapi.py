@@ -273,6 +273,7 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
         path=f"{SERVER_URL}/training/plans/{plan['id']}/days/{today_key}/complete",
         body={},
     )
+    check.call("training_api.exercise_history", path=f"{SERVER_URL}/training/exercises/{exercise.id}/history")
     check.call("training_api.generate_plan", body={"training_days": ["mon", "thu"]})
     check.call("training_api.save_training_setup", body={"equipment": ["dumbbells"], "injuries": ["knee"]})
     check.call("training_api.training_setup")

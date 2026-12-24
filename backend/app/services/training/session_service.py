@@ -198,6 +198,23 @@ class TrainingSessionService:
         return list(seen.values())
 
     @staticmethod
+    def exercise_rows(user_id, exercise_id, limit=500):
+        """Finished ``(row, started_at)`` pairs of one exercise, newest first."""
+        return (
+            db.session.query(SessionExercise, TrainingSession.started_at)
+            .join(TrainingSession, SessionExercise.session_id == TrainingSession.id)
+            .filter(
+                TrainingSession.user_id == user_id,
+                TrainingSession.status == "finished",
+                TrainingSession.started_at.isnot(None),
+                SessionExercise.exercise_id == exercise_id,
+            )
+            .order_by(TrainingSession.started_at.desc(), SessionExercise.id.asc())
+            .limit(limit)
+            .all()
+        )
+
+    @staticmethod
     def finish_session(session, fatigue_after=None, finished_at=None):
         session.fatigue_after = fatigue_after
         TrainingSessionService._close(session, finished_at)

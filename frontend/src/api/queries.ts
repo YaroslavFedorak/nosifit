@@ -9,6 +9,7 @@ import type {
   DashboardRecommendation,
   DashboardToday,
   Dish,
+  ExerciseHistory,
   ExerciseOption,
   Habit,
   HabitCatalogItem,
@@ -158,6 +159,14 @@ export const useExerciseOptions = (query: string, enabled: boolean) =>
       ).items,
     enabled,
     placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+
+export const useExerciseHistory = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["training", "exercise-history", id],
+    queryFn: () => api.get<ExerciseHistory>(`/api/training/exercises/${encodeURIComponent(id ?? "")}/history?locale=${locale()}`),
+    enabled: id != null,
     staleTime: 60_000,
   });
 

@@ -179,10 +179,19 @@ export interface ExerciseOption {
   last?: { sets: number; reps: string | null; duration_sec: number | null; load: number | null; set_entries?: SetEntry[] } | null;
 }
 
+/** The days an exercise was done, newest first. */
+export interface ExerciseHistory {
+  exercise: ExerciseOption;
+  days: Array<{ date: string; is_today: boolean; set_entries: SetEntry[]; best: SetEntry | null }>;
+  best: SetEntry | null;
+  /** The best set before today: what a new record has to beat. */
+  previous_best: SetEntry | null;
+}
+
 export interface TrainingDayDetails {
   sessions: Array<{
     session_id: number;
-    exercises: Array<{ name: string; slug?: string; sets: number; reps: number | string | null; load: number; duration_sec?: number | null }>;
+    exercises: Array<{ id: string; name: string; slug?: string; sets: number; reps: number | string | null; load: number; duration_sec?: number | null }>;
   }>;
 }
 
@@ -265,7 +274,7 @@ export interface NutritionHeatmapDay {
 
 export interface NutritionStats {
   kcal: { labels: string[]; values: Array<number | null>; logged: boolean[] };
-  weight: { labels: string[]; values: number[] };
+  weight: { labels: string[]; dates: string[]; values: number[] };
   avg_kcal: number | null;
   avg_kcal_days: number;
   goal_kcal: number | null;

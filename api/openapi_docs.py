@@ -527,6 +527,17 @@ OPERATIONS = {
         "summary": "Exercises matching a name or slug, done-before first.",
         "response": obj(["items", "query", "has_more"], items=arr(ANY_OBJECT), query=STR, has_more=BOOL),
     },
+    "training_api.exercise_history": {
+        "summary": "The days one exercise was done, newest first, with the best set overall and before today.",
+        "response": obj(
+            ["exercise", "days", "best", "previous_best"],
+            exercise=ANY_OBJECT,
+            days=arr(obj(["date", "is_today", "set_entries", "best"], date=DATE, is_today=BOOL, set_entries=arr(ANY_OBJECT), best=nullable(ANY_OBJECT))),
+            best=nullable(ANY_OBJECT),
+            previous_best=nullable(ANY_OBJECT),
+        ),
+        "errors": [400],
+    },
     "training_api.heatmap": {
         "summary": "Training stress per day of a year.",
         "response": obj(
