@@ -522,6 +522,26 @@ OPERATIONS = {
         "response": obj(["id"], id=INT),
         "errors": [400],
     },
+    "training_api.complete_session": {
+        "summary": "Save a whole workout: over the session session_id names, or as a new one. An empty list deletes it. "
+                   "With date it is the workout of a past day (a new one up to a year back), and an unknown session_id is a 404.",
+        "request": obj(
+            ["exercises"],
+            exercises=arr(ANY_OBJECT),
+            session_id=nullable(INT),
+            date=DATE,
+            strict=BOOL,
+            fatigue_before=INT,
+            fatigue_after=INT,
+        ),
+        "response": obj(["id", "hard_sets"], id=nullable(INT), date=DATE, is_today=BOOL, deleted=BOOL, hard_sets=NUM),
+        "errors": [400, 404],
+    },
+    "training_api.day_details": {
+        "summary": "The workouts of a day (YYYY-MM-DD) with every logged set.",
+        "response": obj(["sessions"], sessions=arr(ANY_OBJECT)),
+        "errors": [400],
+    },
     "training_api.today_logged_session": {
         "summary": "The latest session started today, if any.",
         "response": obj(["session"], session=nullable(ANY_OBJECT)),

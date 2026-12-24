@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import Dict, Any, Optional
 
 from backend.app.extensions import db
 from backend.app.models.recovery.daily_recovery_snapshot import DailyRecoverySnapshot
 from backend.app.services.recovery.recovery_score_service import RecoveryScoreService
 from backend.app.services.recovery.habit_service import HabitService
+from backend.app.services.training.model import TrainingModelService, parameters
 from backend.app.utils import clock
 
 
@@ -37,6 +38,28 @@ class SnapshotService:
         snapshot.training_score = training_score
         snapshot.energy_score = energy_score
         snapshot.recovery_score = recovery_score
+
+    def refresh_training_scores(self, user_id: int, changed_day: date) -> None:
+        """Recalculate the training part of the saved days a changed workout reaches.
+
+        The sleep debt inside a saved recovery score was not stored and cannot
+        be worked out again for a past day, so the score moves by as much as
+        its weighted base does.
+        """
+        last_day = changed_day + timedelta(days=parameters.TRAINING_READINESS_LOOKBACK_DAYS)
+        snapshots = DailyRecoverySnapshot.query.filter(
+            DailyRecoverySnapshot.user_id == user_id,
+            DailyRecoverySnapshot.date.between(changed_day, last_day),
+        ).all()
+        scores = TrainingModelService.readiness_scores(user_id, [snapshot.date for snapshot in snapshots])
+
+        for snapshot in snapshots:
+            before = self.scores.weighted_base(snapshot.sleep_score, snapshot.habit_score, snapshot.training_score)
+            snapshot.training_score = scores[snapshot.date]
+            after = self.scores.weighted_base(snapshot.sleep_score, snapshot.habit_score, snapshot.training_score)
+            snapshot.recovery_score = max(0, min(100, snapshot.recovery_score + after - before))
+
+        db.session.commit()
 
     def generate_snapshot(
         self,

@@ -110,12 +110,16 @@ export function totalVolume(exercises: LoggedExercise[]): number {
   );
 }
 
+/** The model weighs sets by effort ("14.6"); the screen counts them as whole sets. */
+export const wholeSets = (value: number): number => Math.max(1, Math.round(value));
+
 export const totalSets = (exercises: LoggedExercise[]): number => exercises.reduce((sum, exercise) => sum + entriesOf(exercise).length, 0);
 
-/** The body POST /api/training/sessions/complete expects: today's whole workout, replaced. */
-export function sessionPayload(sessionId: number | null, exercises: LoggedExercise[]) {
+/** The body POST /api/training/sessions/complete expects: the whole workout of a day, replaced. */
+export function sessionPayload(sessionId: number | null, exercises: LoggedExercise[], date?: string) {
   return {
     session_id: sessionId,
+    date,
     exercises: exercises.map((exercise) => {
       const entries = entriesOf(exercise);
       const first = entries[0];

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import type { Tone } from "../design/tokens";
 import { useT } from "../i18n";
@@ -16,6 +16,38 @@ export interface CalendarDay {
 
 const startOfMonth = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), 1);
 
+/** One day at a time, with the calendar for anything further away. */
+export function DaySwitcher({
+  date,
+  label,
+  onChange,
+  onCalendar,
+}: {
+  date: string;
+  label: string;
+  onChange: (date: string) => void;
+  onCalendar: () => void;
+}) {
+  const { t } = useT();
+  const move = (days: number) => onChange(isoDay(addDays(parseDay(date), days)));
+  return (
+    <div className="mb-4 flex items-center gap-1">
+      <IconButton label={t("food.day.prev")} onClick={() => move(-1)}>
+        <ChevronLeft size={20} />
+      </IconButton>
+      <p className="min-w-0 flex-1 text-center font-medium leading-[1.3] tab:flex-none tab:px-2" aria-live="polite">
+        {label}
+      </p>
+      <IconButton label={t("food.day.next")} disabled={date >= isoDay()} onClick={() => move(1)}>
+        <ChevronRight size={20} />
+      </IconButton>
+      <IconButton label={t("cal.open")} className="tab:ml-auto" onClick={onCalendar}>
+        <CalendarDays size={20} />
+      </IconButton>
+    </div>
+  );
+}
+
 /**
  * The full history one month at a time, with cells big enough to tap. The
  * day under the grid shows `detail` for the picked date when a page gives one.
@@ -26,6 +58,7 @@ export function CalendarSheet({
   title,
   tone,
   days,
+  from,
   detail,
 }: {
   open: boolean;
@@ -33,6 +66,8 @@ export function CalendarSheet({
   title: string;
   tone?: Tone;
   days: CalendarDay[];
+  /** The months go back at least to this day, whether or not it has a record. */
+  from?: string;
   detail?: (date: string) => ReactNode;
 }) {
   const { t, locale } = useT();
@@ -46,8 +81,9 @@ export function CalendarSheet({
       .filter((day) => day.level > 0)
       .map((day) => day.date)
       .sort()[0];
-    return startOfMonth(first ? parseDay(first) : addDays(new Date(), -60));
-  }, [days]);
+    const start = from && (!first || from < first) ? from : first;
+    return startOfMonth(start ? parseDay(start) : addDays(new Date(), -60));
+  }, [days, from]);
   const latest = startOfMonth(new Date());
 
   const leading = (cursor.getDay() + 6) % 7;

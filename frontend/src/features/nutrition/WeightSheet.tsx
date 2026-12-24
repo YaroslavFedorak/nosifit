@@ -2,15 +2,12 @@ import { useState } from "react";
 import { useSetWeight } from "../../api/mutations";
 import { useNutritionStats, useWeight } from "../../api/queries";
 import { useT } from "../../i18n";
-import { addDays, dateText, isoDay, num, parseDay } from "../../lib/format";
+import { dateText, isoDay, num, oldestDay, parseDay } from "../../lib/format";
 import { toast } from "../../lib/toast";
 import { Button } from "../../ui/Button";
 import { TextField } from "../../ui/Field";
 import { Sheet } from "../../ui/Sheet";
 import { WeightField, parseKg } from "./WeightField";
-
-/** The server takes a missed day up to this many days back. */
-const OLDEST_DAYS = 365;
 
 /**
  * Body weight for today or a day that was missed. It starts from the weighing
@@ -19,7 +16,7 @@ const OLDEST_DAYS = 365;
 export function WeightSheet({ onClose }: { onClose: () => void }) {
   const { t, locale } = useT();
   const today = isoDay();
-  const oldest = isoDay(addDays(new Date(), -OLDEST_DAYS));
+  const oldest = oldestDay();
   const [date, setDate] = useState(today);
   const [typed, setTyped] = useState<string | null>(null);
   const isToday = date === today;

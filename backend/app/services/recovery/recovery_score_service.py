@@ -65,6 +65,15 @@ class RecoveryScoreService:
         debt_penalty = debt_minutes // SLEEP_DEBT_DIVISOR
         return load_penalty, debt_penalty
 
+    @staticmethod
+    def weighted_base(sleep_score: int, habit_score: int, training_score: int) -> int:
+        """The recovery score before the sleep debt is taken off."""
+        return int(
+            (sleep_score or 0) * SLEEP_WEIGHT
+            + (training_score or 0) * TRAINING_WEIGHT
+            + (habit_score or 0) * HABIT_WEIGHT
+        )
+
     def calculate_recovery_score(
         self,
         user_id: int,
@@ -78,12 +87,7 @@ class RecoveryScoreService:
             user_id, required_sleep_minutes, target_date=target_date
         )
 
-        base = int(
-            (sleep_score or 0) * SLEEP_WEIGHT
-            + (training_score or 0) * TRAINING_WEIGHT
-            + (habit_score or 0) * HABIT_WEIGHT
-        )
-
+        base = self.weighted_base(sleep_score, habit_score, training_score)
         final = base - (load_penalty + debt_penalty)
         return max(0, min(100, final))
 

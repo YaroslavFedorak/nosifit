@@ -23,6 +23,7 @@ import type {
   ReminderKind,
   ReminderSettings,
   Reminders,
+  SavedSession,
   TrainingSetup,
   Weekday,
 } from "./types";
@@ -124,11 +125,20 @@ export function useSaveSports() {
   });
 }
 
+/** Saves a whole workout. `date` is its day; without one it is today's. */
 export function useSaveSession() {
+  const client = useQueryClient();
+  const defaults = useDefaults("training", "recovery");
   return useMutation({
-    mutationFn: ({ sessionId, exercises }: { sessionId: number | null; exercises: LoggedExercise[] }) =>
-      api.post<{ id: number | null }>("/api/training/sessions/complete", sessionPayload(sessionId, exercises)),
-    ...useDefaults("training", "recovery"),
+    mutationFn: ({ sessionId, date, exercises }: { sessionId: number | null; date?: string; exercises: LoggedExercise[] }) =>
+      api.post<SavedSession>("/api/training/sessions/complete", sessionPayload(sessionId, exercises, date)),
+    ...defaults,
+    // A save may go through and only its answer get lost. The next try has to
+    // start from the day as it is now, or it would add the workout again.
+    onError: (_error, { date }) => {
+      defaults.onError();
+      return client.invalidateQueries({ queryKey: ["training", "day", date] });
+    },
   });
 }
 

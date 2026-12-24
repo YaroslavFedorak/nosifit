@@ -1,30 +1,50 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSaveSession } from "../../api/mutations";
 import { useTrainingSession } from "../../api/queries";
 import type { LoggedExercise, SetEntry } from "../../api/types";
 import { entriesOf, isTimed } from "../../domain/training";
-import type { I18n } from "../../i18n";
-import { num } from "../../lib/format";
+import { useT, type I18n } from "../../i18n";
+import { dateText, num, parseDay } from "../../lib/format";
+import { toast } from "../../lib/toast";
 
 /**
  * Today's workout and the one way to change it: the whole list is sent and
- * replaces what the server has. The session id is remembered from the first
+ * replaces what the server has. The session is remembered from the first
  * save, so a second change made before the list reloads edits the same
  * session instead of starting another.
+ *
+ * A workout belongs to the day it started on. After midnight today's list no
+ * longer has it, so while the player is open (`playing`) it is kept here and
+ * goes on being saved; otherwise the rest of it would become a second workout.
  */
-export function useWorkout() {
+export function useWorkout(playing: boolean) {
+  const { t, locale } = useT();
   const session = useTrainingSession();
   const save = useSaveSession();
-  const id = useRef<number | null>(null);
-  if (session.data?.id) id.current = session.data.id;
-  if (session.data === null && !save.isPending) id.current = null;
+  const target = useRef<{ id: number; date: string } | null>(null);
+  const [earlierDay, setEarlierDay] = useState<string | null>(null);
+
+  if (!playing || !target.current) {
+    if (session.data) target.current = session.data;
+    else if (session.data === null && !save.isPending) target.current = null;
+  }
 
   const persist = async (exercises: LoggedExercise[]): Promise<void> => {
-    const saved = await save.mutateAsync({ sessionId: id.current, exercises });
-    id.current = saved.id ?? null;
+    const saved = await save.mutateAsync({ sessionId: target.current?.id ?? null, date: target.current?.date, exercises });
+    target.current = saved.id === null ? null : saved;
+    setEarlierDay(saved.id === null || saved.is_today ? null : saved.date);
   };
 
+  // The tab shows a new, empty day by now: say where the workout is.
+  useEffect(() => {
+    if (!earlierDay || playing) return;
+    toast(t("workout.savedFor", { day: dateText(locale, parseDay(earlierDay), { day: "numeric", month: "long" }) }));
+    setEarlierDay(null);
+  }, [earlierDay, playing]);
+
   return {
+    /** The day the workout in hand is saved on. */
+    date: target.current?.date,
     loading: session.isPending,
     failed: session.isError,
     retry: () => void session.refetch(),
@@ -34,11 +54,11 @@ export function useWorkout() {
   };
 }
 
-/** One set in words: "10 × 40 кг", "12 повт.", "30 с". */
+/** One set in words: "10 × 40 кг", "12 повт.", "30 с". A line never breaks inside it. */
 export function setLabel(entry: SetEntry, timed: boolean, t: I18n["t"]): string {
-  const load = entry.load ?? 0;
-  if (timed) return load > 0 ? `${entry.duration_sec ?? 0} ${t("unit.s")} × ${num(load)} ${t("unit.kg")}` : `${entry.duration_sec ?? 0} ${t("unit.s")}`;
-  return load > 0 ? `${entry.reps ?? 0} × ${num(load)} ${t("unit.kg")}` : `${entry.reps ?? 0} ${t("unit.reps")}`;
+  const load = entry.load ? ` × ${num(entry.load)} ${t("unit.kg")}` : "";
+  const amount = timed ? `${entry.duration_sec ?? 0} ${t("unit.s")}` : load ? `${entry.reps ?? 0}` : `${entry.reps ?? 0} ${t("unit.reps")}`;
+  return `${amount}${load}`.replaceAll(" ", "\u00a0");
 }
 
 /** An exercise's sets in one line: "3 × 10 × 40 кг" when they match, each set otherwise. */

@@ -49,6 +49,14 @@ export function addDays(date: Date, days: number): Date {
   return copy;
 }
 
+/** The first day that can still be filled in: the server takes a missed day up to a year back. */
+export const oldestDay = (): string => isoDay(addDays(new Date(), -365));
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The day an address names; null when it names none or one that is still to come. */
+export const dayParam = (value: string | null): string | null => (value && DAY.test(value) && value <= isoDay() ? value : null);
+
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 /**

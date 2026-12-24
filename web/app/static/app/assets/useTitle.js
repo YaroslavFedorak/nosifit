@@ -1,1 +1,1 @@
-import{_r as e,vr as t}from"./app.js";var n=t(e(),1);function r(e){n.useEffect(()=>{document.title=`${e} · NosiFit`},[e])}export{r as t};
+import{Cr as e,Sr as t}from"./app.js";var n=e(t(),1);function r(e){n.useEffect(()=>{document.title=`${e} · NosiFit`},[e])}export{r as t};

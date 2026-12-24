@@ -7,6 +7,26 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.19.0] - 2026-12-24
+
+### Added
+
+- A forgotten workout can be logged on its own day, up to a year back: with "Log
+  a past day" in the training history or by picking the day in its calendar.
+- A past workout can be corrected or deleted, however old it is: its exercises,
+  sets, reps and weight. Records, muscle readiness and the daily score follow at
+  once, and the saved recovery scores of that day and the seven after it are
+  calculated again.
+- The training calendar goes back at least a year and opens the picked day.
+
+### Fixed
+
+- A workout that runs past midnight stays one workout, on the day it started.
+  The site used to record it twice: the sets done before midnight on one day,
+  and all of them on the next.
+- The training history shows the sets as they were done. Uneven ones used to
+  appear as one average, such as 3 × 7 × 81.4 kg.
+
 ## [0.18.0] - 2026-12-24
 
 ### Added
