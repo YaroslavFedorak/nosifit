@@ -126,6 +126,11 @@ export function Sheet({
     };
   }, [open]);
 
+  // A step that replaces the focused element would drop the focus to the page behind.
+  useEffect(() => {
+    if (open && document.activeElement === document.body) panel.current?.focus({ preventScroll: true });
+  });
+
   if (!open) return null;
 
   return createPortal(

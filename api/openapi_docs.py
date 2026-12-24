@@ -217,6 +217,7 @@ SCHEMAS = {
         # WHO adult class; null (not classified) under 18 or without an age.
         bmi_category=nullable(STR),
         bmi_classified=BOOL,
+        date=DATE,
         status=STR,
     ),
     "Product": obj(
@@ -443,10 +444,16 @@ OPERATIONS = {
         "errors": [404],
     },
     "nutrition_api.api_update_weight": {
-        "summary": "Record today's body weight (kg).",
-        "request": obj(["weight"], weight=NUM),
+        "summary": "Record body weight (kg) for today or, with date, for a past day; replaces that day's weighing. "
+                   "The newest weighing is the current weight.",
+        "request": obj(["weight"], weight=NUM, date=DATE),
         "response": ref("Weight"),
         "errors": [400],
+    },
+    "nutrition_api.api_delete_weight": {
+        "summary": "Delete the weighing of a day (YYYY-MM-DD). The current weight goes back to the one before.",
+        "response": ref("Status"),
+        "errors": [400, 404],
     },
     "nutrition_api.api_products": {"summary": "Search the product catalog.", "response": ref("ProductList")},
     "nutrition_api.api_submit_product": {

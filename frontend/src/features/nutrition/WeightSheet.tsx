@@ -1,23 +1,52 @@
 import { useState } from "react";
 import { useSetWeight } from "../../api/mutations";
-import { useWeight } from "../../api/queries";
+import { useNutritionStats, useWeight } from "../../api/queries";
 import { useT } from "../../i18n";
-import { num, parseDecimal } from "../../lib/format";
+import { addDays, dateText, isoDay, num, parseDay } from "../../lib/format";
+import { toast } from "../../lib/toast";
 import { Button } from "../../ui/Button";
-import { Stepper } from "../../ui/Field";
+import { TextField } from "../../ui/Field";
 import { Sheet } from "../../ui/Sheet";
+import { WeightField, parseKg } from "./WeightField";
 
-const MIN_KG = 20;
-const MAX_KG = 400;
+/** The server takes a missed day up to this many days back. */
+const OLDEST_DAYS = 365;
 
-/** Today's body weight. It starts from the last weighing, so a small change is two taps. */
+/**
+ * Body weight for today or a day that was missed. It starts from the weighing
+ * of that day or the last one before it, so a small change is two taps.
+ */
 export function WeightSheet({ onClose }: { onClose: () => void }) {
-  const { t } = useT();
-  const weight = useWeight();
+  const { t, locale } = useT();
+  const today = isoDay();
+  const oldest = isoDay(addDays(new Date(), -OLDEST_DAYS));
+  const [date, setDate] = useState(today);
+  const [typed, setTyped] = useState<string | null>(null);
+  const isToday = date === today;
+  const allowed = date >= oldest && date <= today;
+  const current = useWeight().data?.weight;
+  const past = useNutritionStats("all", allowed && !isToday).data?.weight;
   const save = useSetWeight();
-  const [value, setValue] = useState(() => (weight.data?.weight ? num(weight.data.weight) : ""));
-  const parsed = parseDecimal(value);
-  const valid = parsed !== null && parsed >= MIN_KG && parsed <= MAX_KG;
+
+  // Weighings run from the oldest, so this is the last one up to the picked day.
+  const last = past ? past.dates.filter((day) => day <= date).length - 1 : -1;
+  const saved = !isToday && past?.dates[last] === date ? past.values[last] : undefined;
+  const start = isToday ? current : past && (past.values[last] ?? current);
+  const value = typed ?? (start == null ? "" : num(start, 2));
+  const kg = parseKg(value);
+
+  const submit = () => {
+    if (kg === null || !allowed) return;
+    save.mutate(
+      { kg, date: isToday ? undefined : date },
+      {
+        onSuccess: () => {
+          if (!isToday) toast(t("weight.savedFor", { day: dateText(locale, parseDay(date), { day: "numeric", month: "long" }) }));
+          onClose();
+        },
+      },
+    );
+  };
 
   return (
     <Sheet
@@ -26,13 +55,24 @@ export function WeightSheet({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       title={t("weight.title")}
       footer={
-        <Button variant="primary" size="lg" block disabled={!valid} busy={save.isPending} onClick={() => valid && save.mutate(parsed, { onSuccess: onClose })}>
+        <Button variant="primary" size="lg" block disabled={kg === null || !allowed} busy={save.isPending} onClick={submit}>
           {t("common.save")}
         </Button>
       }
     >
-      <Stepper label={t("weight.field")} value={value} onChange={setValue} step={0.1} min={MIN_KG} max={MAX_KG} decimals={1} unit={t("unit.kg")} autoFocus />
-      <p className="mt-3 text-sm text-muted">{t("weight.hint")}</p>
+      <div className="grid gap-4">
+        <TextField
+          label={t("steps.date")}
+          type="date"
+          value={date}
+          min={oldest}
+          max={today}
+          onChange={(event) => setDate(event.target.value)}
+          error={allowed ? null : t("weight.dateError")}
+        />
+        <WeightField value={value} onChange={setTyped} />
+        <p className="text-sm text-muted">{saved != null ? t("weight.hintSaved", { n: num(saved, 2) }) : t("weight.hint")}</p>
+      </div>
     </Sheet>
   );
 }

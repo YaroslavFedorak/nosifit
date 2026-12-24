@@ -12,10 +12,13 @@ own yet). Tests replace :func:`now` to pin the clock.
 from __future__ import annotations
 
 import os
-from datetime import date, datetime, time, timezone, tzinfo
+from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 DEFAULT_TIMEZONE = "Europe/Kyiv"
+
+# How far back a forgotten day can still be filled in.
+MAX_BACKFILL_DAYS = 365
 
 
 def timezone_name() -> str:
@@ -40,6 +43,12 @@ def now() -> datetime:
 
 def today() -> date:
     return now().date()
+
+
+def can_be_logged(day: date) -> bool:
+    """Whether a day can still be filled in: not ahead of today, not over a year back."""
+    current = today()
+    return current - timedelta(days=MAX_BACKFILL_DAYS) <= day <= current
 
 
 def local_date(moment: datetime) -> date:

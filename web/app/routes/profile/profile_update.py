@@ -2,6 +2,8 @@ from flask import Blueprint, current_app, jsonify, request, redirect, url_for, f
 from flask_login import login_required, current_user
 
 from backend.app.extensions import db
+from backend.app.models.nutrition.goal_history import lock_profile_writes
+from backend.app.utils import clock
 from backend.app.utils.validation import (
     ValidationError,
     clean_choice,
@@ -13,6 +15,7 @@ from backend.app.utils.validation import (
 from backend.app.services.nutrition.calories_service import (
     update_user_nutrition_goals,
 )
+from backend.app.services.nutrition.weight_service import record_weighing
 
 profile_update_bp = Blueprint(
     "profile_update",
@@ -96,6 +99,11 @@ def update_full():
         return _answer("Перевірте дані профілю", "error", "invalid_profile", 400)
 
     try:
+        weight = values["weight"]
+        if weight is not None and weight != profile.weight:
+            lock_profile_writes(db.session, user.id)
+            record_weighing(user.id, weight, clock.today())
+
         user.username = username
         for field, value in values.items():
             setattr(profile, field, value)

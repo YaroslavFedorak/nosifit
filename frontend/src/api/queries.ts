@@ -213,7 +213,7 @@ export const nutritionStatsQuery = (days: number | "all" = 7) =>
     queryKey: ["nutrition", "stats", days],
     queryFn: () => api.get<NutritionStats>(`/api/nutrition/stats?days=${days}`),
   });
-export const useNutritionStats = (days: number | "all" = 7) => useQuery(nutritionStatsQuery(days));
+export const useNutritionStats = (days: number | "all" = 7, enabled = true) => useQuery({ ...nutritionStatsQuery(days), enabled });
 
 export const useReminders = () => useQuery({ queryKey: ["account", "reminders"], queryFn: () => api.get<Reminders>("/api/reminders") });
 

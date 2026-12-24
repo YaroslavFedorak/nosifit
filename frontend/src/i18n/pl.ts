@@ -133,7 +133,7 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "steps.chartDaily": "Kroki dziennie",
   "steps.chartAverage": "Średnio kroków dziennie",
   "steps.tapHint": "Dotknij dnia, aby go zmienić.",
-  "log.weightHint": "Dzisiejsze ważenie",
+  "log.weightHint": "Dzisiejsza lub z wcześniejszego dnia",
 
   "next.sleep.title": "Jak się spało?",
   "next.sleep.text": "Zapisz, o której się położyłeś i o której wstałeś. To dwa pola.",
@@ -307,8 +307,11 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "water.undo": "Cofnij szklankę",
 
   "weight.title": "Waga",
-  "weight.field": "Waga dziś",
+  "weight.field": "Waga",
   "weight.hint": "Najdokładniej ważyć się rano, o tej samej porze.",
+  "weight.hintSaved": "Dla tego dnia zapisano już {n} kg. Nowa liczba zastąpi starą.",
+  "weight.savedFor": "Waga z {day} zapisana",
+  "weight.dateError": "Wybierz datę z ostatniego roku, nie późniejszą niż dziś.",
   "weight.none": "jeszcze nie zapisano",
   "weight.add": "Zapisz",
   "weight.update": "Zaktualizuj",

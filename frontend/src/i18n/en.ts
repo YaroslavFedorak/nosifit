@@ -117,7 +117,7 @@ export const en = {
   "steps.chartDaily": "Steps a day",
   "steps.chartAverage": "Average steps a day",
   "steps.tapHint": "Tap a day to change it.",
-  "log.weightHint": "Today's weighing",
+  "log.weightHint": "For today or a past day",
 
   "next.sleep.title": "How did you sleep?",
   "next.sleep.text": "Log when you went to bed and when you woke up. It is two fields.",
@@ -291,8 +291,11 @@ export const en = {
   "water.undo": "Take a glass back",
 
   "weight.title": "Weight",
-  "weight.field": "Weight today",
+  "weight.field": "Weight",
   "weight.hint": "Weighing is most accurate in the morning, at the same time each day.",
+  "weight.hintSaved": "{n} kg is already logged for this day. The new number will replace it.",
+  "weight.savedFor": "Weight for {day} saved",
+  "weight.dateError": "Pick a date within the last year, no later than today.",
   "weight.none": "not logged yet",
   "weight.add": "Log",
   "weight.update": "Update",

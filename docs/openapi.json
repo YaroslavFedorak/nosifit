@@ -3298,7 +3298,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "Record today's body weight (kg).",
+        "summary": "Record body weight (kg) for today or, with date, for a past day; replaces that day's weighing. The newest weighing is the current weight.",
         "requestBody": {
           "required": false,
           "content": {
@@ -3308,6 +3308,10 @@
                 "properties": {
                   "weight": {
                     "type": "number"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
                   }
                 },
                 "required": [
@@ -3336,6 +3340,72 @@
           },
           "403": {
             "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/nutrition/weight/{date_string}": {
+      "delete": {
+        "operationId": "nutrition_api.api_delete_weight",
+        "tags": [
+          "nutrition"
+        ],
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "mobileToken": []
+          }
+        ],
+        "x-auth": "session",
+        "summary": "Delete the weighing of a day (YYYY-MM-DD). The current weight goes back to the one before.",
+        "parameters": [
+          {
+            "name": "date_string",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Not described yet."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
@@ -7519,6 +7589,10 @@
           },
           "bmi_classified": {
             "type": "boolean"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
           },
           "status": {
             "type": "string"

@@ -230,9 +230,17 @@ export function useAddWater() {
   });
 }
 
+/** Saves today's weighing or, with a date, a past day's. */
 export function useSetWeight() {
   return useMutation({
-    mutationFn: (kg: number) => api.post("/api/nutrition/weight", { weight: kg }),
+    mutationFn: ({ kg, date }: { kg: number; date?: string }) => api.post("/api/nutrition/weight", { weight: kg, ...(date ? { date } : {}) }),
+    ...useDefaults("nutrition", "account"),
+  });
+}
+
+export function useDeleteWeight() {
+  return useMutation({
+    mutationFn: (date: string) => api.del(`/api/nutrition/weight/${date}`),
     ...useDefaults("nutrition", "account"),
   });
 }

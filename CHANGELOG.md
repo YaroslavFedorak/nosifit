@@ -7,6 +7,24 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.18.0] - 2026-12-24
+
+### Added
+
+- A weight can be logged for a day that was missed: the form has a date, up to
+  a year back. For a day that already has a weighing it says so before the new
+  number replaces it.
+- Tapping a weighing in the weight history corrects or removes it, however old
+  it is. The list also opens in full when a period has more than ten.
+
+### Changed
+
+- The current weight, which the calorie and water goals and the BMI use, is
+  always the newest weighing, not the last one typed in. Removing the newest
+  weighing brings the one before it back.
+- A new weight saved in the profile is kept in the weight history as today's
+  weighing.
+
 ## [0.17.1] - 2026-12-24
 
 ### Fixed

@@ -94,9 +94,10 @@ export function Row({
   href,
   onClick,
   disabled,
+  autoFocus,
   className,
   ...content
-}: RowContent & { to?: string; href?: string; onClick?: () => void; disabled?: boolean; className?: string }) {
+}: RowContent & { to?: string; href?: string; onClick?: () => void; disabled?: boolean; autoFocus?: boolean; className?: string }) {
   if (to) {
     return (
       <Link to={to} className={cn(ROW, ROW_ACTIVE, className)}>
@@ -113,7 +114,7 @@ export function Row({
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} disabled={disabled} className={cn(ROW, ROW_ACTIVE, "disabled:cursor-not-allowed disabled:opacity-55", className)}>
+      <button type="button" onClick={onClick} disabled={disabled} autoFocus={autoFocus} className={cn(ROW, ROW_ACTIVE, "disabled:cursor-not-allowed disabled:opacity-55", className)}>
         <RowBody {...content} />
       </button>
     );

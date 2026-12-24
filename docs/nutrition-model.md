@@ -35,6 +35,25 @@ from it sees their day change at the wrong hour. Meals, water, weights,
 targets, statistics, the dashboard and the recommendations all use
 `clock.today()`.
 
+A forgotten day can be filled in up to 365 days back, never ahead of today
+(`clock.can_be_logged`): water and weighings follow this one rule.
+
+## Weight
+
+One weighing a day (`user_weight_history`); a second one on the same day
+replaces the first. A weighing can be added for a past day, corrected and
+deleted; one that is already there can be corrected however old it is.
+
+The profile's weight, which the targets, the fluid goal and the BMI use, is the
+**newest** weighing, not the last one entered:
+
+* Adding or correcting an older weighing leaves it alone.
+* Deleting the newest one brings the weighing before it back. With none left
+  the weight is unknown, as it is for a user who never gave one.
+* A weight changed in the profile form is stored as today's weighing.
+* The weight given at sign-up is not a weighing. It counts as newer than any
+  weighing from before the account, so filling in old ones does not change it.
+
 ## Calorie and macro targets
 
 Profile -> `calories_service` -> stored (when changed) -> read by `goals_service`.
@@ -81,14 +100,15 @@ for incomplete profiles, are gone.)
 `nutrition_goal_history(user_id, effective_from, calories, protein, fat,
 carbs, fiber)`. A row is written inside the flush that saves a profile whose
 weight, height, age, sex, activity or goal changed (and the targets changed):
-the profile form, onboarding and a new weight all go through it. Several changes
+the profile form, onboarding and a new, corrected or deleted weight all go through it. Several changes
 on one day keep the last: the row is written with one atomic
 `INSERT ... ON CONFLICT (user_id, effective_from) DO UPDATE`, so two saves of the
 same user at the same moment cannot collide on the unique key.
 
 Concurrent saves follow one locking protocol (`goal_history.py`): a transaction
 that writes a user's profile row first takes a transaction-scoped advisory lock
-for that user (before the first UPDATE of the row, whichever column it changes),
+for that user (before the first UPDATE of the row, whichever column it changes, and
+before a weighing's row, which is written in the same transaction),
 so writers queue on the lock and never wait for each other's row lock while
 holding it (no deadlock). The targets are then calculated from the committed
 profile row plus this transaction's own changes - not from the possibly stale
@@ -292,5 +312,6 @@ New or nullable fields: `goals.available`/`source`, `goals_available`,
 `kcal_remaining`, `water_goal`/`water_percent`/`recommended` may be `null`,
 `balance_status` also `unavailable` / `no_data`, `quality` is an object with
 `score` possibly `null`, `weight_trend` is a code, `bmi_category`,
-`bmi_classified`, heatmap `goal_estimated`, `/water` accepts `date`.
+`bmi_classified`, heatmap `goal_estimated`, `/water` and `/weight` accept `date`,
+`DELETE /weight/<date>` removes a weighing.
 `docs/openapi.json` describes them.

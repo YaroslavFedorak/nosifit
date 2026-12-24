@@ -38,7 +38,7 @@ from :func:`water_goal_for_user`.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
 from sqlalchemy import Float, Numeric, cast, func
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -65,9 +65,6 @@ ACTIVITY_FACTORS = {
     "active": 1.10,
     "very_active": 1.15,
 }
-
-# How far back a water entry may be added for a past day.
-MAX_BACKFILL_DAYS = 365
 
 
 class WaterValidationError(ValueError):
@@ -270,12 +267,9 @@ def get_water_data(user_id, target_date=None):
 
 def validate_water_date(target_date):
     """``target_date`` must be a day that can still be logged."""
-    today = clock.today()
-    if target_date > today:
-        raise WaterValidationError("Date cannot be in the future")
-    if target_date < today - timedelta(days=MAX_BACKFILL_DAYS):
+    if not clock.can_be_logged(target_date):
         raise WaterValidationError(
-            f"Date cannot be more than {MAX_BACKFILL_DAYS} days back"
+            f"Date must be within the last {clock.MAX_BACKFILL_DAYS} days"
         )
 
 

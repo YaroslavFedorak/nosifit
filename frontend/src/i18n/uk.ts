@@ -133,7 +133,7 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "steps.chartDaily": "Кроки за день",
   "steps.chartAverage": "Середнє за день",
   "steps.tapHint": "Торкніться дня, щоб змінити його.",
-  "log.weightHint": "Зважування за сьогодні",
+  "log.weightHint": "За сьогодні або минулий день",
 
   "next.sleep.title": "Як спалося?",
   "next.sleep.text": "Запишіть, коли лягли і коли прокинулись. Це два поля.",
@@ -307,8 +307,11 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "water.undo": "Прибрати склянку",
 
   "weight.title": "Вага",
-  "weight.field": "Вага сьогодні",
+  "weight.field": "Вага",
   "weight.hint": "Найточніше зважуватись уранці, в один і той самий час.",
+  "weight.hintSaved": "За цей день уже записано {n} кг. Нове число замінить старе.",
+  "weight.savedFor": "Вагу за {day} збережено",
+  "weight.dateError": "Оберіть дату за останній рік, не пізнішу за сьогодні.",
   "weight.none": "ще не записано",
   "weight.add": "Записати",
   "weight.update": "Оновити",
