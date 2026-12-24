@@ -110,7 +110,7 @@ export function WorkoutPlayer({
     if (!current) return;
     setAmount(num(timed ? (current.duration_sec ?? 30) : (current.reps ?? 10), 0));
     setLoad(current.load ? num(current.load) : "0");
-    // The key names the set; its values are read when it changes.
+    // The key names the set; repeating last time's sets keeps the key but changes the values.
   }, [setKey, item?.exercise.set_entries]);
 
   const done = confirmed(items);

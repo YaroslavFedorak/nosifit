@@ -49,7 +49,7 @@ const PAGE_DATA: Record<string, () => Prefetch[]> = {
     (c) => c.prefetchQuery(weightQuery()),
     (c) => c.prefetchQuery(nutritionTipsQuery()),
     (c) => c.prefetchQuery(waterQuery(isoDay())),
-    (c) => c.prefetchQuery(nutritionStatsQuery(7)),
+    (c) => c.prefetchQuery(nutritionStatsQuery(30)),
   ],
   "/training": () => [
     (c) => c.prefetchQuery(trainingSessionQuery()),
