@@ -19,6 +19,8 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
 ### Fixed
 
 - With one sheet open over another, Escape closes only the top one.
+- The pictograms of planks, push-ups, hinges and rows keep a straight body and
+  put the hips where they belong.
 
 ## [0.17.1] - 2026-12-24
 
