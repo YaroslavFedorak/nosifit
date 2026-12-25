@@ -47,10 +47,10 @@ const userId = (): number => bootstrap.user?.id ?? 0;
  * Heatmap endpoints answer one calendar year at a time. In January and
  * February recent weeks reach into the previous year, so fetch both.
  */
+const yearsNearby = (now: Date): number[] => (now.getMonth() < 2 ? [now.getFullYear() - 1, now.getFullYear()] : [now.getFullYear()]);
+
 async function recentYears<T>(path: (year: number) => string): Promise<T[]> {
-  const now = new Date();
-  const years = now.getMonth() < 2 ? [now.getFullYear() - 1, now.getFullYear()] : [now.getFullYear()];
-  const parts = await Promise.all(years.map((year) => api.get<{ days: T[] }>(path(year))));
+  const parts = await Promise.all(yearsNearby(new Date()).map((year) => api.get<{ days: T[] }>(path(year))));
   return parts.flatMap((part) => part.days);
 }
 
@@ -130,7 +130,18 @@ export const trainingHeatmapQuery = () =>
     queryKey: ["training", "heatmap"],
     queryFn: () => recentYears<TrainingHeatmapDay>((year) => `/api/training/heatmap?year=${year}`),
   });
-export const useTrainingHeatmap = () => useQuery(trainingHeatmapQuery());
+export const useTrainingHeatmap = (enabled = true) => useQuery({ ...trainingHeatmapQuery(), enabled });
+
+/** Last year's days, for a look further back; early in the year the recent ones already hold them. */
+export const useLastYearTraining = (enabled: boolean) => {
+  const now = new Date();
+  const year = now.getFullYear() - 1;
+  return useQuery({
+    queryKey: ["training", "heatmap", year],
+    queryFn: async () => (await api.get<{ days: TrainingHeatmapDay[] }>(`/api/training/heatmap?year=${year}`)).days,
+    enabled: enabled && !yearsNearby(now).includes(year),
+  });
+};
 
 export const stepsQuery = (from: string, to: string) =>
   queryOptions({

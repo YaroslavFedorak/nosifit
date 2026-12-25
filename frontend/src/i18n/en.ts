@@ -395,6 +395,7 @@ export const en = {
   "workout.empty.rest": "The plan says rest today. A workout can still be logged if you feel like one.",
   "workout.next": "What to train next",
   "workout.addNamed": "Add {name}",
+  "workout.savedFor": "Workout for {day} saved",
 
   "exercise.add": "Add an exercise",
   "exercise.added": "Added",
@@ -487,6 +488,14 @@ export const en = {
   "history.load": "Load over the week",
   "history.loadNote": "Sets for each muscle group against a guide figure",
   "history.setsOf": "{sets} of {target}",
+  "history.logPast": "Log a past day",
+  "history.fix": "Edit",
+  "history.back": "All workouts",
+  "history.workoutN": "Workout {n}",
+  "history.delete": "Delete the workout",
+  "history.dayEmpty": "No workout was logged that day",
+  "history.dayEmptyText": "Add the exercises you did. Each one is saved at once.",
+  "history.dayTooOld": "A new workout can be logged up to a year back.",
 
   "profile.params": "My parameters",
   "profile.edit": "My parameters",

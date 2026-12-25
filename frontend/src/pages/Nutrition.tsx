@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight, Copy, ScanBarcode, Search } from "lucide-react";
+import { Copy, ScanBarcode, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useCopyYesterday } from "../api/mutations";
@@ -13,14 +13,13 @@ import { WeekBudget } from "../features/nutrition/WeekBudget";
 import { WeightTrend } from "../features/nutrition/WeightTrend";
 import { useT } from "../i18n";
 import { useServerText } from "../i18n/server";
-import { addDays, isoDay, longDay, num, parseDay } from "../lib/format";
+import { dayParam, isoDay, longDay, num, parseDay } from "../lib/format";
 import { Button, IconButton } from "../ui/Button";
-import { CalendarSheet, type CalendarDay } from "../ui/Calendar";
+import { CalendarSheet, DaySwitcher, type CalendarDay } from "../ui/Calendar";
 import { ErrorNote, Skeleton } from "../ui/Feedback";
 import { Section } from "../ui/Layout";
 
 const TIP_LIMIT = 2;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** At most two of today's nutrition tips, said plainly. */
 function Tips() {
@@ -54,8 +53,7 @@ export default function Nutrition() {
   const log = useLog();
   const [params, setParams] = useSearchParams();
   const today = isoDay();
-  const requested = params.get("date");
-  const date = requested && DATE_RE.test(requested) && requested <= today ? requested : today;
+  const date = dayParam(params.get("date")) ?? today;
   const isToday = date === today;
 
   const day = useDiaryDay(date);
@@ -93,20 +91,7 @@ export default function Nutrition() {
 
   return (
     <Page title={t("nav.nutrition")} tone="nutrition">
-      <div className="mb-4 flex items-center gap-1">
-        <IconButton label={t("food.day.prev")} onClick={() => goTo(isoDay(addDays(parseDay(date), -1)))}>
-          <ChevronLeft size={20} />
-        </IconButton>
-        <p className="min-w-0 flex-1 truncate text-center font-medium tab:flex-none tab:px-2" aria-live="polite">
-          {isToday ? t("food.day.today") : longDay(locale, parseDay(date))}
-        </p>
-        <IconButton label={t("food.day.next")} disabled={isToday} onClick={() => goTo(isoDay(addDays(parseDay(date), 1)))}>
-          <ChevronRight size={20} />
-        </IconButton>
-        <IconButton label={t("cal.open")} className="tab:ml-auto" onClick={() => setCalendar(true)}>
-          <CalendarDays size={20} />
-        </IconButton>
-      </div>
+      <DaySwitcher date={date} label={isToday ? t("food.day.today") : longDay(locale, parseDay(date))} onChange={goTo} onCalendar={() => setCalendar(true)} />
 
       {day.isError ? (
         <ErrorNote onRetry={() => void day.refetch()} />

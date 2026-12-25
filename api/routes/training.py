@@ -24,6 +24,7 @@ from backend.app.utils import clock
 from backend.app.services.training.exercise_search import search_exercises
 from backend.app.services.training.session_service import TrainingSessionService
 from backend.app.services.training.model import TrainingModelService, build_recommendations
+from backend.app.services.recovery import SnapshotService
 import datetime as dt
 
 from werkzeug.exceptions import BadRequest, HTTPException
@@ -501,6 +502,7 @@ def today_logged_session():
             {
                 "session": {
                     "id": session.id,
+                    "date": _local_date(session.started_at).isoformat(),
                     "status": session.status,
                     "exercises": exercises,
                     "totals": {
@@ -835,8 +837,7 @@ def complete_plan_day(plan_id, day):
         if day_date == today:
             performed_at = clock.now().astimezone(dt.timezone.utc).replace(tzinfo=None)
         else:
-            noon = dt.datetime.combine(day_date, dt.time(12), tzinfo=clock.app_timezone())
-            performed_at = noon.astimezone(dt.timezone.utc).replace(tzinfo=None)
+            performed_at = clock.noon_utc(day_date)
 
         try:
             session, created = plan_service.complete_day(plan, day, day_date, performed_at)
@@ -855,11 +856,25 @@ def complete_plan_day(plan_id, day):
         return _error(e)
 
 
-def _saved_workout_today(session_id):
-    """The user's session saved earlier today from the workout page, if any.
+def _workout_day(raw):
+    """The day a workout is saved for: today unless the client names a past one."""
+    today = _local_today()
+    if raw is None:
+        return today
+    try:
+        day = dt.date.fromisoformat(raw)
+    except (TypeError, ValueError):
+        raise ValidationError("date must be YYYY-MM-DD") from None
+    if day > today:
+        raise ValidationError("date out of range")
+    return day
 
-    Only today's sessions can be re-saved this way; anything else (another
-    user's id, an older day, garbage) falls back to creating a new session.
+
+def _saved_workout(session_id, day):
+    """The user's session of ``day`` that the client saves over, if any.
+
+    Anything else (another user's id, a session of another day, garbage) is
+    not found.
     """
     session_id = as_db_id(session_id)
     if session_id is None:
@@ -867,14 +882,17 @@ def _saved_workout_today(session_id):
     session = TrainingSessionService.session_for_user(session_id, current_user.id)
     if session is None or session.started_at is None:
         return None
-    if _local_date(session.started_at) != _local_today():
+    if _local_date(session.started_at) != day:
         return None
     return session
 
 
 def _completed_session_payload(session, summary):
+    day = _local_date(session.started_at)
     return {
         "id": session.id,
+        "date": day.isoformat(),
+        "is_today": day == _local_today(),
         "rpe_avg": session.rpe_avg,
         "hard_sets": summary["hard_sets"],
         "session_training_stress_proxy": summary["session_training_stress_proxy"],
@@ -908,6 +926,7 @@ def _empty_session_payload(deleted):
 @training_api_bp.route("/sessions/complete", methods=["POST"])
 @login_required
 def complete_session():
+    """Save a whole workout: today's or, with ``date``, that of a past day."""
     try:
         data = _json_body()
         fatigue_before = _clean_fatigue(data.get("fatigue_before"))
@@ -950,18 +969,24 @@ def complete_session():
             )
         exercises = merge_repeated_exercises(exercises)
 
-        saved = _saved_workout_today(data.get("session_id"))
-        if saved is None and data.get("session_id") is not None and data.get("strict") is True:
-            # Strict clients (the Telegram bot) edit one known session; a
-            # stale id (another day, deleted) must not start a new one with
-            # yesterday's exercises.
+        day = _workout_day(data.get("date"))
+        past = day < _local_today()
+        saved = _saved_workout(data.get("session_id"), day)
+        if saved is None and data.get("session_id") is not None and (past or data.get("strict") is True):
+            # Strict clients (the Telegram bot) and corrections of a past day
+            # edit one known session; a stale id (another day, deleted) must
+            # not start a new one with its exercises.
             return jsonify({"error": "session_not_found"}), 404
         if not exercises:
             # Deleting the last exercise removes the session; an empty save
             # never creates one.
             if saved is not None:
                 TrainingSessionService.delete_session(saved)
+                if past:
+                    SnapshotService().refresh_training_scores(current_user.id, day)
             return jsonify(_empty_session_payload(deleted=saved is not None))
+        if saved is None and not clock.can_be_logged(day):
+            raise ValidationError("date out of range")
 
         session, summary = TrainingSessionService.save_workout(
             current_user,
@@ -969,8 +994,12 @@ def complete_session():
             session=saved,
             fatigue_before=fatigue_before,
             fatigue_after=fatigue_after,
+            past_day=day if past else None,
         )
-        return jsonify(_completed_session_payload(session, summary))
+        payload = _completed_session_payload(session, summary)
+        if past:
+            SnapshotService().refresh_training_scores(current_user.id, day)
+        return jsonify(payload)
 
     except Exception as e:
         return _error(e)
@@ -1067,7 +1096,7 @@ def day_details(date):
         result = []
         for s in sessions:
             exercises = []
-            for ex in s.exercises:
+            for ex in sorted(s.exercises, key=lambda row: row.id):
                 obj = catalog.get(ex.exercise_id)
                 if obj:
                     duration = is_duration_exercise(obj)
@@ -1088,7 +1117,9 @@ def day_details(date):
                             ),
                             "per_side": is_per_side(obj),
                             "load": ex.load_done or ex.load_planned,
+                            "accepts_load": accepts_load(obj),
                             "rpe": ex.rpe,
+                            "set_entries": _logged_values(obj, ex)["set_entries"],
                         }
                     )
 

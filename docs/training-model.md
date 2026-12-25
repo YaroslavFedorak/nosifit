@@ -96,6 +96,27 @@ separate, weaker signal. Neither is relative to other muscles.
 | Ranges, not individual precision | Hubal 2005; Hecksteden 2015/2018 | high |
 | Energy deficit: preserve rather than build | Murphy & Koehler 2022 | moderate |
 
+## Workouts of past days
+
+`POST /api/training/sessions/complete` replaces the whole workout `session_id`
+names, or adds one; `date` is its day, today when left out.
+
+* A new workout can be added up to 365 days back, never ahead of today
+  (`clock.can_be_logged`, one rule with water and weighings). It is stored at
+  noon of its day, so it has no duration.
+* One that is already there can be corrected or deleted however old it is. It
+  keeps its start and finish, so it cannot move to another day. An unknown id,
+  or one of another day, is a 404 and never becomes a second workout.
+* A workout belongs to the day it started on, also when it runs past midnight.
+
+Readiness, weekly sets, records and the daily score are calculated from the
+stored sessions, so they follow at once. The saved recovery days
+(`recovery_daily_snapshots`) do not: for the changed day and the seven after it,
+the look-back of `training_score`, that score is calculated again and
+`recovery_score` moves by as much as its weighted base does. The sleep debt was
+not stored and cannot be worked out again for a past day, so it stays inside the
+score as it was.
+
 ## Known limitations
 
 * One RPE per exercise; sets of different effort are averaged.

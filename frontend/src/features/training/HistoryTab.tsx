@@ -1,21 +1,22 @@
-import { CalendarDays, ChevronDown, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, Pencil, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { useTrainingDay, useTrainingHeatmap, useWeeklySets } from "../../api/queries";
+import { wholeSets } from "../../domain/training";
 import { useT } from "../../i18n";
 import { useServerText } from "../../i18n/server";
-import { addDays, isoDay, levelFromScore, longDay, num, parseDay, ratio, shortDay } from "../../lib/format";
-import { Button } from "../../ui/Button";
-import { CalendarSheet, type CalendarDay } from "../../ui/Calendar";
+import { addDays, isoDay, longDay, parseDay, ratio, shortDay } from "../../lib/format";
+import { Button, ButtonLink } from "../../ui/Button";
 import { Progress } from "../../ui/Chart";
 import { Empty, ErrorNote, Skeleton, SkeletonRows } from "../../ui/Feedback";
 import { Group, Section, Stat } from "../../ui/Layout";
 import { ExerciseHistorySheet } from "./ExerciseHistorySheet";
+import { TrainingCalendar } from "./TrainingCalendar";
+import { setsLabel } from "./useWorkout";
+import { dayPath } from "./WorkoutDay";
 
 const PAGE = 6;
 const RECENT_DAYS = 60;
-
-/** The model weighs sets by effort ("14.6"); the screen counts them as whole sets. */
-const wholeSets = (value: number): number => Math.max(1, Math.round(value));
 
 function DayRow({ date, hardSets }: { date: string; hardSets: number }) {
   const { t, tn, locale } = useT();
@@ -40,24 +41,28 @@ function DayRow({ date, hardSets }: { date: string; hardSets: number }) {
         ) : day.isError ? (
           <ErrorNote onRetry={() => void day.refetch()} />
         ) : (
-          <ul className="divide-y divide-rule border-t border-rule">
-            {exercises.map((exercise, index) => (
-              <li key={index}>
-                <button
-                  type="button"
-                  onClick={() => setShown({ id: exercise.id, name: text.exercise(exercise.slug, exercise.name) })}
-                  className="flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm hover:text-ink"
-                >
-                  <span className="min-w-0 flex-1 text-ink-2">{text.exercise(exercise.slug, exercise.name)}</span>
-                  <span className="figure shrink-0 font-normal text-muted">
-                    {exercise.sets} × {exercise.reps ?? (exercise.duration_sec ? `${exercise.duration_sec} ${t("unit.s")}` : "–")}
-                    {exercise.load ? ` × ${num(exercise.load)} ${t("unit.kg")}` : ""}
-                  </span>
-                  <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="divide-y divide-rule border-t border-rule">
+              {exercises.map((exercise, index) => (
+                <li key={index}>
+                  <button
+                    type="button"
+                    onClick={() => setShown({ id: exercise.id, name: text.exercise(exercise.slug, exercise.name) })}
+                    className="flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm hover:text-ink"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
+                      <span className="text-ink-2">{text.exercise(exercise.slug, exercise.name)}</span>
+                      <span className="figure font-normal text-muted">{setsLabel(exercise, t)}</span>
+                    </span>
+                    <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <ButtonLink to={dayPath(date)} icon={<Pencil size={16} aria-hidden="true" />} className="mt-2">
+              {t("history.fix")}
+            </ButtonLink>
+          </>
         )}
       </div>
       {shown && <ExerciseHistorySheet id={shown.id} name={shown.name} onClose={() => setShown(null)} />}
@@ -113,12 +118,13 @@ function WeeklyLoad() {
 
 /** Past workouts, newest first, and the week's totals. */
 export function HistoryTab() {
-  const { t, tn, locale } = useT();
+  const { t, locale } = useT();
+  const navigate = useNavigate();
   const heatmap = useTrainingHeatmap();
   const [calendar, setCalendar] = useState(false);
   const [shown, setShown] = useState(PAGE);
 
-  const { worked, week, calendarDays } = useMemo(() => {
+  const { worked, week } = useMemo(() => {
     const days = heatmap.data ?? [];
     const today = new Date();
     const todayIso = isoDay(today);
@@ -129,13 +135,8 @@ export function HistoryTab() {
     return {
       worked: done.filter((day) => day.date >= cutoff).sort((a, b) => b.date.localeCompare(a.date)),
       week: { workouts: thisWeek.length, sets: thisWeek.reduce((sum, day) => sum + wholeSets(day.hard_sets), 0) },
-      calendarDays: days.map<CalendarDay>((day) => ({
-        date: day.date,
-        level: levelFromScore(day.intensity_percent),
-        note: day.hard_sets > 0 ? tn("count.sets", wholeSets(day.hard_sets)) : undefined,
-      })),
     };
-  }, [heatmap.data, tn]);
+  }, [heatmap.data]);
 
   if (heatmap.isError) return <ErrorNote onRetry={() => void heatmap.refetch()} />;
   if (heatmap.isPending) {
@@ -147,8 +148,14 @@ export function HistoryTab() {
     );
   }
 
+  const logPast = (
+    <ButtonLink to={dayPath(isoDay(addDays(new Date(), -1)))} icon={<Plus size={16} aria-hidden="true" />}>
+      {t("history.logPast")}
+    </ButtonLink>
+  );
+
   if (worked.length === 0) {
-    return <Empty title={t("history.empty")} text={t("history.emptyText")} />;
+    return <Empty title={t("history.empty")} text={t("history.emptyText")} action={logPast} />;
   }
 
   const last = worked[0];
@@ -161,6 +168,7 @@ export function HistoryTab() {
           <Stat value={week.sets > 0 ? week.sets : "–"} label={t("history.weekSets")} />
           {last && <Stat value={shortDay(locale, parseDay(last.date))} label={t("history.last")} className="[&>p:first-child]:text-lg" />}
         </div>
+        {logPast}
         <Section
           title={t("history.title")}
           action={
@@ -184,7 +192,7 @@ export function HistoryTab() {
       <div className="desk:col-span-5">
         <WeeklyLoad />
       </div>
-      <CalendarSheet open={calendar} onClose={() => setCalendar(false)} title={t("cal.title")} tone="training" days={calendarDays} />
+      <TrainingCalendar open={calendar} onClose={() => setCalendar(false)} onPick={(date) => void navigate(dayPath(date))} />
     </div>
   );
 }

@@ -16,12 +16,12 @@ from backend.app.utils import clock
 class TrainingSessionService:
 
     @staticmethod
-    def _new_session(user, fatigue_before=None):
+    def _new_session(user, fatigue_before=None, started_at=None):
         session = TrainingSession(
             user_id=user.id,
             fatigue_before=fatigue_before,
             status="active",
-            started_at=datetime.utcnow(),
+            started_at=started_at or datetime.utcnow(),
         )
 
         db.session.add(session)
@@ -120,7 +120,7 @@ class TrainingSessionService:
         return TrainingSessionService._store_summary(session)
 
     @staticmethod
-    def _replace_exercises(session, exercises, fatigue_after=None):
+    def _replace_exercises(session, exercises, fatigue_after=None, finished_at=None):
         """The session's exercises become ``exercises``; returns its summary.
 
         The workout page sends the whole current workout on every save, so a
@@ -135,28 +135,34 @@ class TrainingSessionService:
         if fatigue_after is not None:
             session.fatigue_after = fatigue_after
 
-        return TrainingSessionService._close(session)
+        return TrainingSessionService._close(session, finished_at)
 
     @staticmethod
-    def save_workout(user, exercises, session=None, fatigue_before=None, fatigue_after=None):
+    def save_workout(user, exercises, session=None, fatigue_before=None, fatigue_after=None, past_day=None):
         """Store a logged workout in one transaction: all of it or nothing.
 
-        ``session`` is today's session to save over. Without it a new finished
+        ``session`` is the session to save over. Without it a new finished
         session is created, and one left in progress is finished first.
+
+        A workout of a ``past_day`` keeps the times it has, a new one gets
+        noon, and the session in progress is left alone: finishing any of them
+        now would move the workout to today.
         Returns ``(session, summary)``.
         """
         if session is not None:
-            summary = TrainingSessionService._replace_exercises(session, exercises, fatigue_after)
+            finished_at = (session.finished_at or session.started_at) if past_day else None
+            summary = TrainingSessionService._replace_exercises(session, exercises, fatigue_after, finished_at)
         else:
-            existing = TrainingSessionService.active_session(user.id)
+            existing = None if past_day else TrainingSessionService.active_session(user.id)
             if existing:
                 existing.fatigue_after = fatigue_after
                 TrainingSessionService._close(existing)
 
-            session = TrainingSessionService._new_session(user, fatigue_before)
+            performed_at = clock.noon_utc(past_day) if past_day else None
+            session = TrainingSessionService._new_session(user, fatigue_before, performed_at)
             session.fatigue_after = fatigue_after
             TrainingSessionService._add_exercises(session, exercises)
-            summary = TrainingSessionService._close(session)
+            summary = TrainingSessionService._close(session, performed_at)
 
         db.session.commit()
         return session, summary

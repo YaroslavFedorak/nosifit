@@ -411,6 +411,7 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "workout.empty.rest": "Według planu dziś jest odpoczynek. Trening można mimo to zapisać.",
   "workout.next": "Co trenować dalej",
   "workout.addNamed": "Dodaj {name}",
+  "workout.savedFor": "Trening z {day} zapisany",
 
   "exercise.add": "Dodaj ćwiczenie",
   "exercise.added": "Dodano",
@@ -503,6 +504,14 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "history.load": "Obciążenie w tygodniu",
   "history.loadNote": "Serie na grupę mięśni względem orientacyjnej liczby",
   "history.setsOf": "{sets} z {target}",
+  "history.logPast": "Zapisz miniony dzień",
+  "history.fix": "Popraw",
+  "history.back": "Wszystkie treningi",
+  "history.workoutN": "Trening {n}",
+  "history.delete": "Usuń trening",
+  "history.dayEmpty": "Tego dnia nie zapisano treningu",
+  "history.dayEmptyText": "Dodaj wykonane ćwiczenia. Każde zapisuje się od razu.",
+  "history.dayTooOld": "Nowy trening można zapisać najwyżej rok wstecz.",
 
   "profile.params": "Moje parametry",
   "profile.edit": "Moje parametry",

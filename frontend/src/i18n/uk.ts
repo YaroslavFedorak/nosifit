@@ -411,6 +411,7 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "workout.empty.rest": "За планом сьогодні відпочинок. Якщо хочеться, тренування можна записати й так.",
   "workout.next": "Що тренувати далі",
   "workout.addNamed": "Додати {name}",
+  "workout.savedFor": "Тренування за {day} збережено",
 
   "exercise.add": "Додати вправу",
   "exercise.added": "Додано",
@@ -503,6 +504,14 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "history.load": "Навантаження за тиждень",
   "history.loadNote": "Підходи на групу м'язів відносно орієнтира",
   "history.setsOf": "{sets} з {target}",
+  "history.logPast": "Записати минулий день",
+  "history.fix": "Виправити",
+  "history.back": "Усі тренування",
+  "history.workoutN": "Тренування {n}",
+  "history.delete": "Видалити тренування",
+  "history.dayEmpty": "Цього дня тренування не записано",
+  "history.dayEmptyText": "Додайте вправи, які зробили. Кожна зберігається одразу.",
+  "history.dayTooOld": "Записати нове тренування можна не більше ніж за рік назад.",
 
   "profile.params": "Мої параметри",
   "profile.edit": "Мої параметри",

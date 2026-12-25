@@ -7,8 +7,10 @@ import { PlanTab } from "../features/training/PlanTab";
 import { SportPicker } from "../features/training/SportPicker";
 import { GYM_SPORTS, SportTab } from "../features/training/SportTab";
 import { TodayTab } from "../features/training/TodayTab";
+import { WorkoutDay } from "../features/training/WorkoutDay";
 import { useT } from "../i18n";
 import type { TKey } from "../i18n/en";
+import { dayParam } from "../lib/format";
 import { Tabs, type Option } from "../ui/Choice";
 
 const FIXED = ["today", "plan", "history"];
@@ -24,6 +26,7 @@ export default function Training() {
   const sports = chosen.filter((sport) => !GYM_SPORTS.includes(sport));
   const requested = params.get("tab") ?? "today";
   const tab = FIXED.includes(requested) || sports.includes(requested) ? requested : "today";
+  const day = dayParam(params.get("day"));
 
   const go = (id: string) => setParams(id === "today" ? {} : { tab: id }, { replace: true });
 
@@ -44,7 +47,7 @@ export default function Training() {
         ) : tab === "plan" ? (
           <PlanTab />
         ) : tab === "history" ? (
-          <HistoryTab />
+          day ? <WorkoutDay date={day} /> : <HistoryTab />
         ) : (
           <SportTab key={tab} sport={tab} />
         )}

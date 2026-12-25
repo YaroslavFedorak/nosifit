@@ -64,10 +64,15 @@ export interface LoggedExercise {
 
 export interface TrainingSession {
   id: number;
+  /** The day it belongs to, in the server's calendar. */
+  date: string;
   status: string;
   exercises: LoggedExercise[];
   totals: { exercises: number; sets: number };
 }
+
+/** What saving a workout answers; no id when its last exercise was removed. */
+export type SavedSession = { id: number; date: string; is_today: boolean } | { id: null };
 
 /** An exercise as a plan stores it: what to do, not what was done. */
 export interface PlanEntry {
@@ -189,10 +194,7 @@ export interface ExerciseHistory {
 }
 
 export interface TrainingDayDetails {
-  sessions: Array<{
-    session_id: number;
-    exercises: Array<{ id: string; name: string; slug?: string; sets: number; reps: number | string | null; load: number; duration_sec?: number | null }>;
-  }>;
+  sessions: Array<{ session_id: number; exercises: LoggedExercise[] }>;
 }
 
 /* Nutrition */

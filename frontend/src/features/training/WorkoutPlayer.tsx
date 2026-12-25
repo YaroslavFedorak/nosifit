@@ -77,11 +77,14 @@ function Countdown({ seconds }: { seconds: number }) {
 export function WorkoutPlayer({
   initial,
   persist,
+  savedOn,
   busy,
   onClose,
 }: {
   initial: PlayerItem[];
   persist: (exercises: LoggedExercise[]) => Promise<void>;
+  /** The day this workout is saved on; after midnight that is no longer today. */
+  savedOn?: string;
   busy: boolean;
   onClose: () => void;
 }) {
@@ -97,7 +100,7 @@ export function WorkoutPlayer({
   const timed = item ? isTimed(item.exercise) : false;
   const current: SetEntry | undefined = item ? entries[item.done] : undefined;
   const history = useExerciseHistory(item?.exercise.id).data;
-  const last = history?.days.find((day) => !day.is_today);
+  const last = history?.days.find((day) => !day.is_today && day.date !== savedOn);
   const record = history?.previous_best;
   // Counts the pauses, so each confirmed set starts a fresh one; 0 = none running.
   const [rest, setRest] = useState(0);

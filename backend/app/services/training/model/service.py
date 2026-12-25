@@ -11,14 +11,14 @@ and, as a separate tree, doses -> session stress proxy -> dashboard/heatmap.
 import copy
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from typing import Callable, Dict, List, Mapping, Optional, Sequence
+from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence
 
 from backend.app.utils import clock
 
 from . import parameters as P
 from . import repository
 from .context import TrainingContext
-from .history import build_doses, last_done
+from .history import build_doses, last_done, last_trained, muscle_fatigue
 from .priority import MusclePlan, plan_muscles
 from .progression import analyse_progression
 from .readiness import readiness_from_fatigue
@@ -82,6 +82,17 @@ def moment_for(target_day: Optional[date], now: Optional[datetime] = None) -> da
     if target_day is None or target_day >= clock.local_date(current):
         return current
     return clock.day_bounds_utc(target_day)[1]
+
+
+def _recent_readiness(doses: Sequence[Dose], now: datetime) -> int:
+    """0-100 readiness of the muscles trained within the look-back; 100 when none were."""
+    fatigue = muscle_fatigue(doses, now)
+    values = [
+        readiness_from_fatigue(fatigue.get(muscle, 0.0))
+        for muscle, trained_at in last_trained(doses, now).items()
+        if (now - trained_at).total_seconds() / 86400.0 <= P.TRAINING_READINESS_LOOKBACK_DAYS
+    ]
+    return int(round(100 * sum(values) / len(values))) if values else 100
 
 
 class TrainingModelService:
@@ -222,12 +233,17 @@ class TrainingModelService:
         """0-100 readiness of recently trained muscles, sleep excluded (the
         recovery snapshot weighs sleep separately). 100 without recent training."""
         analysis = TrainingModelService.analyse_user(user, target_day)
-        values = [
-            readiness_from_fatigue(status.fatigue)
-            for status in analysis.statuses.values()
-            if status.days_since_trained is not None
-            and status.days_since_trained <= P.TRAINING_READINESS_LOOKBACK_DAYS
-        ]
-        if not values:
-            return 100
-        return int(round(100 * sum(values) / len(values)))
+        return _recent_readiness(analysis.doses, analysis.now)
+
+    @staticmethod
+    def readiness_scores(user_id: int, days: Iterable[date]) -> Dict[date, int]:
+        """:meth:`training_readiness_score` of several days, from one load of the history."""
+        moments = {day: moment_for(day) for day in days}
+        if not moments:
+            return {}
+        catalog = repository.load_catalog()
+        sessions = repository.load_sessions(
+            user_id, min(moments.values()) - timedelta(days=P.HISTORY_DAYS), max(moments.values())
+        )
+        doses = build_doses(repository.entries_from_sessions(sessions, catalog), catalog)
+        return {day: _recent_readiness(doses, moment) for day, moment in moments.items()}

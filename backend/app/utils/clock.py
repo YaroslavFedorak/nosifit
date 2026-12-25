@@ -65,6 +65,11 @@ def to_naive_utc(moment: datetime) -> datetime:
     return moment.astimezone(timezone.utc).replace(tzinfo=None)
 
 
+def noon_utc(day: date) -> datetime:
+    """Noon of a calendar day as naive UTC: the time of something logged after its day."""
+    return to_naive_utc(datetime.combine(day, time(12), tzinfo=app_timezone()))
+
+
 def day_bounds(day: date) -> tuple[datetime, datetime]:
     """First and last moment of a calendar day in the application's zone."""
     zone = app_timezone()

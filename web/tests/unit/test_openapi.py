@@ -281,6 +281,8 @@ def test_documented_responses_match_real_ones(app, client, user, spec, monkeypat
     check.call("training_api.delete_plan", path=f"{SERVER_URL}/training/plans/{plan['id']}")
     check.call("training_api.start_session", body={})
     check.call("training_api.today_logged_session")
+    check.call("training_api.complete_session", body={"exercises": [{"exercise": {"id": exercise.id}, "sets": 3}]})
+    check.call("training_api.day_details", path=f"{SERVER_URL}/training/day/{clock.today()}")
     check.call("training_api.exercises")
     check.call("training_api.search_exercise_catalog", query={"q": "a"})
     check.call("training_api.heatmap")
