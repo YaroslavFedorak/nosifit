@@ -146,7 +146,8 @@ export interface WeeklyMuscle {
 
 export interface TrainingHeatmapDay {
   date: string;
-  hard_sets: number;
+  /** Logged sets, as many as the page of the day lists. */
+  sets: number;
   intensity_percent: number;
 }
 

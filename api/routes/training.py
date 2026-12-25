@@ -666,6 +666,7 @@ def heatmap():
             days.append(
                 {
                     "date": d.strftime("%Y-%m-%d"),
+                    "sets": item.get("sets", 0),
                     "hard_sets": item.get("hard_sets", 0.0),
                     "session_training_stress_proxy": item.get(
                         "session_training_stress_proxy", 0.0

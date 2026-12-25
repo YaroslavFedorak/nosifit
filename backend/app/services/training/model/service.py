@@ -9,6 +9,7 @@ and, as a separate tree, doses -> session stress proxy -> dashboard/heatmap.
 """
 
 import copy
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence
@@ -166,21 +167,27 @@ class TrainingModelService:
         since: datetime,
         until: datetime,
     ) -> Dict[date, Dict]:
-        """Heatmap tree: per-day stress proxy and level vs the typical session."""
+        """Heatmap tree: per-day stress proxy and level vs the typical session,
+        and the sets behind them. A workout counts for the day it started on."""
         if not days:
             return {}
         catalog = repository.load_catalog()
         baseline_since = since - timedelta(days=P.STRESS_BASELINE_DAYS + P.NOVELTY_UNFAMILIAR_DAYS)
         sessions = repository.load_sessions(user_id, baseline_since, until)
-        doses = build_doses(repository.entries_from_sessions(sessions, catalog), catalog)
-        per_day = daily_stress(doses, day_of)
-        levels = day_levels(per_day, days)
-        hard: Dict[date, float] = {}
+        started = {session.id: day_of(session.started_at) for session in sessions}
+        entries = repository.entries_from_sessions(sessions, catalog)
+        doses = build_doses(entries, catalog)
+        levels = day_levels(daily_stress(doses, started), days)
+        hard: Dict[date, float] = defaultdict(float)
         for dose in doses:
-            day = day_of(dose.performed_at)
-            hard[day] = hard.get(day, 0.0) + dose.stimulus_sets
+            hard[started[dose.session_id]] += dose.stimulus_sets
+        logged: Dict[date, int] = defaultdict(int)
+        for entry in entries:
+            # The page of a day shows an exercise without its number of sets as one set.
+            logged[started[entry.session_id]] += max(entry.sets, 1)
         for day in days:
-            levels[day]["hard_sets"] = round(hard.get(day, 0.0), 1)
+            levels[day]["hard_sets"] = round(hard[day], 1)
+            levels[day]["sets"] = logged[day]
         return levels
 
     @staticmethod

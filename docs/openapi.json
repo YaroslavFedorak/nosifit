@@ -5656,7 +5656,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "Training stress per day of a year.",
+        "summary": "Logged sets and training stress per day of a year.",
         "parameters": [
           {
             "name": "year",
@@ -5684,6 +5684,9 @@
                             "type": "string",
                             "format": "date"
                           },
+                          "sets": {
+                            "type": "integer"
+                          },
                           "hard_sets": {
                             "type": "number"
                           },
@@ -5702,7 +5705,8 @@
                           "hard_sets",
                           "intensity_percent",
                           "is_today",
-                          "session_training_stress_proxy"
+                          "session_training_stress_proxy",
+                          "sets"
                         ]
                       }
                     }

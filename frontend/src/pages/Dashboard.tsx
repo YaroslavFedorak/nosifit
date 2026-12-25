@@ -289,7 +289,7 @@ export default function Dashboard() {
       };
     });
     const cutoff = isoDay(addDays(now, -(WEEK - 1)));
-    const workouts = (trainingDays.data ?? []).filter((day) => day.hard_sets > 0 && day.date >= cutoff && day.date <= isoDay(now)).length;
+    const workouts = (trainingDays.data ?? []).filter((day) => day.sets > 0 && day.date >= cutoff && day.date <= isoDay(now)).length;
     return { bars, workouts, active: bars.filter((bar) => bar.value !== null).length };
     // `now` is a new object on every render; the data decides when to recompute.
   }, [heatmap.data, trainingDays.data, locale, t]);

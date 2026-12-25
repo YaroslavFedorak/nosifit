@@ -15,14 +15,14 @@ const TREND: Record<string, TKey> = {
   decreasing: "weight.trend.down",
 };
 
-/** Where the weight is heading over the last month. Shown from the second weighing on, however old. Opens the full history. */
+/** Where the weight is heading over the last month. Opens the full history, so it is there from the first weighing on, however old. */
 export function WeightTrend() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const stats = useNutritionStats(DAYS);
   const data = stats.data;
   // Deleting weighings in the open history must not close it.
-  if (!data || (data.weight.total < 2 && !open)) return null;
+  if (!data || (data.weight.total === 0 && !open)) return null;
 
   const trend = TREND[data.weight_trend];
   const change = data.weight_trend_detail?.change_kg;

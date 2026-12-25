@@ -46,10 +46,10 @@ def catalog(app):
 
 
 def add_session(user, catalog, days_ago, items, status="finished"):
-    finished = dt.datetime.utcnow() - dt.timedelta(days=days_ago, minutes=5)
-    session = TrainingSession(
-        user_id=user.id, status=status, started_at=finished - dt.timedelta(hours=1), finished_at=finished
-    )
+    # A workout counts for the day it started on. This one starts and ends at once,
+    # so that "today" is today in the first hour after midnight too.
+    moment = dt.datetime.utcnow() - dt.timedelta(days=days_ago)
+    session = TrainingSession(user_id=user.id, status=status, started_at=moment, finished_at=moment)
     db.session.add(session)
     db.session.flush()
     for slug, values in items:

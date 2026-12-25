@@ -127,14 +127,14 @@ export function Row({
 }
 
 /** A figure with its unit and what it counts. No icon, no box. */
-export function Stat({ value, unit, label, className }: { value: ReactNode; unit?: string; label: string; className?: string }) {
+export function Stat({ value, unit, label }: { value: ReactNode; unit?: string; label: string }) {
   return (
-    <div className={cn("min-w-0", className)}>
+    <div className="min-w-0">
       <p className="figure whitespace-nowrap text-xl leading-none text-ink">
         {value}
         {unit && <span className="ml-1 text-sm font-normal tracking-normal text-muted">{unit}</span>}
       </p>
-      <p className="mt-1.5 truncate text-sm text-muted">{label}</p>
+      <p className="mt-1.5 text-sm leading-snug text-muted">{label}</p>
     </div>
   );
 }
