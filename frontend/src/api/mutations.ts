@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { planDayPayload, sessionPayload } from "../domain/training";
+import { planDayPayload, savedInDay, savedToday, sessionPayload } from "../domain/training";
 import { useT } from "../i18n";
 import { api } from "../lib/api";
 import { bootstrap } from "../lib/bootstrap";
 import { toast } from "../lib/toast";
+import { trainingSessionQuery } from "./queries";
 import type {
   AccountProfile,
   AccountSummary,
@@ -24,6 +25,7 @@ import type {
   ReminderSettings,
   Reminders,
   SavedSession,
+  TrainingDayDetails,
   TrainingSetup,
   Weekday,
 } from "./types";
@@ -125,19 +127,59 @@ export function useSaveSports() {
   });
 }
 
-/** Saves a whole workout. `date` is its day; without one it is today's. */
-export function useSaveSession() {
+interface WorkoutSave {
+  sessionId: number | null;
+  /** The day of the workout; without one it is a workout of today. */
+  date?: string;
+  /** The day a workout of today was started on: saved again after midnight, it is still the same one. */
+  startedOn?: string;
+  exercises: LoggedExercise[];
+}
+
+/**
+ * What a new workout is called until the server has given it an id. A save may
+ * go through and only its answer get lost: sent again under the same key, the
+ * workout is updated instead of added twice. Every day has a key of its own, or
+ * tomorrow's workout would replace the one whose answer was lost today.
+ */
+const workoutKeys = new Map<string, string>();
+const keySlot = ({ date, startedOn }: WorkoutSave): string => date ?? `today ${startedOn}`;
+
+function workoutKey(workout: WorkoutSave): string {
+  const slot = keySlot(workout);
+  const key = workoutKeys.get(slot) ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
+  workoutKeys.set(slot, key);
+  return key;
+}
+
+/** The lists a workout is edited from: today's and those of the days in the history. */
+const workoutLists = {
+  queryKey: ["training"],
+  predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => queryKey[1] === "session" || queryKey[1] === "day",
+};
+
+/** Saves a whole workout from today's list or from that of a `day` in the history. */
+export function useSaveSession(list: "today" | "day") {
   const client = useQueryClient();
   const defaults = useDefaults("training", "recovery");
+  // A save sends the whole list back, so none may be edited as it was before this one.
+  const forgetOtherLists = () => client.removeQueries({ ...workoutLists, type: "inactive" });
   return useMutation({
-    mutationFn: ({ sessionId, date, exercises }: { sessionId: number | null; date?: string; exercises: LoggedExercise[] }) =>
-      api.post<SavedSession>("/api/training/sessions/complete", sessionPayload(sessionId, exercises, date)),
-    ...defaults,
-    // A save may go through and only its answer get lost. The next try has to
-    // start from the day as it is now, or it would add the workout again.
-    onError: (_error, { date }) => {
+    mutationFn: (workout: WorkoutSave) =>
+      api.post<SavedSession>("/api/training/sessions/complete", sessionPayload(workout.sessionId, workoutKey(workout), workout.exercises, workout.date)),
+    onSuccess: (saved, sent) => {
+      workoutKeys.delete(keySlot(sent));
+      // Shown from here and not only from the refresh, which may fail.
+      if (list === "today") client.setQueryData(trainingSessionQuery().queryKey, savedToday(saved, sent.exercises));
+      else client.setQueryData<TrainingDayDetails>(["training", "day", sent.date], (day) => day && savedInDay(day, saved, sent.sessionId, sent.exercises));
+      forgetOtherLists();
+      void defaults.onSuccess();
+    },
+    // The save may have gone through all the same: read what the server has now.
+    onError: () => {
       defaults.onError();
-      return client.invalidateQueries({ queryKey: ["training", "day", date] });
+      forgetOtherLists();
+      void client.invalidateQueries(workoutLists);
     },
   });
 }
@@ -183,9 +225,16 @@ export function useGeneratePlan() {
 
 /** Records the planned workout of a weekday as done. Repeating it is safe. */
 export function useCompletePlanDay() {
+  const client = useQueryClient();
+  const defaults = useDefaults("training", "recovery");
   return useMutation({
     mutationFn: ({ planId, day }: { planId: number; day: Weekday }) => api.post(`/api/training/plans/${planId}/days/${day}/complete`),
-    ...useDefaults("training", "recovery"),
+    ...defaults,
+    // Recorded with only the answer lost, it must not be started once more.
+    onError: () => {
+      defaults.onError();
+      void client.invalidateQueries(workoutLists);
+    },
   });
 }
 

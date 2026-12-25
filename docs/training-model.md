@@ -117,6 +117,23 @@ the look-back of `training_score`, that score is calculated again and
 not stored and cannot be worked out again for a past day, so it stays inside the
 score as it was.
 
+## Repeated saves
+
+A save can be stored while its answer is lost on the way back. The client then
+sends the workout again without knowing the id it got, so it names a new workout
+itself: `client_key`, 8 to 64 letters, digits, `-` or `_`.
+
+* A save without an id, or with one that no longer exists, goes over the session
+  the user already has under this key. A unique index on `(user_id, client_key)`
+  keeps two tries that arrive at once from storing two.
+* Without `date` that session stays on the day it started, also when it is sent
+  again after midnight. With the `date` of another day the key is a 404, the
+  same as an id of another day.
+* The website makes a key for each day and keeps it until a save succeeds. The
+  Telegram bot sends none: it reads today's session before every save.
+* The session a save goes over is locked until it is stored. Without that, two
+  saves at once would both add their exercises to it.
+
 ## Known limitations
 
 * One RPE per exercise; sets of different effort are averaged.

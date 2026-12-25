@@ -7,6 +7,20 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.19.1] - 2026-12-24
+
+### Fixed
+
+- A workout is no longer recorded twice when the connection breaks while it is
+  being saved: the next try updates the one that was already stored.
+- The workout player stays open when today's workout cannot be refreshed. It
+  used to close, and the next set could replace everything logged before. The
+  list stays as well, with a note and a "Try again" button.
+- A second try after a failed save no longer takes back an exercise that was
+  added after all, and no longer offers to delete the other workout of that day.
+- A page that breaks shows a message with a "Try again" button and keeps the
+  navigation. The whole screen used to go blank.
+
 ## [0.19.0] - 2026-12-24
 
 ### Added

@@ -18,6 +18,7 @@ from backend.app.training.models.training_plan import TrainingPlan
 from backend.app.utils import clock
 
 COMPLETE = "/api/training/sessions/complete"
+KEY = "5f0c9b7e2d4a4f1c8e6b3a9d7c5e1f20"
 HOUR = dt.timedelta(hours=1)
 
 
@@ -134,6 +135,29 @@ def test_logging_a_past_day_leaves_the_workout_in_progress_alone(signed_in, cata
     assert db.session.get(TrainingSession, active).status == "active"
 
 
+def test_a_past_day_sent_again_under_its_key_is_one_workout(signed_in, catalog):
+    bench, plank = sets(catalog, "bench-press", (10, 60)), sets(catalog, "plank", (45, 0))
+
+    first = save(signed_in, [bench], date=day(3).isoformat(), client_key=KEY)
+    again = save(signed_in, [bench, plank], date=day(3).isoformat(), client_key=KEY)
+
+    session = TrainingSession.query.one()
+    assert first["id"] == again["id"] == session.id
+    assert session.started_at == session.finished_at == at(3, 12)
+    assert [exercise["slug"] for exercise in workouts(signed_in, 3)[0]["exercises"]] == ["bench-press", "plank"]
+
+
+def test_a_key_does_not_reach_a_workout_of_another_day(signed_in, catalog):
+    save(signed_in, [sets(catalog, "bench-press", (10, 60))], date=day(5).isoformat(), client_key=KEY)
+
+    for exercises in ([sets(catalog, "squat", (5, 100))], []):
+        response = send(signed_in, exercises, date=day(2).isoformat(), client_key=KEY)
+        assert (response.status_code, response.get_json()["error"]) == (404, "session_not_found")
+
+    assert TrainingSession.query.count() == 1
+    assert [exercise["slug"] for exercise in workouts(signed_in, 5)[0]["exercises"]] == ["bench-press"]
+
+
 # --- correcting one -----------------------------------------------------------------------
 
 
@@ -188,7 +212,7 @@ def test_a_correction_is_never_saved_as_a_copy(signed_in, user, catalog):
 
     for session_id in ids:
         for exercises in ([sets(catalog, "squat", (5, 100))], []):
-            response = send(signed_in, exercises, session_id=session_id, date=day(2).isoformat())
+            response = send(signed_in, exercises, session_id=session_id, date=day(2).isoformat(), client_key=KEY)
             assert (response.status_code, response.get_json()["error"]) == (404, "session_not_found")
 
     assert TrainingSession.query.count() == 2
@@ -230,6 +254,20 @@ def test_a_workout_that_runs_past_midnight_stays_one_workout(signed_in, user, ca
     session = TrainingSession.query.one()
     assert saved["id"] == session.id and session.exercises[0].sets_done == 3
     assert saved["date"] == day(1).isoformat() and saved["is_today"] is False
+    assert hard_sets(signed_in, 1) > 0 and hard_sets(signed_in, 0) == 0
+
+
+def test_a_save_repeated_after_midnight_stays_on_the_day_it_started(signed_in, catalog):
+    """The answer was lost before midnight: the next try knows neither the id nor the day."""
+    first = save(signed_in, [sets(catalog, "bench-press", (10, 60))], client_key=KEY)
+    session = db.session.get(TrainingSession, first["id"])
+    session.started_at, session.finished_at = at(1, 23, 50), at(1, 23, 55)
+    db.session.commit()
+
+    again = save(signed_in, [sets(catalog, "bench-press", (10, 60), (8, 60))], client_key=KEY)
+
+    assert (again["id"], again["date"], again["is_today"]) == (first["id"], day(1).isoformat(), False)
+    assert TrainingSession.query.count() == 1
     assert hard_sets(signed_in, 1) > 0 and hard_sets(signed_in, 0) == 0
 
 

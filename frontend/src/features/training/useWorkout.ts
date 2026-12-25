@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSaveSession } from "../../api/mutations";
 import { useTrainingSession } from "../../api/queries";
 import type { LoggedExercise, SetEntry } from "../../api/types";
 import { entriesOf, isTimed } from "../../domain/training";
 import { useT, type I18n } from "../../i18n";
-import { dateText, num, parseDay } from "../../lib/format";
+import { dateText, isoDay, num, parseDay } from "../../lib/format";
 import { toast } from "../../lib/toast";
 
 /**
@@ -20,9 +20,10 @@ import { toast } from "../../lib/toast";
 export function useWorkout(playing: boolean) {
   const { t, locale } = useT();
   const session = useTrainingSession();
-  const save = useSaveSession();
+  const save = useSaveSession("today");
   const target = useRef<{ id: number; date: string } | null>(null);
   const [earlierDay, setEarlierDay] = useState<string | null>(null);
+  const openedOn = useMemo(() => isoDay(), [playing]);
 
   if (!playing || !target.current) {
     if (session.data) target.current = session.data;
@@ -30,7 +31,12 @@ export function useWorkout(playing: boolean) {
   }
 
   const persist = async (exercises: LoggedExercise[]): Promise<void> => {
-    const saved = await save.mutateAsync({ sessionId: target.current?.id ?? null, date: target.current?.date, exercises });
+    const saved = await save.mutateAsync({
+      sessionId: target.current?.id ?? null,
+      date: target.current?.date,
+      startedOn: playing ? openedOn : isoDay(),
+      exercises,
+    });
     target.current = saved.id === null ? null : saved;
     setEarlierDay(saved.id === null || saved.is_today ? null : saved.date);
   };
@@ -46,8 +52,11 @@ export function useWorkout(playing: boolean) {
     /** The day the workout in hand is saved on. */
     date: target.current?.date,
     loading: session.isPending,
-    failed: session.isError,
+    failed: session.isLoadingError,
+    /** The last refresh failed: the list is the one known before it. */
+    outdated: session.isRefetchError,
     retry: () => void session.refetch(),
+    retrying: session.isFetching,
     exercises: session.data?.exercises ?? [],
     persist,
     busy: save.isPending,

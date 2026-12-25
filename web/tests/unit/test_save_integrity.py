@@ -4,9 +4,11 @@ import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from flask import g
+from werkzeug.security import generate_password_hash
 
 from backend.app.extensions import db
-from backend.app.models import Dish, Meal, MealItem, Product, ProductName
+from backend.app.models import Dish, Meal, MealItem, Product, ProductName, User
 from backend.app.models.nutrition.user_water import UserWater
 from backend.app.models.nutrition.user_weight import UserWeight
 from backend.app.models.training_session import SessionExercise, TrainingSession
@@ -257,6 +259,98 @@ def test_a_failed_save_over_todays_session_keeps_it(signed_in, user, catalog, mo
     db.session.expire_all()
     rows = SessionExercise.query.filter_by(session_id=first["id"]).all()
     assert [row.exercise_id for row in rows] == [bench.id]
+
+
+KEY = "5f0c9b7e2d4a4f1c8e6b3a9d7c5e1f20"
+
+
+def stored_exercises():
+    db.session.rollback()
+    return [row.exercise_id for row in SessionExercise.query.order_by(SessionExercise.id)]
+
+
+def test_a_new_workout_sent_again_under_its_key_is_updated(signed_in, catalog):
+    """The first answer was lost on the way, so the client still has no id to send."""
+    bench = workout_item(catalog["bench-press"], sets=3, reps=10, load=60)
+    plank = workout_item(catalog["plank"], sets=2, duration_sec=30)
+
+    first = save_workout(signed_in, [bench], client_key=KEY).get_json()
+    again = save_workout(signed_in, [bench, plank], client_key=KEY).get_json()
+
+    assert again["id"] == first["id"]
+    assert TrainingSession.query.count() == 1
+    assert stored_exercises() == [catalog["bench-press"].id, catalog["plank"].id]
+
+
+def test_another_key_or_another_user_is_another_workout(app, signed_in, catalog):
+    db.session.add(User(username="other", email="other@example.com", password=generate_password_hash("password123")))
+    db.session.commit()
+    bench = workout_item(catalog["bench-press"], sets=3, reps=10, load=60)
+
+    save_workout(signed_in, [bench], client_key=KEY)
+    save_workout(signed_in, [bench], client_key="a-second-key")
+    g.pop("_login_user", None)
+    stranger = app.test_client()
+    stranger.post("/auth/login", data={"email": "other@example.com", "password": "password123"})
+    save_workout(stranger, [bench], client_key=KEY)
+
+    first, second, third = [row.user_id for row in TrainingSession.query.order_by(TrainingSession.id)]
+    assert first == second != third
+    assert len(stored_exercises()) == 3
+
+
+def test_parallel_saves_of_a_new_workout_make_one(app, signed_in, catalog):
+    """The next try can arrive while the server is still busy with the first one."""
+    items = [workout_item(catalog[slug], sets=3, reps=10, load=20) for slug in ("bench-press", "squat")]
+
+    statuses = in_threads(app, signed_in, [lambda client: save_workout(client, items, client_key=KEY)] * 6)
+
+    assert statuses == [200] * 6
+    assert len(stored_exercises()) == 2
+    assert TrainingSession.query.count() == 1
+
+
+def test_parallel_saves_over_a_workout_keep_each_exercise_once(app, signed_in, catalog):
+    items = [workout_item(catalog[slug], sets=3, reps=10, load=20) for slug in ("bench-press", "squat")]
+    saved = save_workout(signed_in, items).get_json()
+
+    statuses = in_threads(app, signed_in, [lambda client: save_workout(client, items, session_id=saved["id"])] * 6)
+
+    assert statuses == [200] * 6
+    assert len(stored_exercises()) == 2
+
+
+def test_a_workout_deleted_elsewhere_is_saved_again_only_once(signed_in, catalog):
+    bench = workout_item(catalog["bench-press"], sets=3, reps=10, load=60)
+
+    first = save_workout(signed_in, [bench], session_id=999999, client_key=KEY).get_json()
+    again = save_workout(signed_in, [bench], session_id=999999, client_key=KEY).get_json()
+
+    assert again["id"] == first["id"]
+    assert len(stored_exercises()) == 1
+
+
+def test_an_empty_save_under_a_key_deletes_its_workout(signed_in, catalog):
+    bench = workout_item(catalog["bench-press"], sets=3, reps=10, load=60)
+    save_workout(signed_in, [bench], client_key=KEY)
+
+    assert save_workout(signed_in, [], client_key=KEY).get_json()["deleted"] is True
+    assert TrainingSession.query.count() == 0
+
+    assert save_workout(signed_in, [bench], client_key=KEY).get_json()["id"] is not None
+    assert TrainingSession.query.count() == 1
+
+
+@pytest.mark.parametrize(
+    "key", ["", "short", "x" * 65, "has a space", "new-line-at-the-end\n", "тренування", 1234567890, ["12345678"], True]
+)
+def test_a_malformed_client_key_is_rejected(signed_in, catalog, key):
+    bench = workout_item(catalog["bench-press"], sets=3, reps=10, load=60)
+
+    response = save_workout(signed_in, [bench], client_key=key)
+
+    assert (response.status_code, response.get_json()["error"]) == (400, "invalid_input")
+    assert TrainingSession.query.count() == 0
 
 
 def test_finishing_stores_the_muscle_sets(signed_in, user, catalog):

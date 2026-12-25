@@ -12,6 +12,13 @@ class TrainingSession(db.Model):
             unique=True,
             postgresql_where=db.text("plan_id IS NOT NULL"),
         ),
+        db.Index(
+            "uq_training_sessions_client_key",
+            "user_id",
+            "client_key",
+            unique=True,
+            postgresql_where=db.text("client_key IS NOT NULL"),
+        ),
     )
 
     id = db.Column(
@@ -45,6 +52,10 @@ class TrainingSession(db.Model):
     plan_day = db.Column(db.String(3))
 
     plan_date = db.Column(db.Date)
+
+    # Made up by the client that created the session: a save repeated because
+    # its answer was lost is recognised by it.
+    client_key = db.Column(db.String(64))
 
     fatigue_before = db.Column(
         db.Integer,

@@ -109,8 +109,12 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
   const complete = useCompletePlanDay();
   const [picking, setPicking] = useState(openPicker);
 
-  if (workout.failed) return <ErrorNote onRetry={workout.retry} />;
-  if (workout.loading || plans.isPending) {
+  // Once the player is open nothing may replace the tab: it would start over, and its first set
+  // would be saved over the whole workout. With nothing open, an empty list that was not refreshed
+  // is no ground to start a workout: there may be one already.
+  const unverified = workout.outdated && workout.exercises.length === 0 && !player && !picking;
+  if (workout.failed || unverified) return <ErrorNote busy={workout.retrying} onRetry={workout.retry} />;
+  if (workout.loading || (plans.isPending && !plans.isFetchedAfterMount)) {
     return (
       <div className="space-y-4" aria-busy="true">
         <Skeleton className="h-24" />
@@ -129,6 +133,7 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start" data-tone="training">
       <div className="space-y-6 desk:col-span-7">
+        {workout.outdated && <ErrorNote outdated busy={workout.retrying} onRetry={workout.retry} />}
         {exercises.length > 0 ? (
           <>
             <WorkoutTotals exercises={exercises} />

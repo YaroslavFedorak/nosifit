@@ -61,6 +61,10 @@ client unchanged.
   opened them, or a `tone` of their own.
 - **Nothing recorded is never a zero.** A part of the day with no entry is
   offered as an action, not shown as `0` or an empty chart.
+- **A failure stays in its place.** A page or a log sheet that crashes is
+  replaced by `CrashNote` (`ErrorBoundary`), and the navigation stays. A workout
+  that could not be refreshed keeps its last known list with a note above it
+  (`ErrorNote outdated`): replacing it would close the open player.
 - **Recording is one sheet per kind.** Screens ask `useLog()` for the food
   picker, the sleep form or the weight form; they never mount their own.
 - **Controls** are 44px tall on touch screens and 40px on a desktop with a

@@ -1,7 +1,8 @@
 import { lazy, Suspense } from "react";
-import { Navigate, Outlet, Route, Routes } from "react-router";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { AppShell } from "./app/AppShell";
 import { bootstrap } from "./lib/bootstrap";
+import { CrashNote, ErrorBoundary } from "./ui/ErrorBoundary";
 import { PageFallback } from "./ui/Feedback";
 
 // One chunk per page: a phone only downloads what it opens.
@@ -31,26 +32,29 @@ function HowItWorksFrame() {
 }
 
 export function App() {
+  const { key } = useLocation();
   return (
-    <Suspense fallback={<div className="page pt-6"><PageFallback /></div>}>
-      <Routes>
-        <Route index element={bootstrap.user ? <Navigate to="/dashboard" replace /> : <ToLanding />} />
-        <Route path="welcome" element={<ToLanding />} />
-        <Route path="start" element={<Onboarding />} />
-        <Route element={<HowItWorksFrame />}>
-          <Route path="how-it-works" element={<HowItWorks />} />
-        </Route>
-        <Route element={<RequireUser />}>
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="nutrition" element={<Nutrition />} />
-          <Route path="training" element={<Training />} />
-          <Route path="recovery" element={<Recovery />} />
-          <Route path="steps" element={<Steps />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="settings" element={<Settings />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+    <ErrorBoundary resetKey={key} fallback={<div className="page pt-6"><CrashNote /></div>}>
+      <Suspense fallback={<div className="page pt-6"><PageFallback /></div>}>
+        <Routes>
+          <Route index element={bootstrap.user ? <Navigate to="/dashboard" replace /> : <ToLanding />} />
+          <Route path="welcome" element={<ToLanding />} />
+          <Route path="start" element={<Onboarding />} />
+          <Route element={<HowItWorksFrame />}>
+            <Route path="how-it-works" element={<HowItWorks />} />
+          </Route>
+          <Route element={<RequireUser />}>
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="nutrition" element={<Nutrition />} />
+            <Route path="training" element={<Training />} />
+            <Route path="recovery" element={<Recovery />} />
+            <Route path="steps" element={<Steps />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }

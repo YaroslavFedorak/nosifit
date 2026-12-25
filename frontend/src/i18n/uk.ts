@@ -33,6 +33,10 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "common.failed": "Не вдалося зберегти. Спробуйте ще раз.",
   "common.errorTitle": "Не вдалося завантажити",
   "common.errorText": "Перевірте з'єднання і спробуйте ще раз.",
+  "common.outdatedTitle": "Не вдалося оновити",
+  "common.outdatedText": "Показано останні відомі дані.",
+  "common.crashTitle": "Сталася помилка",
+  "common.crashText": "Усе збережене на місці.",
 
   "unit.kcal": "ккал",
   "unit.kg": "кг",
