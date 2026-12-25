@@ -6080,7 +6080,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "An unsaved recommended weekly plan built by the training model's rules (no AI).",
+        "summary": "An unsaved recommended weekly plan built by the fixed rules of the training model.",
         "requestBody": {
           "required": false,
           "content": {

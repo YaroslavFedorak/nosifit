@@ -41,7 +41,7 @@ training model see it like any logged workout).
 ## Generation
 
 `POST /api/training/plans/generate` (any signed-in user) returns an **unsaved draft**; the client edits it
-and saves through the ordinary plan routes. No AI service, no stored state.
+and saves through the ordinary plan routes. No external service, no stored state.
 
 Input: `training_days` (at most six; the rest are rest days; default from the
 profile's workouts per week) and optional per-day `location`/`equipment`.

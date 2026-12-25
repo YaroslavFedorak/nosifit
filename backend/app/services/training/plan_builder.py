@@ -1,4 +1,4 @@
-"""Deterministic weekly plan builder (no AI, no external services).
+"""Deterministic weekly plan builder (fixed rules, no external services).
 
 The split templates (``training/data/templates/splits``) only say which muscle
 groups a day covers. Everything else comes from the training model:

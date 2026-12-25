@@ -477,7 +477,7 @@ OPERATIONS = {
     },
     "training_api.delete_plan": {"summary": "Delete a plan.", "response": ref("Status"), "errors": [404]},
     "training_api.generate_plan": {
-        "summary": "An unsaved recommended weekly plan built by the training model's rules (no AI).",
+        "summary": "An unsaved recommended weekly plan built by the fixed rules of the training model.",
         "request": obj([], training_days=arr(STR), days=ANY_OBJECT),
         "response": ANY_OBJECT,
         "errors": [400],

@@ -1,9 +1,5 @@
-/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · job: sign up · draw: 465664
- * paper: oklch(16.5% 0.012 260) · accent: oklch(92% 0.008 260) · display: Inter Variable · body: Inter Variable · hero: Counter · nav: floating pill · footer: index columns · signature: the plan's first question as the hero, each goal a door straight into /app/start
- * axes: dark/grotesk-sans/neutral · posture: full palette (training yellow, nutrition violet, recovery teal, water blue, each on its own module) · imagery: product built, 6 screens · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a free fitness app argues little on its own; the page argues "plan before account" and lets the visitor make the first choice in the hero */
-/* Hallmark · waive 84 · six product screens are built in HTML, none captured · the landing is served in four languages and a capture would show only one */
-/* Hallmark · waive 29 · body::before draws a soft top lift and a dot grid · the app's own backdrop, asked for by the owner on 2026-12-01, neutral and still */
+/* The landing page. The product screens are built in HTML because the page is
+   served in four languages and a screenshot would show only one. */
 @import url("./tokens.css");
 @import url("./base.css");
 @import url("./chrome.css");
