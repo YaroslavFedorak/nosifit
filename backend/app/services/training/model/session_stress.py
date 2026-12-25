@@ -13,7 +13,7 @@ work a session or day contained and never blocks or prioritises muscles.
 from collections import defaultdict
 from datetime import date, timedelta
 from statistics import median
-from typing import Callable, Dict, Iterable, List, Mapping, Sequence
+from typing import Dict, Iterable, List, Mapping, Sequence
 
 from . import parameters as P
 from .numeric import round_half_up
@@ -42,10 +42,10 @@ def summarize(doses: Iterable[Dose]) -> Dict:
     }
 
 
-def daily_stress(doses: Iterable[Dose], day_of: Callable) -> Dict[date, float]:
+def daily_stress(doses: Iterable[Dose], day_of_session: Mapping[int, date]) -> Dict[date, float]:
     per_day: Dict[date, float] = defaultdict(float)
     for dose in doses:
-        per_day[day_of(dose.performed_at)] += dose.fatigue_sets
+        per_day[day_of_session[dose.session_id]] += dose.fatigue_sets
     return dict(per_day)
 
 

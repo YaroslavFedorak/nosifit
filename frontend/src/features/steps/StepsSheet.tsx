@@ -57,7 +57,8 @@ export function StepsSheet({ date: initialDate, onClose }: { date?: string; onCl
           max={today}
           onChange={(event) => {
             setDate(event.target.value);
-            setTyped(null);
+            // A typed number stays. An emptied field would delete the steps of the new day.
+            setTyped((current) => current || null);
           }}
         />
         <Stepper label={t("steps.field")} value={value} onChange={(next) => setTyped(next.replace(/\D/g, ""))} step={500} min={0} max={MAX_STEPS} autoFocus />

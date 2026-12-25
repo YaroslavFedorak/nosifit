@@ -568,13 +568,14 @@ OPERATIONS = {
         "errors": [400],
     },
     "training_api.heatmap": {
-        "summary": "Training stress per day of a year.",
+        "summary": "Logged sets and training stress per day of a year.",
         "response": obj(
             ["days"],
             days=arr(
                 obj(
-                    ["date", "hard_sets", "session_training_stress_proxy", "intensity_percent", "is_today"],
+                    ["date", "sets", "hard_sets", "session_training_stress_proxy", "intensity_percent", "is_today"],
                     date=DATE,
+                    sets=INT,
                     hard_sets=NUM,
                     session_training_stress_proxy=NUM,
                     intensity_percent=NUM,

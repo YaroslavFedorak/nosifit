@@ -61,7 +61,8 @@ load-independent near failure); kg feeds tonnage and the e1RM trend.
 | `readiness` | low / moderate / ready / recovered | Low readiness / Moderate readiness / Ready / Recovered |
 | `readiness_score` | internal 0-1 estimate | not shown as a percentage |
 | `state` | accumulated_fatigue, high_fatigue, underloaded, recovery_available, appropriate | explained with reason keys |
-| `hard_sets` | sets weighted by proximity to failure | heatmap tooltip |
+| `sets` (heatmap) | logged sets of the workouts started that day, as many as the page of the day lists | history list, calendar, the week's total |
+| `hard_sets` | sets weighted by proximity to failure | not shown |
 | `session_training_stress_proxy` | sets weighted by fatigue cost; a proxy | heatmap level only |
 | `volume_load_kg` | tonnage | descriptive |
 

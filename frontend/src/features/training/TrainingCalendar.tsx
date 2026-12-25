@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useLastYearTraining, useTrainingHeatmap } from "../../api/queries";
-import { wholeSets } from "../../domain/training";
 import { useT } from "../../i18n";
 import { levelFromScore, oldestDay } from "../../lib/format";
 import { Button } from "../../ui/Button";
@@ -16,8 +15,9 @@ export function TrainingCalendar({ open, onClose, onPick }: { open: boolean; onC
     () =>
       [...(lastYear ?? []), ...(recent ?? [])].map((day) => ({
         date: day.date,
-        level: levelFromScore(day.intensity_percent),
-        note: day.hard_sets > 0 ? tn("count.sets", wholeSets(day.hard_sets)) : undefined,
+        // Stretching has no intensity, but its day is marked too.
+        level: day.sets > 0 ? Math.max(1, levelFromScore(day.intensity_percent)) : 0,
+        note: day.sets > 0 ? tn("count.sets", day.sets) : undefined,
       })),
     [lastYear, recent, tn],
   );

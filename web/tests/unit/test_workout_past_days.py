@@ -85,9 +85,19 @@ def workouts(client, ago):
     return response.get_json()["sessions"]
 
 
-def hard_sets(client, ago):
+def in_history(client, ago):
+    """A day as the history list and the calendar get it."""
     days = client.get(f"/api/training/heatmap?year={day(ago).year}").get_json()["days"]
-    return next(item["hard_sets"] for item in days if item["date"] == day(ago).isoformat())
+    return next(item for item in days if item["date"] == day(ago).isoformat())
+
+
+def hard_sets(client, ago):
+    return in_history(client, ago)["hard_sets"]
+
+
+def on_the_page(client, ago):
+    """How many sets the page of a day lists."""
+    return sum(len(exercise["set_entries"]) for workout in workouts(client, ago) for exercise in workout["exercises"])
 
 
 # --- logging a forgotten day --------------------------------------------------------------
@@ -288,6 +298,49 @@ def test_naming_today_is_the_ordinary_save(signed_in, user, catalog):
     save(signed_in, [], session_id=first["id"], date=today)
     assert save(signed_in, [sets(catalog, "squat", (5, 100))], session_id=first["id"], date=today)["id"]
     assert TrainingSession.query.count() == 1
+
+
+# --- the history and the page of a day count the same sets ----------------------------------
+
+
+def test_the_history_counts_the_sets_as_they_were_logged(signed_in, user, catalog):
+    """An easy set weighs less in the training model, but it is still one set."""
+    stored(user, catalog, at(3, 9))
+    save(
+        signed_in,
+        [sets(catalog, "bench-press", *[(10, 40)] * 4, rpe=5), sets(catalog, "plank", (30, 0), (45, 0), rpe=5)],
+        date=day(3).isoformat(),
+    )
+
+    assert hard_sets(signed_in, 3) < 8
+    assert in_history(signed_in, 3)["sets"] == on_the_page(signed_in, 3) == 9
+    assert in_history(signed_in, 0)["sets"] == 0
+
+
+def test_a_day_of_stretching_is_in_the_history(signed_in, catalog):
+    """Stretching puts no load on the muscles in the model, so its hard sets are 0."""
+    save(signed_in, [sets(catalog, "cat-cow", (10, 0), (12, 0))], date=day(3).isoformat())
+
+    assert hard_sets(signed_in, 3) == 0
+    assert in_history(signed_in, 3)["sets"] == on_the_page(signed_in, 3) == 2
+
+
+def test_an_exercise_saved_without_its_sets_counts_as_one(signed_in, catalog):
+    """The page shows it as one set to correct, so the day must be there to open."""
+    save(signed_in, [{"exercise": {"id": catalog["bench-press"]}}], date=day(3).isoformat())
+
+    assert workouts(signed_in, 3)[0]["exercises"][0]["set_entries"] == []
+    assert in_history(signed_in, 3)["sets"] == 1
+
+
+def test_a_workout_past_midnight_is_in_the_history_on_the_day_it_started(signed_in, user, catalog):
+    stored(user, catalog, at(3, 23, 30), at(2, 0, 20))
+
+    assert (on_the_page(signed_in, 3), on_the_page(signed_in, 2)) == (3, 0)
+    started, ended = in_history(signed_in, 3), in_history(signed_in, 2)
+    assert (started["sets"], ended["sets"]) == (3, 0)
+    assert started["hard_sets"] > 0 and started["intensity_percent"] > 0
+    assert ended["hard_sets"] == 0 and ended["intensity_percent"] == 0
 
 
 # --- what a changed day moves ------------------------------------------------------------

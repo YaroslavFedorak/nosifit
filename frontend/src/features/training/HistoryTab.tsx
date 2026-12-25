@@ -2,10 +2,9 @@ import { CalendarDays, ChevronDown, ChevronRight, Pencil, Plus } from "lucide-re
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTrainingDay, useTrainingHeatmap, useWeeklySets } from "../../api/queries";
-import { wholeSets } from "../../domain/training";
 import { useT } from "../../i18n";
 import { useServerText } from "../../i18n/server";
-import { addDays, isoDay, longDay, parseDay, ratio, shortDay } from "../../lib/format";
+import { addDays, dateText, isoDay, longDay, parseDay, ratio } from "../../lib/format";
 import { Button, ButtonLink } from "../../ui/Button";
 import { Progress } from "../../ui/Chart";
 import { Empty, ErrorNote, OutdatedNote, Skeleton, SkeletonRows } from "../../ui/Feedback";
@@ -18,7 +17,7 @@ import { dayPath } from "./WorkoutDay";
 const PAGE = 6;
 const RECENT_DAYS = 60;
 
-function DayRow({ date, hardSets }: { date: string; hardSets: number }) {
+function DayRow({ date, sets }: { date: string; sets: number }) {
   const { t, tn, locale } = useT();
   const text = useServerText();
   const [open, setOpen] = useState(false);
@@ -31,7 +30,7 @@ function DayRow({ date, hardSets }: { date: string; hardSets: number }) {
       <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center gap-3 px-4 py-2 transition-colors duration-150 hover:bg-paper-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{longDay(locale, parseDay(date))}</span>
-          <span className="block text-sm text-muted">{tn("count.sets", wholeSets(hardSets))}</span>
+          <span className="block text-sm text-muted">{tn("count.sets", sets)}</span>
         </span>
         <ChevronDown size={18} className="text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
       </summary>
@@ -131,11 +130,11 @@ export function HistoryTab() {
     const todayIso = isoDay(today);
     const cutoff = isoDay(addDays(today, -RECENT_DAYS));
     const monday = isoDay(addDays(today, -((today.getDay() + 6) % 7)));
-    const done = days.filter((day) => day.hard_sets > 0 && day.date <= todayIso);
+    const done = days.filter((day) => day.sets > 0 && day.date <= todayIso);
     const thisWeek = done.filter((day) => day.date >= monday);
     return {
       worked: done.filter((day) => day.date >= cutoff).sort((a, b) => b.date.localeCompare(a.date)),
-      week: { workouts: thisWeek.length, sets: thisWeek.reduce((sum, day) => sum + wholeSets(day.hard_sets), 0) },
+      week: { workouts: thisWeek.length, sets: thisWeek.reduce((sum, day) => sum + day.sets, 0) },
     };
   }, [heatmap.data]);
 
@@ -173,7 +172,7 @@ export function HistoryTab() {
         <div className="grid grid-cols-3 gap-4">
           <Stat value={week.workouts > 0 ? week.workouts : "–"} label={t("history.weekWorkouts")} />
           <Stat value={week.sets > 0 ? week.sets : "–"} label={t("history.weekSets")} />
-          {last && <Stat value={shortDay(locale, parseDay(last.date))} label={t("history.last")} className="[&>p:first-child]:text-lg" />}
+          {last && <Stat value={dateText(locale, parseDay(last.date), { day: "numeric", month: "short" })} label={t("history.last")} />}
         </div>
         {logPast}
         <Section
@@ -186,7 +185,7 @@ export function HistoryTab() {
         >
           <Group>
             {worked.slice(0, shown).map((day) => (
-              <DayRow key={day.date} date={day.date} hardSets={day.hard_sets} />
+              <DayRow key={day.date} date={day.date} sets={day.sets} />
             ))}
           </Group>
           {worked.length > shown && (

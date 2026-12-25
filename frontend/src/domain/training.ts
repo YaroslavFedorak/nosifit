@@ -121,9 +121,6 @@ export function totalVolume(exercises: LoggedExercise[]): number {
   );
 }
 
-/** The model weighs sets by effort ("14.6"); the screen counts them as whole sets. */
-export const wholeSets = (value: number): number => Math.max(1, Math.round(value));
-
 export const totalSets = (exercises: LoggedExercise[]): number => exercises.reduce((sum, exercise) => sum + entriesOf(exercise).length, 0);
 
 /** The body POST /api/training/sessions/complete expects: the whole workout of a day, replaced. */

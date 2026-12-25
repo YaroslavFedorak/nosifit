@@ -7,6 +7,21 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.2] - 2026-12-25
+
+### Fixed
+
+- The training history, its calendar and the page of a day count the same sets.
+  The list used to show sets weighted by effort, so 13 logged sets read as 11.
+  A day of stretching alone is now in the list too, and a workout that ran past
+  midnight is on the day it started.
+- The captions under the numbers are no longer cut off: "workouts this week" and
+  the others wrap onto a second line on a phone and in the longer languages. The
+  date of the last workout fits its column without the weekday.
+- A single weighing can be corrected or deleted: the way to the weight history
+  is there from the first weighing instead of the second.
+- Changing the day in the steps form keeps the number already typed.
+
 ## [0.20.1] - 2026-12-25
 
 ### Fixed
