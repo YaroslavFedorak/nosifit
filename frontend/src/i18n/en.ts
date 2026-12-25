@@ -407,6 +407,15 @@ export const en = {
   "exercise.remove": "Remove the exercise",
   "exercise.removeNamed": "Remove {name}",
 
+  "guide.open": "How to do it: {name}",
+  "guide.steps": "How to do it",
+  "guide.mistakes": "Common mistakes",
+  "guide.muscles": "Muscles: {muscles}",
+  "guide.pause": "Pause",
+  "guide.play": "Play",
+  "guide.start": "Start",
+  "guide.end": "End",
+
   "set.n": "Set {n}",
   "set.number": "Set number",
   "set.reps": "Reps",

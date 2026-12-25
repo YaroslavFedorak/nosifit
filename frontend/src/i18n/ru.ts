@@ -423,6 +423,15 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "exercise.remove": "Убрать упражнение",
   "exercise.removeNamed": "Убрать {name}",
 
+  "guide.open": "Как выполнять: {name}",
+  "guide.steps": "Как выполнять",
+  "guide.mistakes": "Частые ошибки",
+  "guide.muscles": "Мышцы: {muscles}",
+  "guide.pause": "Пауза",
+  "guide.play": "Продолжить",
+  "guide.start": "Начало",
+  "guide.end": "Конец",
+
   "set.n": "Подход {n}",
   "set.number": "Номер подхода",
   "set.reps": "Повторения",

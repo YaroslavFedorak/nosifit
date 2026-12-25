@@ -423,6 +423,15 @@ export const uk: Record<TKey, string> & Record<string, string> = {
   "exercise.remove": "Прибрати вправу",
   "exercise.removeNamed": "Прибрати {name}",
 
+  "guide.open": "Як виконувати: {name}",
+  "guide.steps": "Як виконувати",
+  "guide.mistakes": "Типові помилки",
+  "guide.muscles": "М'язи: {muscles}",
+  "guide.pause": "Пауза",
+  "guide.play": "Продовжити",
+  "guide.start": "Початок",
+  "guide.end": "Кінець",
+
   "set.n": "Підхід {n}",
   "set.number": "Номер підходу",
   "set.reps": "Повторення",

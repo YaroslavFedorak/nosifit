@@ -105,6 +105,41 @@
       "_Choice.js"
     ]
   },
+  "src/features/training/guides/GuideContent.tsx": {
+    "file": "assets/GuideContent.js",
+    "name": "GuideContent",
+    "src": "src/features/training/guides/GuideContent.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_icons.js",
+      "src/pages/Training.tsx"
+    ]
+  },
+  "src/features/training/guides/cues-en.ts": {
+    "file": "assets/cues-en.js",
+    "name": "cues-en",
+    "src": "src/features/training/guides/cues-en.ts",
+    "isDynamicEntry": true
+  },
+  "src/features/training/guides/cues-pl.ts": {
+    "file": "assets/cues-pl.js",
+    "name": "cues-pl",
+    "src": "src/features/training/guides/cues-pl.ts",
+    "isDynamicEntry": true
+  },
+  "src/features/training/guides/cues-ru.ts": {
+    "file": "assets/cues-ru.js",
+    "name": "cues-ru",
+    "src": "src/features/training/guides/cues-ru.ts",
+    "isDynamicEntry": true
+  },
+  "src/features/training/guides/cues-uk.ts": {
+    "file": "assets/cues-uk.js",
+    "name": "cues-uk",
+    "src": "src/features/training/guides/cues-uk.ts",
+    "isDynamicEntry": true
+  },
   "src/i18n/en.ts": {
     "file": "assets/en.js",
     "name": "en",
@@ -269,6 +304,13 @@
       "_useDebounced.js",
       "_icons.js",
       "_DotNumber.js"
+    ],
+    "dynamicImports": [
+      "src/features/training/guides/cues-en.ts",
+      "src/features/training/guides/cues-uk.ts",
+      "src/features/training/guides/cues-pl.ts",
+      "src/features/training/guides/cues-ru.ts",
+      "src/features/training/guides/GuideContent.tsx"
     ]
   },
   "style.css": {
