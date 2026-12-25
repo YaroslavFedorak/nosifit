@@ -43,14 +43,16 @@ export function ExerciseList({ exercises, busy, persist }: Editable) {
     <>
       <Group>
         {exercises.map((exercise) => (
-          <Row
-            key={exercise.id}
-            leading={<ExerciseBadge slug={exercise.slug} />}
-            title={text.exercise(exercise.slug, exercise.name)}
-            subtitle={setsLabel(exercise, t)}
-            chevron
-            onClick={() => setEditing(exercise.id)}
-          />
+          <div key={exercise.id} className="flex items-center pl-4">
+            <ExerciseBadge slug={exercise.slug} name={text.exercise(exercise.slug, exercise.name)} />
+            <Row
+              className="min-w-0 flex-1 pl-3"
+              title={text.exercise(exercise.slug, exercise.name)}
+              subtitle={setsLabel(exercise, t)}
+              chevron
+              onClick={() => setEditing(exercise.id)}
+            />
+          </div>
         ))}
       </Group>
       {opened && (

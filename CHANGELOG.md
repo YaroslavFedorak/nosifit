@@ -7,6 +7,21 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.0] - 2026-12-25
+
+### Added
+
+- Tapping an exercise's picture shows how it is done: an animated figure with a
+  pause button, the steps, two common mistakes and the main muscles. It works
+  in the plan, the suggestions, the exercise picker, during a workout and on a
+  past day, for all 204 exercises and in every language.
+
+### Fixed
+
+- With one sheet open over another, Escape closes only the top one.
+- The pictograms of planks, push-ups, hinges and rows keep a straight body and
+  put the hips where they belong.
+
 ## [0.19.1] - 2026-12-24
 
 ### Fixed

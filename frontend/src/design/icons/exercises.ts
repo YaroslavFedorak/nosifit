@@ -18,7 +18,7 @@ const SQUAT = "h27,11.5 n24.5,16.5 p15,28.5 k27,30 f24.5,44.5 K25.5,30.5 F23,44.
 const FSQUAT = "= h24,10 n24,16 p24,29 k14,32 f16,44 K34,32 F32,44 e17,21 w14,15.5 E31,21 W34,15.5";
 const HINGE = "h37.5,18 n33,21 p16,25 k23,34.5 f20,45 K20,35 F17,45 e33,28 w33,35";
 const BENCHED = "= h9.5,27.5 n14.5,29.5 p30,29.5 k37,33 f38.5,43.5 e16,22 w17.5,15";
-const HIGH = "h9.5,25 n14,28 p29,34.5 e13.5,36.5 w14.5,45 k36.5,39.5 f43.5,44";
+const HIGH = "h9.2,27 n14,29.3 p26.7,35.7 e14.4,37.2 w14,45 k34.4,40 f42.5,43.6";
 const QUAD = "h38,24.5 n33,29 p19,29 e33,36.5 w33,44.5 k19,44 f9,44.5";
 const SUPINE = "h7.5,40.5 n12,42 p26,42 e17,44.5 w22,44.5";
 const FSEAT = "= h24,9 n24,14.5 p24,29 k19,33 f19,44 K29,33 F29,44 e18,21 w17,28 E30,21 W31,28";
@@ -68,9 +68,8 @@ export const EXERCISE_ICONS: Record<string, string> = {
   "band-assisted-pull-up": PULLUP_BAR + band("M15 5Q13 44 24 44Q35 44 33 5") + posed(HANG),
   "scapular-pull-up": PULLUP_BAR + fig("= h24,13.5 n24,19 p24,31.5 e17,11 w15,5 E31,11 W33,5 k22.5,38.5 f22,45 K25.5,38.5 F26,45")
     + up(8, 30, 7) + up(40, 30, 7),
-  "inverted-row": line("M26 16H45") + line("M45 16V45", 2.2, 0.55) + floor()
-    + fig("h37,31 n32,27 p20,33 e32.5,21.5 w33,16 k12,38.5 f4,44"),
-  "ring-row": ring(33, 18) + floor() + fig("h37,31 n32,27 p20,33 e32.5,22 w33,20 k12,38.5 f4,44"),
+  "inverted-row": line("M29.6 22V46", 2.2, 0.55) + line("M29.6 20.4v3.6", 3.4) + floor() + fig("h40.3,35.8 n35,37 p21.2,40.1 e31.9,29.7 w29.6,22.2 k12.5,41.6 f4,44"),
+  "ring-row": ring(29.6, 22) + floor() + fig("h40.3,35.8 n35,37 p21.2,40.1 e31.9,29.7 w29.6,22.2 k12.5,41.6 f4,44"),
   "lat-pulldown": line("M24 1V5", 1.6) + line("M10 6H38") + line("M14 33H34")
     + fig("= h24,14.5 n24,20 p24,31 e14,15 w13,7 E34,15 W35,7 k18,37 f18,45 K30,37 F30,45"),
   "straight-arm-pulldown": pulley(41, 4) + cable(36, 27, 40, 6) + line("M34 28L38 26")
@@ -89,8 +88,7 @@ export const EXERCISE_ICONS: Record<string, string> = {
     + fig("h16,10 n17,15.5 p17,30 e25,17 w31,18 k27,30 f27,44"),
   "band-row": band("M20 25Q33 21 39 32") + line("M8 34H26", 2.2, 0.55)
     + fig("h17,13 n18,18.5 p16,32 e11,25 w20,25 k28,30 f39,33"),
-  "renegade-row": floor(3, 45, 46) + db(14.5, 43.5) + db(20, 32)
-    + fig("h9.5,25 n14,28 p29,34.5 e21,22 w20,30 E13.5,36.5 W14.5,43 k36.5,39.5 f43.5,44"),
+  "renegade-row": floor(3, 45, 46) + db(14.5, 43.5) + db(22, 32) + fig("h9.2,27 n14,29.3 p26.7,35.7 e20,24 w22,31.8 k34.4,40 f42.5,43.6 E17.8,36.3 W14.4,43.6"),
   "face-pull": pulley(44, 8) + cable(29, 8, 42, 8) + posed(SIDE, "e17,11 w29,8"),
   "band-pull-apart": band("M6 15Q24 19 42 15") + posed(FRONT, "e15,13 w6,13.5 E33,13 W42,13.5"),
   "prone-y-raise": floor() + fig("h14,37 n19,40 p33,41 k39,42.5 f45,43 e11,35 w4,31 E12,37.5 W5,38"),
@@ -102,12 +100,12 @@ export const EXERCISE_ICONS: Record<string, string> = {
 
   /* chest */
   "push-ups": floor(3, 45, 46) + fig(HIGH),
-  "knee-push-up": floor(3, 45, 46) + fig("h9.5,27 n14,30 p27,37 e13.5,37.5 w14.5,45 k35,44 f43,38"),
-  "incline-push-up": box(4, 30, 14, 15) + floor(18, 45, 46) + fig("h9,16 n13,20 p28,31 e12.7,25 w12,30 k36,37.5 f43,44"),
-  "decline-push-up": box(34, 32, 12, 13) + floor(3, 34, 46) + fig("h8.5,37 n13.5,35 p27,33 e12.5,40 w12.5,45 k34,32 f41,31"),
+  "knee-push-up": floor(3, 45, 46) + fig("h9.2,26.8 n14,29.4 p25,38.4 e14.4,37.2 w14,45 k32.1,43.9 f40,39.6"),
+  "incline-push-up": box(4, 36, 13, 9) + floor(17, 45, 46) + fig("h10,16.6 n13.6,20.6 p23.1,31.2 e12.4,28.4 w10.4,36 k28.7,38.1 f35,44.4"),
+  "decline-push-up": box(35, 32, 11, 13) + floor(3, 34, 46) + fig("h7,29.1 n12.4,29.4 p26.6,29.8 e13.6,37.2 w14,45 k35.3,30.5 f44,30.4"),
   "diamond-push-up": pushupFront("e16,34 w22,44 E32,34 W26,44") + line("M24 38.5l3 3-3 3-3-3z", 1.6),
   "archer-push-up": pushupFront("h20,21 n20,26 p21,29 e14,33 w14,44 E31,29 W43,44"),
-  "plyometric-push-up": floor(3, 45, 46) + fig("h9.5,20 n14,23 p29,30 e13.5,31.5 w14.5,40 k36.5,37 f43.5,43") + line("M11 43v2M15 43v2M19 43v2", 1.6, 0.6),
+  "plyometric-push-up": floor(3, 45, 46) + fig("h9.8,25.6 n14.8,27.8 p27.6,33.9 e19.9,34 w14.6,40 k34.8,39.1 f42.5,43.6") + line("M11 43v2M15 43v2M19 43v2", 1.6, 0.6),
   "bench-press": benchArms(plate(17.5, 10.5, 5)) + fig(BENCHED),
   "incline-barbell-bench-press": incline("e19,12 w20,5") + plate(20, 5, 4.3),
   "dumbbell-bench-press": benchArms(db(17.5, 12.5)) + fig(BENCHED),
@@ -128,20 +126,20 @@ export const EXERCISE_ICONS: Record<string, string> = {
   "medicine-ball-chest-pass": posed(SIDE, "e29,20 w35,18") + ball(41, 18, 4) + motion(3, 16),
 
   /* core */
-  plank: floor() + fig("h9.5,30 n14,33 p30,35.5 e14,42.5 w21,43 k36.5,39 f43.5,43.5"),
+  plank: floor() + fig("h8,34.2 n13.3,35.8 p27.2,39 e13.5,43.8 w5.5,44.6 k35.9,41.4 f44.6,43.8"),
   "high-plank": floor(3, 45, 46) + fig(HIGH) + hold(41, 9),
-  "rkc-plank": floor() + fig("h9.5,30 n14,33 p30,35.5 e14,42.5 w19,40 k36.5,39 f43.5,43.5") + right(10, 20, 6) + left(38, 20, 6),
+  "rkc-plank": floor() + fig("h8,34.2 n13.3,35.8 p27.2,39 e14.3,43.7 w6.4,42.6 k35.9,41.4 f44.6,43.8") + right(10, 20, 6) + left(38, 20, 6),
   "bear-plank": floor() + fig("h38,25 n33,29 p20,30 e33,36.5 w33,45 k21,40 f12,45") + hold(9, 10),
   "hollow-body-hold": floor() + fig("h11,35 n15.5,38 p25,42 e9,34 w3,32 k34,39.5 f43,36") + hold(41, 9),
   "dead-bug": floor() + fig("h9.5,40 n14.5,42 p26,42 e15,34 w15,26 E9,41 W3,39 k27,32 f35,32 K35,40 F44,39"),
   "ab-wheel-rollout": floor() + `<circle cx="40.5" cy="41.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/>`
     + fig("h35,28.5 n31,32 p18,36 e35.5,36 w39.5,40.5 k12,44 f4,44.5"),
-  "side-plank": floor() + fig("h10,25.5 n13.5,30 p27,37 e12.5,38 w18,44 E14,22 W14.5,14 k35,40.5 f43.5,44"),
-  "side-plank-hip-dip": floor() + fig("h10,25.5 n13.5,30 p27,37 e12.5,38 w18,44 E14,22 W14.5,14 k35,40.5 f43.5,44")
-    + line("M30 18v9m-2.4-2.4l2.4 2.4 2.4-2.4m-4.8-4.2l2.4-2.4 2.4 2.4", 1.6),
+  "side-plank": floor() + fig("h7.9,34.2 n13,36 p26.8,39.8 e13,44 w18.6,44.6 k35.6,41.9 f44.4,44 E13.6,28.2 W14,20.2"),
+  "side-plank-hip-dip": floor() + fig("h8.2,35.4 n13.1,37.4 p26.4,42.6 e13,44 w18.6,44.6 k35.2,43.7 f44,44 E13.7,29.6 W14.1,21.6")
+    + line("M30 22v9m-2.4-2.4l2.4 2.4 2.4-2.4m-4.8-4.2l2.4-2.4 2.4 2.4", 1.6),
   "suitcase-carry": posed(FRONT, "h23,7 n23,12.5 e18,19 w12,22 E28,20 W29.5,27") + kb(29.5, 30) + right(36, 44, 8),
   "bird-dog": floor() + fig("h38,24 n33,29 p20,30 e39,30 w45,30 E33,37 W33,44.5 k11,29.5 f3,28 K20,43 F11,44.5"),
-  "plank-shoulder-tap": floor(3, 45, 46) + fig("h9.5,25 n14,28 p29,34.5 e20,33 w15,29 E13.5,36.5 W14.5,45 k36.5,39.5 f43.5,44"),
+  "plank-shoulder-tap": floor(3, 45, 46) + fig("h9.2,27 n14,29.3 p26.7,35.7 e20.6,33.8 w12.6,34 k34.4,40 f42.5,43.6 E14.4,37.2 W14,45"),
   "pallof-press": pulley(44, 21) + cable(24, 21, 42, 21) + posed(FRONT, "e19,21 w24,21 E29,21 W24,21"),
   "bicycle-crunch": floor() + fig("h12,31 n16,34.5 p25,42 e22,30 w12,27 k25,30 f32,33 K35,40 F44,38"),
   "russian-twist": floor() + ball(27, 34, 3.6) + fig("h12,23 n14,28 p20,41 e19,35 w24,34 k29,33 f37,37") + turn(38, 14, 4),
@@ -157,11 +155,11 @@ export const EXERCISE_ICONS: Record<string, string> = {
   "flutter-kicks": floor() + fig(`${SUPINE} k34,39 f43,35 K34,42 F43,41`) + line("M44 30v3M40 31v3", 1.6, 0.6),
   "hanging-knee-raise": line("M12 4H36") + fig("h27,12.5 n24,17 p24,30 e24,11 w24,4 k33,31 f32,41"),
   "hanging-leg-raise": line("M12 4H36") + fig("h27,12.5 n24,17 p24,30 e24,11 w24,4 k34,29.5 f43.5,29"),
-  "cable-crunch": pulley(32, 3) + cable(32, 5, 33, 25) + floor()
-    + fig("h34,33 n30,28 p20,30 e31,23 w33,26 k22,44 f9,44.5"),
+  "cable-crunch": pulley(38, 4) + cable(38, 6, 38.6, 30) + floor()
+    + fig("h35,32.4 n30.4,29.8 p18.4,34 e34,36.9 w38.6,30.4 k19.5,42.9 f10.6,44.4 c26.4,24.9"),
 
   /* full body */
-  burpee: floor() + fig("h32,24 n27.5,26 p16,31 e29,34 w30,44.5 k28,30 f24,44.5") + up(41, 20, 10),
+  burpee: floor() + fig("h28.9,27.2 n25.4,31.4 p12,35.8 e23.5,39.2 w29,45 k21,35.4 f21,44.4") + up(41, 20, 10),
   "squat-to-press": posed(FSQUAT, "e17,10 w16,3.5 E31,10 W32,3.5") + db(16, 4) + db(32, 4),
   "wall-ball": line("M45 2V46", 2.2, 0.55) + ball(36, 5, 4)
     + fig("h27,13 n25,18 p15,29 e30,14 w34,9 k27,31 f24.5,44.5 K25.5,31.5 F23,44.5"),
@@ -185,7 +183,7 @@ export const EXERCISE_ICONS: Record<string, string> = {
   "lateral-shuffle": fig("= h24,10.5 n24,16 p24,28 e17,22 w15,28 E31,22 W33,28 k15,34 f13,44 K33,34 F35,44") + sideways(24, 44, 10),
   "bear-crawl": floor() + fig("h38,25 n33,29 p20,30 e37,37 w40,45 E32,37 W30.5,45 k23,40 f13,44.5 K19,40 F11,44.5") + right(40, 14, 6),
   inchworm: floor() + fig("h34,33 n30,29.5 p21,18 e32,37 w34,45 k17,31 f13,44.5") + right(38, 20, 7),
-  "mountain-climbers": floor(3, 45, 46) + fig("h9.5,25 n14,28 p29,33 e13.5,36.5 w14.5,45 k21,37 f27,42 K36.5,39 F43.5,44"),
+  "mountain-climbers": floor(3, 45, 46) + fig("h9.2,27 n14,29.3 p26.7,35.7 e14.4,37.2 w14,45 k17.7,36 f24,42.4 K34.4,40 F42.5,43.6"),
   "jump-rope": line("M14.5 26C9 52 39 52 33.5 26", 1.8, 0.9)
     + fig("= h24,7 n24,12.5 p24,26.5 e18.5,20 w14.5,26 E29.5,20 W33.5,26 k22.5,34.5 f22,41.5 K25.5,34.5 F26,41.5"),
   "jumping-jacks": fig("= h24,9 n24,14.5 p24,28 e17.5,10 w13,4.5 E30.5,10 W35,4.5 k19.5,35 f16,42 K28.5,35 F32,42") + line("M10 46h4M34 46h4", 1.8, 0.5),
@@ -225,11 +223,11 @@ export const EXERCISE_ICONS: Record<string, string> = {
     + fig("= h24,11.5 n24,17 p24,28 e21,24 w21,34 E27,24 W27,34 k12,33 f11,44.5 K36,33 F37,44.5"),
   "trap-bar-deadlift": line("M5 31L10 26H38L43 31L38 36H10Z", 2.2)
     + fig("= h24,10 n24,15.5 p24,28 e17,22 w15,31 E31,22 W33,31 k20,36 f19,44.5 K28,36 F29,44.5"),
-  "romanian-deadlift": floor() + plate(31, 37, 5) + fig("h35,17 n31,20 p18,24 e31,27 w31,34 k20,34 f20,44.5"),
-  "rdl-dumbbells": floor() + db(31, 35.5) + fig("h35,17 n31,20 p18,24 e31,27 w31,34 k20,34 f20,44.5"),
+  "romanian-deadlift": floor() + plate(28.6, 38, 5.2) + fig("h33.9,19 n29.4,22 p17.4,29.5 e28.6,29.8 w28.6,37.7 k24.2,35.4 f24,44.4"),
+  "rdl-dumbbells": floor() + db(28.6, 39) + fig("h33.9,19 n29.4,22 p17.4,29.5 e28.6,29.8 w28.6,37.7 k24.2,35.4 f24,44.4"),
   "kettlebell-deadlift": floor() + kb(30, 38) + fig("h35.5,16.5 n31.5,20 p18,26 e31,27.5 w30.5,33 k27.5,35.5 f25,45 K24.5,36 F23,45"),
   "single-leg-rdl": floor() + db(32, 37) + fig("h37,21 n32,24 p19,24 e32,30 w32,35 k21,34 f21,44.5 K10,23.5 F2,22.5"),
-  "good-morning": floor() + plate(30, 16, 4.4) + fig("h37,20 n32,21.5 p18,23 e28,18 w30,16 k21,34 f20,44.5"),
+  "good-morning": floor() + plate(28.9, 23.5, 4.4) + fig("h35.2,22.4 n29.9,24.1 p16.8,29.6 e24.4,28 w29.4,23.9 k23.7,35.4 f24,44.4"),
   "hip-thrust": line("M3 31H13V45") + bar(20, 32, 26.5)
     + fig("h7,26 n11.5,29.5 p26,29.5 e17.5,28 w24,26.5 k34.5,31 f37,44.5"),
   "glute-bridge": floor() + fig("h7.5,40.5 n12,42 p26,32 e17.5,44 w22,44 k34.5,31 f37.5,44"),
@@ -262,8 +260,8 @@ export const EXERCISE_ICONS: Record<string, string> = {
     + fig("h25,6.5 n25,12 p25,26.5 e20.5,19 w20,26 E29.5,19 W30,26 k25.5,33.5 f26,37.5 K23,35 F17,31") + line("M26 37.5L30 40.5", 3.4),
   "seated-calf-raise": pad("M23 25H34") + line("M9 30H22M13 30V45", 2.2, 0.55) + up(38, 44, 6)
     + fig("h14,9 n15,14.5 p16,29 e20,21 w25,25 k29,28.5 f30,40") + line("M30 40L33 42.5", 3.4),
-  "copenhagen-plank": bench(33, 46, 33)
-    + fig("h10,25.5 n13.5,30 p26,33 e12.5,38 w18,44 E14,22 W14.5,14 k34,33 f42,32.5 K31,39 F36,43"),
+  "copenhagen-plank": bench(33, 46, 36) + floor(3, 45, 46)
+    + fig("h7.9,34.2 n13,36 p26.9,35 e13,44 w18.6,44.6 k35.4,34.9 f43.8,34 E13.6,28.2 W14,20.2 K34,39.6 F42,43"),
 
   /* mobility */
   "neck-tilts": fig("= h20.5,8 n24,12.5 p24,27 e19,20 w18,27 E29,20 W30,27 k22,35.5 f21,44 K26,35.5 F27,44")

@@ -761,7 +761,7 @@ def _generation_settings(raw):
 def generate_plan():
     """A recommended weekly plan as an unsaved draft.
 
-    Plain rules of the training model, no AI service. The client edits the
+    Plain rules of the training model, no external service. The client edits the
     draft and saves it through the ordinary plan routes.
     """
     try:

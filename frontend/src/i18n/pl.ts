@@ -431,6 +431,15 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "exercise.remove": "Usuń ćwiczenie",
   "exercise.removeNamed": "Usuń {name}",
 
+  "guide.open": "Jak wykonać: {name}",
+  "guide.steps": "Jak wykonać",
+  "guide.mistakes": "Typowe błędy",
+  "guide.muscles": "Mięśnie: {muscles}",
+  "guide.pause": "Pauza",
+  "guide.play": "Wznów",
+  "guide.start": "Początek",
+  "guide.end": "Koniec",
+
   "set.n": "Seria {n}",
   "set.number": "Numer serii",
   "set.reps": "Powtórzenia",

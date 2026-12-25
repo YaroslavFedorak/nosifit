@@ -164,16 +164,16 @@ export function ExercisePicker({
               const undoable = added && Boolean(onUnpick) && pickedHere.has(id);
               const last = lastTime(option);
               return (
-                <li key={option.id}>
+                <li key={option.id} className="flex items-center pl-4">
+                  <ExerciseBadge slug={option.slug} name={text.exercise(option.slug, option.name)} />
                   <button
                     type="button"
                     disabled={(added && !undoable) || busy}
                     aria-pressed={undoable || undefined}
                     title={undoable ? t("exercise.undoPick") : undefined}
                     onClick={() => void toggle(option, id, undoable)}
-                    className="flex min-h-[3.25rem] w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 ease-out hover:bg-paper-3 disabled:cursor-not-allowed"
+                    className="flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 py-2 pl-3 pr-4 text-left transition-colors duration-200 ease-out hover:bg-paper-3 disabled:cursor-not-allowed"
                   >
-                    <ExerciseBadge slug={option.slug} />
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate font-medium", added && !undoable && "text-muted")}>{text.exercise(option.slug, option.name)}</span>
                       {last && <span className="block truncate text-sm text-muted">{last}</span>}

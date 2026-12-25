@@ -109,6 +109,20 @@ more than bytes. So:
   `Intl.DateTimeFormat` per language and options. Building a new one per
   call cost 40 ms on the dashboard's calendar.
 
+## Showing how an exercise is done
+
+Tapping an exercise's picture opens `ExerciseGuideSheet`. A new catalogue
+exercise needs three things, and `test_exercise_guides.py` fails without them:
+
+1. Its pictogram in `src/design/icons/exercises.ts`.
+2. Its key poses in `src/design/motion/demos.ts`; `pose.ts` explains the
+   notation and draws everything in between.
+3. Its muscles, 3 or 4 steps and 2 mistakes in
+   `src/features/training/guides/index.ts`. Reuse existing cues; a new one goes
+   into all four `cues-*.ts` files as one short line without a full stop.
+
+The demos and cues load with the first tap, not with the page.
+
 ## Adding a screen
 
 1. Create `src/pages/<Name>.tsx` with a default export and lazy-load it in `src/App.tsx`.

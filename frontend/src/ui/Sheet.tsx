@@ -98,6 +98,8 @@ export function Sheet({
     if (!panel.current?.contains(document.activeElement)) panel.current?.focus();
 
     const onKey = (event: KeyboardEvent) => {
+      // With one sheet over another, the keys belong to the one on top.
+      if ([...document.querySelectorAll("[data-sheet]")].at(-1) !== root.current) return;
       if (event.key === "Escape") {
         event.stopPropagation();
         close.current();
