@@ -84,7 +84,7 @@ function DayEditor({ plan, day, status, onClose }: { plan: Plan; day: Weekday; s
             return (
               <li key={`${entry.exercise.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
                 <span className="flex min-w-0 flex-1 basis-40 items-center gap-3">
-                  <ExerciseBadge slug={entry.exercise.slug} />
+                  <ExerciseBadge slug={entry.exercise.slug} name={text.exercise(entry.exercise.slug, entry.exercise.name)} />
                   <p className="min-w-0 font-medium">{text.exercise(entry.exercise.slug, entry.exercise.name)}</p>
                 </span>
                 <div className="flex items-center gap-2">

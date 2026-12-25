@@ -240,7 +240,7 @@ export function WorkoutPlayer({
             ))}
           </div>
           <div className="mt-3 flex items-center gap-4">
-            <ExerciseBadge slug={item?.exercise.slug} large />
+            <ExerciseBadge slug={item?.exercise.slug} name={name} large />
             <div className="min-w-0">
               <p className="text-sm text-muted">{t("player.position", { n: index + 1, total: items.length })}</p>
               <h3 className="mt-1 text-xl">{name}</h3>
