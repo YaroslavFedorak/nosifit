@@ -1,10 +1,4 @@
-/* Hallmark · shape: app screen · genre: atmospheric · theme: brand · redesign: full
- * paper: oklch(16.5% 0.012 260) · accent: the module's own colour (training oklch(83% 0.13 88), nutrition oklch(73% 0.115 298), recovery oklch(77% 0.085 200)), a quiet light outside the modules · display: Inter Variable · body: Inter Variable
- * nav: a sidebar on wide screens, a rail on tablets, a tab bar with a centre "add" on phones · signature: the "+" quick log and the food diary · states: loading, empty, error, full
- * axes: dark/grotesk-sans/warm · posture: Full palette (signal yellow; nutrition violet, recovery teal and water blue as data hues) · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a diary of rows could be any tracker; led with the day's own next step and the one-tap "+" instead of a score dial */
-/* Hallmark · dropped /dashboard/, /nutrition/, /profile/, /training/, /premium, /training?tab=tips and the handlers of the replaced component tree · the owner asked for a full restructure: the classic pages and Premium are no longer linked, tips moved into the Today tab, every entry form was rebuilt */
-/* Hallmark · dropped the sample day card and the sample chat of the landing · they were built mocks of a product that can be shown for real, and the Premium link · the owner removed Premium from the interface */
+/* The styles of the React interface. Colours, type and spacing come from tokens.css. */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
