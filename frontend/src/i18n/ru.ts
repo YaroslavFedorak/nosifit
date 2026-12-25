@@ -133,7 +133,7 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "steps.chartDaily": "Шаги за день",
   "steps.chartAverage": "В среднем за день",
   "steps.tapHint": "Нажмите на день, чтобы изменить его.",
-  "log.weightHint": "Взвешивание за сегодня",
+  "log.weightHint": "За сегодня или прошлый день",
 
   "next.sleep.title": "Как спалось?",
   "next.sleep.text": "Запишите, когда легли и когда проснулись. Это два поля.",
@@ -307,8 +307,11 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "water.undo": "Убрать стакан",
 
   "weight.title": "Вес",
-  "weight.field": "Вес сегодня",
+  "weight.field": "Вес",
   "weight.hint": "Точнее всего взвешиваться утром, в одно и то же время.",
+  "weight.hintSaved": "За этот день уже записано {n} кг. Новое число заменит старое.",
+  "weight.savedFor": "Вес за {day} сохранён",
+  "weight.dateError": "Выберите дату за последний год, не позже сегодняшней.",
   "weight.none": "ещё не записан",
   "weight.add": "Записать",
   "weight.update": "Обновить",

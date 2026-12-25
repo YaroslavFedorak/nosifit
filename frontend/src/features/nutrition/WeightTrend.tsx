@@ -21,7 +21,8 @@ export function WeightTrend() {
   const [open, setOpen] = useState(false);
   const stats = useNutritionStats(DAYS);
   const data = stats.data;
-  if (!data || data.weight.total < 2) return null;
+  // Deleting weighings in the open history must not close it.
+  if (!data || (data.weight.total < 2 && !open)) return null;
 
   const trend = TREND[data.weight_trend];
   const change = data.weight_trend_detail?.change_kg;

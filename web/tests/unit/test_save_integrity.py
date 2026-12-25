@@ -10,6 +10,7 @@ from backend.app.models import Dish, Meal, MealItem, Product, ProductName
 from backend.app.models.nutrition.user_water import UserWater
 from backend.app.models.nutrition.user_weight import UserWeight
 from backend.app.models.training_session import SessionExercise, TrainingSession
+from backend.app.models.user_profile import UserProfile
 from backend.app.services.nutrition import meal_service
 from backend.app.services.training.session_service import TrainingSessionService
 from backend.app.training.exercises.catalog import load_exercise_catalog
@@ -125,6 +126,19 @@ def test_repeated_weight_requests_keep_one_row(app, signed_in, user):
     assert statuses == [200] * 6
     db.session.rollback()
     assert db.session.query(UserWeight).filter_by(user_id=user_id).one().weight == 80.5
+
+
+def test_todays_weight_stays_current_when_past_days_are_saved_with_it(app, signed_in, user):
+    user_id = user.id
+    yesterday = (clock.today() - dt.timedelta(days=1)).isoformat()
+    today = [lambda client: client.post("/api/nutrition/weight", json={"weight": 78})]
+    past = [lambda client: client.post("/api/nutrition/weight", json={"weight": 95, "date": yesterday})]
+
+    assert in_threads(app, signed_in, (today + past) * 4) == [200] * 8
+
+    db.session.rollback()
+    assert db.session.query(UserWeight).filter_by(user_id=user_id).count() == 2
+    assert db.session.query(UserProfile).filter_by(user_id=user_id).one().weight == 78
 
 
 # --- dishes --------------------------------------------------------------------------------

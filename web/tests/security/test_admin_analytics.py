@@ -575,6 +575,7 @@ NOT_TRACKED = {
     "nutrition_api.api_delete_item",
     "nutrition_api.api_delete_meal",
     "nutrition_api.api_delete_product",
+    "nutrition_api.api_delete_weight",
     "nutrition_api.api_edit_item",
     "nutrition_api.api_edit_meal",
     "nutrition_api.api_favorite_product",

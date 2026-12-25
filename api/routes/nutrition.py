@@ -52,13 +52,13 @@ from backend.app.services.nutrition.submission_service import (
     submit_product,
 )
 from backend.app.services.nutrition.stats_service import get_day_details, get_stats, get_year_heatmap
-from backend.app.services.nutrition.water_service import (
-    WaterValidationError,
-    add_water_service,
-    get_water_data,
-    validate_water_date,
+from backend.app.services.nutrition.water_service import add_water_service, get_water_data
+from backend.app.services.nutrition.weight_service import (
+    can_weigh_in,
+    delete_user_weight,
+    get_weight_data,
+    update_user_weight,
 )
-from backend.app.services.nutrition.weight_service import get_weight_data, update_user_weight
 from backend.app.utils import clock
 from backend.app.utils.rate_limit import hit_limit
 from backend.app.utils.validation import PROFILE_RANGES, finite_number
@@ -81,6 +81,19 @@ PRODUCT_SUBMISSIONS_PER_DAY = 10
 def _error(message, code, status=400):
     """JSON error with a stable ``code`` the clients can translate."""
     return jsonify({"error": message, "code": code}), status
+
+
+def _day(raw, allowed=clock.can_be_logged):
+    """``(date, error_response)`` for an optional YYYY-MM-DD, today when it is missing."""
+    if raw in (None, ""):
+        return clock.today(), None
+    try:
+        day = date.fromisoformat(str(raw))
+    except ValueError:
+        day = None
+    if day is None or not allowed(day):
+        return None, _error("Invalid date", "invalid_date")
+    return day, None
 
 
 def _product_error(exc):
@@ -705,8 +718,24 @@ def api_update_weight():
             "invalid_weight",
         )
 
-    entry = update_user_weight(current_user, weight)
-    return jsonify({"status": "ok", "weight": entry.weight})
+    day, error = _day(data.get("date"), lambda day: can_weigh_in(current_user.id, day))
+    if error:
+        return error
+
+    entry = update_user_weight(current_user, weight, day)
+    return jsonify({"status": "ok", "weight": entry.weight, "date": entry.date.isoformat()})
+
+
+@nutrition_api.delete("/weight/<date_string>")
+@login_required
+def api_delete_weight(date_string):
+    try:
+        day = date.fromisoformat(date_string)
+    except ValueError:
+        return _error("Invalid date", "invalid_date")
+    if not delete_user_weight(current_user, day):
+        return _error("Weighing not found", "weight_not_found", 404)
+    return jsonify({"status": "ok"})
 
 
 @nutrition_api.get("/weight")
@@ -747,22 +776,10 @@ def api_heatmap():
     return jsonify(get_year_heatmap(current_user.id, year))
 
 
-def _water_date(raw):
-    """``(date, error_response)`` for an optional ``date`` (YYYY-MM-DD)."""
-    if raw in (None, ""):
-        return clock.today(), None
-    try:
-        target = date.fromisoformat(str(raw))
-        validate_water_date(target)
-    except (ValueError, WaterValidationError):
-        return None, _error("Invalid date", "invalid_date")
-    return target, None
-
-
 @nutrition_api.get("/water")
 @login_required
 def api_get_water():
-    target, error = _water_date(request.args.get("date"))
+    target, error = _day(request.args.get("date"))
     if error:
         return error
     return jsonify(get_water_data(current_user.id, target))
@@ -783,7 +800,7 @@ def api_add_water():
             "invalid_water",
         )
 
-    target, error = _water_date(data.get("date"))
+    target, error = _day(data.get("date"))
     if error:
         return error
 
