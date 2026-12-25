@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { planDayPayload, savedInDay, savedToday, sessionPayload } from "../domain/training";
+import { planDayPayload, savedInDay, savedToday, sessionPayload, withPlan } from "../domain/training";
 import { useT } from "../i18n";
 import { api } from "../lib/api";
 import { bootstrap } from "../lib/bootstrap";
 import { toast } from "../lib/toast";
-import { trainingSessionQuery } from "./queries";
+import { plansQuery, trainingSessionQuery, trainingSetupQuery } from "./queries";
 import type {
   AccountProfile,
   AccountSummary,
@@ -184,7 +184,15 @@ export function useSaveSession(list: "today" | "day") {
   });
 }
 
+/*
+ * A plan's day and the training setup are saved whole, from what the screen
+ * shows. So the answer goes to the screen at once and not only through the
+ * refresh: that one may fail, and the next save would undo this one.
+ */
+
 export function useSavePlan() {
+  const client = useQueryClient();
+  const defaults = useDefaults("training");
   return useMutation({
     mutationFn: (input: { id?: number; name?: string; days?: Partial<Record<Weekday, PlanEntry[]>>; active?: boolean }) => {
       const body = {
@@ -196,21 +204,37 @@ export function useSavePlan() {
       };
       return input.id ? api.put<Plan>(`/api/training/plans/${input.id}`, body) : api.post<Plan>("/api/training/plans", body);
     },
-    ...useDefaults("training"),
+    ...defaults,
+    onSuccess: (saved) => {
+      client.setQueryData(plansQuery().queryKey, (plans) => plans && withPlan(plans, saved));
+      void defaults.onSuccess();
+    },
   });
 }
 
 export function useSaveTrainingSetup() {
+  const client = useQueryClient();
+  const defaults = useDefaults("training");
   return useMutation({
     mutationFn: (input: { equipment: string[]; injuries: InjuryArea[] }) => api.put<TrainingSetup>("/api/training/setup", input),
-    ...useDefaults("training"),
+    ...defaults,
+    onSuccess: (saved) => {
+      client.setQueryData(trainingSetupQuery().queryKey, saved);
+      void defaults.onSuccess();
+    },
   });
 }
 
 export function useDeletePlan() {
+  const client = useQueryClient();
+  const defaults = useDefaults("training");
   return useMutation({
     mutationFn: (id: number) => api.del(`/api/training/plans/${id}`),
-    ...useDefaults("training"),
+    ...defaults,
+    onSuccess: (_answer, id) => {
+      client.setQueryData(plansQuery().queryKey, (plans) => plans?.filter((plan) => plan.id !== id));
+      void defaults.onSuccess();
+    },
   });
 }
 

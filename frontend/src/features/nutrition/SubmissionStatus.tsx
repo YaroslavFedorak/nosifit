@@ -25,7 +25,7 @@ export function SubmissionStatus({ product }: { product: Product }) {
   const submit = useSubmitProduct();
   const submission = query.data;
 
-  if (query.isPending || query.isError) return null;
+  if (query.isPending || query.isLoadingError) return null;
 
   const send = () =>
     submit.mutate(product.id, {

@@ -62,6 +62,19 @@ export function ErrorNote({ outdated = false, busy = false, onRetry, className }
   );
 }
 
+interface OutdatedNoteProps {
+  /** The requests the content below was read from. */
+  of: Array<{ isRefetchError: boolean; isFetching: boolean; refetch: () => unknown }>;
+  className?: string;
+}
+
+/** Stands above content that is still there but could not be refreshed; nothing while all is well. */
+export function OutdatedNote({ of, className }: OutdatedNoteProps) {
+  const failed = of.filter((read) => read.isRefetchError);
+  if (failed.length === 0) return null;
+  return <ErrorNote outdated busy={failed.some((read) => read.isFetching)} onRetry={() => failed.forEach((read) => void read.refetch())} className={className} />;
+}
+
 /**
  * An empty region says what belongs in it and offers the one action that
  * fills it. It never shows a zero or an empty chart.

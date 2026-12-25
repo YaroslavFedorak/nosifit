@@ -16,7 +16,7 @@ import { useServerText } from "../i18n/server";
 import { dayParam, isoDay, longDay, num, parseDay } from "../lib/format";
 import { Button, IconButton } from "../ui/Button";
 import { CalendarSheet, DaySwitcher, type CalendarDay } from "../ui/Calendar";
-import { ErrorNote, Skeleton } from "../ui/Feedback";
+import { ErrorNote, OutdatedNote, Skeleton } from "../ui/Feedback";
 import { Section } from "../ui/Layout";
 
 const TIP_LIMIT = 2;
@@ -93,7 +93,8 @@ export default function Nutrition() {
     <Page title={t("nav.nutrition")} tone="nutrition">
       <DaySwitcher date={date} label={isToday ? t("food.day.today") : longDay(locale, parseDay(date))} onChange={goTo} onCalendar={() => setCalendar(true)} />
 
-      {day.isError ? (
+      <OutdatedNote of={[day]} className="mb-6" />
+      {day.isLoadingError ? (
         <ErrorNote onRetry={() => void day.refetch()} />
       ) : !data ? (
         <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">
@@ -140,7 +141,8 @@ export default function Nutrition() {
               </IconButton>
             </div>
             <MealList day={data} onAdd={(category) => add(category)} />
-            {isToday && empty && data.kcalYesterday > 0 && (
+            {/* Every copy adds the food once more, so a day that may already hold it does not offer another. */}
+            {isToday && empty && !day.isError && data.kcalYesterday > 0 && (
               <Button variant="quiet" icon={<Copy size={16} aria-hidden="true" />} busy={copy.isPending} onClick={() => copy.mutate()}>
                 {t("food.copyYesterday", { kcal: num(data.kcalYesterday, 0) })}
               </Button>

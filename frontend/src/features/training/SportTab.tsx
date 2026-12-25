@@ -11,7 +11,7 @@ import { toast } from "../../lib/toast";
 import { Button, IconButton } from "../../ui/Button";
 import { Bars } from "../../ui/Chart";
 import { DotNumber } from "../../ui/DotNumber";
-import { Empty, ErrorNote, Skeleton, SkeletonRows } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton, SkeletonRows } from "../../ui/Feedback";
 import { TextField } from "../../ui/Field";
 import { Group, Panel, Row, Section, Stat } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
@@ -161,7 +161,7 @@ export function SportTab({ sport }: { sport: string }) {
   const [logging, setLogging] = useState(false);
   const name = t(`sport.${sport}` as TKey);
 
-  if (query.isError) return <ErrorNote onRetry={() => query.refetch()} />;
+  if (query.isLoadingError) return <ErrorNote onRetry={() => query.refetch()} />;
   if (query.isPending) {
     return (
       <div className="grid gap-6">
@@ -190,6 +190,7 @@ export function SportTab({ sport }: { sport: string }) {
 
   return (
     <div className="grid gap-8" style={sportTone(sport)}>
+      <OutdatedNote of={[query]} />
       <div className="flex items-center gap-4">
         <SportBadge sport={sport} large />
         <div className="min-w-0 flex-1">

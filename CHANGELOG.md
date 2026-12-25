@@ -7,6 +7,20 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.1] - 2026-12-25
+
+### Fixed
+
+- A failed refresh no longer closes what is already open. The training plan and
+  history, other sports, the food diary, the weight history, recovery, steps,
+  the profile, the settings and Today keep what they last showed, with a note
+  and a "Try again" button. An error used to take its place, and with it went an
+  exercise just added to the plan, a half-filled form or an open history.
+- When one part of Today or Recovery cannot be loaded, the rest of the page no
+  longer disappears every time you come back to it.
+- Equipment and injuries that were saved stay saved. When the refresh after them
+  failed, the next edit started from the old list and undid the first one.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

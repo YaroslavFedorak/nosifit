@@ -62,9 +62,17 @@ client unchanged.
 - **Nothing recorded is never a zero.** A part of the day with no entry is
   offered as an action, not shown as `0` or an empty chart.
 - **A failure stays in its place.** A page or a log sheet that crashes is
-  replaced by `CrashNote` (`ErrorBoundary`), and the navigation stays. A workout
-  that could not be refreshed keeps its last known list with a note above it
-  (`ErrorNote outdated`): replacing it would close the open player.
+  replaced by `CrashNote` (`ErrorBoundary`), and the navigation stays. Only a
+  first load that fails (`isLoadingError`, never `isError`) shows `ErrorNote`
+  instead of the content. Later the content stays, with `OutdatedNote` above it:
+  replacing it would close the open player, sheet or form and lose what was
+  typed. A page that waits for several requests shows its skeleton only until it
+  has opened (`useOpening`).
+- **What stays on the screen can be acted on.** A save that sends a whole list
+  puts the answer into the cache itself and does not leave it to the refresh:
+  that one may fail, and the next save would undo this one. An action that adds
+  something every time, like copying yesterday's food, is not offered over
+  content that was not refreshed.
 - **Recording is one sheet per kind.** Screens ask `useLog()` for the food
   picker, the sleep form or the weight form; they never mount their own.
 - **Controls** are 44px tall on touch screens and 40px on a desktop with a

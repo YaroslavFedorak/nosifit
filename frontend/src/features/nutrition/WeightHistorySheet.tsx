@@ -6,7 +6,7 @@ import { capitalize, dateText, num, parseDay } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { LineChart } from "../../ui/Chart";
 import { Chips, type Option } from "../../ui/Choice";
-import { Empty, ErrorNote, Skeleton } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton } from "../../ui/Feedback";
 import { Row, Stat } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
 import { WeightField, parseKg } from "./WeightField";
@@ -101,7 +101,8 @@ export function WeightHistorySheet({ initial, onClose }: { initial: Span; onClos
   return (
     <Sheet open tone="nutrition" onClose={onClose} title={t("weight.history")}>
       <Chips options={options} value={span} onChange={changeSpan} label={t("steps.span.label")} className="mb-4" />
-      {stats.isError ? (
+      <OutdatedNote of={[stats]} className="mb-5" />
+      {stats.isLoadingError ? (
         <ErrorNote onRetry={() => void stats.refetch()} />
       ) : !weight ? (
         <Skeleton className="h-56" />

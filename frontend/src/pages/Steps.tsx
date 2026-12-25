@@ -11,7 +11,7 @@ import { Button } from "../ui/Button";
 import { Bars, type BarDatum } from "../ui/Chart";
 import { Chips, type Option } from "../ui/Choice";
 import { DotNumber } from "../ui/DotNumber";
-import { Empty, ErrorNote, Skeleton } from "../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton } from "../ui/Feedback";
 import { Stepper, TextField } from "../ui/Field";
 import { Panel, Section, Stat } from "../ui/Layout";
 import { Sheet } from "../ui/Sheet";
@@ -186,7 +186,8 @@ export default function Steps() {
             </div>
           )}
 
-          {query.isError ? (
+          <OutdatedNote of={[query]} className="mb-4" />
+          {query.isLoadingError ? (
             <ErrorNote onRetry={() => query.refetch()} />
           ) : !data || !chart ? (
             <Skeleton className="h-56" />

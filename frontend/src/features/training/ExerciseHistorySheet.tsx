@@ -3,7 +3,7 @@ import type { SetEntry } from "../../api/types";
 import { useT } from "../../i18n";
 import { dateText, longDay, num, parseDay } from "../../lib/format";
 import { LineChart } from "../../ui/Chart";
-import { Empty, ErrorNote, SkeletonRows } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, SkeletonRows } from "../../ui/Feedback";
 import { Stat } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
 import { entriesLabel, setLabel } from "./useWorkout";
@@ -23,7 +23,8 @@ export function ExerciseHistorySheet({ id, name, onClose }: { id: string; name: 
 
   return (
     <Sheet open tone="training" onClose={onClose} title={name}>
-      {history.isError ? (
+      <OutdatedNote of={[history]} className="mb-5" />
+      {history.isLoadingError ? (
         <ErrorNote onRetry={() => void history.refetch()} />
       ) : !data ? (
         <SkeletonRows rows={4} />

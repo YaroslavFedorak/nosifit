@@ -11,10 +11,11 @@ import { useT } from "../i18n";
 import type { TKey } from "../i18n/en";
 import { useServerText } from "../i18n/server";
 import { isoDay, levelFromScore, parseDay, shortDay, splitMinutes, timeRange } from "../lib/format";
+import { useOpening } from "../lib/useOpening";
 import { Button, IconButton } from "../ui/Button";
 import { CalendarSheet, type CalendarDay } from "../ui/Calendar";
 import { Progress } from "../ui/Chart";
-import { Empty, ErrorNote, Skeleton } from "../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton } from "../ui/Feedback";
 import { DotNumber } from "../ui/DotNumber";
 import { Group, Panel, Section } from "../ui/Layout";
 
@@ -155,6 +156,7 @@ export default function Recovery() {
   const [catalog, setCatalog] = useState(false);
   const [calendar, setCalendar] = useState(false);
   const heatmap = useRecoveryHeatmap(calendar);
+  const loading = useOpening(habits.isPending || snapshot.isPending, habits.isLoadingError);
 
   const sheet = params.get("sheet");
   useEffect(() => {
@@ -190,9 +192,10 @@ export default function Recovery() {
         </IconButton>
       }
     >
-      {habits.isError ? (
+      <OutdatedNote of={[habits, snapshot]} className="mb-6" />
+      {habits.isLoadingError ? (
         <ErrorNote onRetry={() => void habits.refetch()} />
-      ) : habits.isPending || snapshot.isPending ? (
+      ) : loading ? (
         <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">
           <Skeleton className="h-72 desk:col-span-7" />
           <Skeleton className="h-40 desk:col-span-5" />

@@ -10,7 +10,7 @@ import { LANGUAGE_NAMES, LOCALES, bootstrap, switchLocale, type Locale } from ".
 import { toast } from "../lib/toast";
 import { Button, buttonClass } from "../ui/Button";
 import { Chips, type Option } from "../ui/Choice";
-import { ErrorNote, Skeleton } from "../ui/Feedback";
+import { ErrorNote, OutdatedNote, Skeleton } from "../ui/Feedback";
 import { Group, Row, Section } from "../ui/Layout";
 
 type Dialog = "email" | "password" | "telegram" | "delete" | null;
@@ -72,7 +72,8 @@ export default function Settings() {
             <Chips wrap label={t("settings.language")} options={languages} value={bootstrap.locale} onChange={(id) => id !== bootstrap.locale && switchLocale(id)} />
           </Section>
 
-          {account.isError ? (
+          <OutdatedNote of={[account]} />
+          {account.isLoadingError ? (
             <ErrorNote onRetry={() => void account.refetch()} />
           ) : !data || !signIn ? (
             <Skeleton className="h-64" />
