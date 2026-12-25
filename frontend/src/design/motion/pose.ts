@@ -5,7 +5,9 @@
  *
  * Elbows and knees may be left out: they are then placed from the length of
  * the limbs, bending the way a body facing right bends ("<" for left). "*"
- * marks a front view given as its left half, mirrored to the right. Later
+ * marks a front view given as its left half, mirrored to the right. Seen from
+ * the side, bones always keep their length, whatever joint is written; "~"
+ * lifts that for a limb that comes toward the viewer. Later
  * points replace earlier ones, so `${STAND} w30,20` is STAND with one change.
  */
 
@@ -56,6 +58,12 @@ function joint(root: Point, end: Point, upper: number, lower: number, side: numb
   return [root[0] + x * along + y * out, root[1] + y * along - x * out];
 }
 
+/**
+ * A limb that is almost stretched out is drawn straight: a small gap in the
+ * numbers would otherwise show as a knee or elbow that gives way.
+ */
+const halfLength = (reach: number, length: number) => (reach > 1.88 * length ? Math.min(length, reach / 2 + 0.01) : length);
+
 export function readPose(spec: string): Pose {
   const points: Partial<Record<Joint | "c" | "b", Point>> = {};
   for (const match of spec.matchAll(/([hnpewkfEWKFcb])(-?[\d.]+),(-?[\d.]+)/g)) {
@@ -64,6 +72,7 @@ export function readPose(spec: string): Pose {
   const { h, n, p } = points;
   if (!h || !n || !p) throw new Error(`A pose needs h, n and p: ${spec}`);
   const mirrored = spec.includes("*");
+  const flat = mirrored || spec.includes("=");
   const facing = spec.includes("<") ? -1 : 1;
   const fixed = new Set<Joint>();
 
@@ -80,12 +89,20 @@ export function readPose(spec: string): Pose {
     }
     const from = points[root]!;
     points[end] ??= [from[0], from[1] + 2 * length - 0.2];
-    if (points[middle]) fixed.add(middle);
-    else points[middle] = joint(from, points[end], length, length, root === "p" ? facing : -facing);
+    const written = points[middle];
+    if (written) fixed.add(middle);
+    // In a front view a limb may point at the viewer and look shorter, so there
+    // the written joint stands. From the side the bones keep their length, and
+    // the written joint only says which way the limb bends, unless "~" marks a
+    // pose with a limb that comes toward the viewer.
+    if (written && (flat || spec.includes("~"))) continue;
+    const side = written ? bend(from, written, points[end]) : root === "p" ? facing : -facing;
+    const half = halfLength(distance(from, points[end]), length);
+    points[middle] = joint(from, points[end], half, half, side);
   }
   points.c ??= lerp(n, p, 0.5);
   points.b ??= points.w!;
-  return { ...(points as Record<Joint | "c" | "b", Point>), flat: mirrored || spec.includes("="), fixed };
+  return { ...(points as Record<Joint | "c" | "b", Point>), flat, fixed };
 }
 
 /** Turns a point around its root: angle and length change, the limb does not shrink on the way. */
@@ -104,8 +121,9 @@ function swing(rootA: Point, a: Point, rootB: Point, b: Point, root: Point, t: n
 export function between(a: Pose, b: Pose, t: number): Pose {
   if (t <= 0) return a;
   if (t >= 1) return b;
-  const n = lerp(a.n, b.n, t);
   const p = lerp(a.p, b.p, t);
+  // The torso turns around the hips, so it keeps its length.
+  const n = swing(a.p, a.n, b.p, b.n, p, t);
   const pose: Record<string, Point> = { n, p, h: swing(a.n, a.h, b.n, b.h, n, t), c: lerp(a.c, b.c, t), b: lerp(a.b, b.b, t) };
 
   for (const [root, middle, end, length] of LIMBS) {
