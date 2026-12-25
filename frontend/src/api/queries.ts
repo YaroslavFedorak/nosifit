@@ -96,12 +96,9 @@ export const useTrainingToday = () => useQuery(trainingTodayQuery());
 export const plansQuery = () => queryOptions({ queryKey: ["training", "plans"], queryFn: () => api.get<Plan[]>("/api/training/plans") });
 export const usePlans = () => useQuery(plansQuery());
 
-export const useTrainingSetup = () =>
-  useQuery({
-    queryKey: ["training", "setup"],
-    queryFn: () => api.get<TrainingSetup>("/api/training/setup"),
-    staleTime: 60_000,
-  });
+export const trainingSetupQuery = () =>
+  queryOptions({ queryKey: ["training", "setup"], queryFn: () => api.get<TrainingSetup>("/api/training/setup"), staleTime: 60_000 });
+export const useTrainingSetup = () => useQuery(trainingSetupQuery());
 
 export const usePlanWeek = (planId: number | null | undefined) =>
   useQuery({

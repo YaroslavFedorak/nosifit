@@ -9,7 +9,7 @@ import { useT } from "../i18n";
 import { useServerText } from "../i18n/server";
 import { dateText, num, parseDay } from "../lib/format";
 import { Button } from "../ui/Button";
-import { Empty, ErrorNote, Skeleton } from "../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton } from "../ui/Feedback";
 import { Facts, Group, Panel, Row, Section } from "../ui/Layout";
 
 export default function Profile() {
@@ -49,7 +49,8 @@ export default function Profile() {
 
   return (
     <Page title={t("nav.profile")}>
-      {account.isError ? (
+      <OutdatedNote of={[account]} className="mb-6" />
+      {account.isLoadingError ? (
         <ErrorNote onRetry={() => void account.refetch()} />
       ) : !data ? (
         <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">

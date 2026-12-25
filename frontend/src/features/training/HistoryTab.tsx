@@ -8,7 +8,7 @@ import { useServerText } from "../../i18n/server";
 import { addDays, isoDay, longDay, parseDay, ratio, shortDay } from "../../lib/format";
 import { Button, ButtonLink } from "../../ui/Button";
 import { Progress } from "../../ui/Chart";
-import { Empty, ErrorNote, Skeleton, SkeletonRows } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton, SkeletonRows } from "../../ui/Feedback";
 import { Group, Section, Stat } from "../../ui/Layout";
 import { ExerciseHistorySheet } from "./ExerciseHistorySheet";
 import { TrainingCalendar } from "./TrainingCalendar";
@@ -38,10 +38,11 @@ function DayRow({ date, hardSets }: { date: string; hardSets: number }) {
       <div className="px-4 pb-3">
         {day.isPending ? (
           <SkeletonRows rows={2} />
-        ) : day.isError ? (
+        ) : day.isLoadingError ? (
           <ErrorNote onRetry={() => void day.refetch()} />
         ) : (
           <>
+            <OutdatedNote of={[day]} className="mb-3" />
             <ul className="divide-y divide-rule border-t border-rule">
               {exercises.map((exercise, index) => (
                 <li key={index}>
@@ -138,7 +139,7 @@ export function HistoryTab() {
     };
   }, [heatmap.data]);
 
-  if (heatmap.isError) return <ErrorNote onRetry={() => void heatmap.refetch()} />;
+  if (heatmap.isLoadingError) return <ErrorNote onRetry={() => void heatmap.refetch()} />;
   if (heatmap.isPending) {
     return (
       <div className="space-y-4" aria-busy="true">
@@ -155,7 +156,12 @@ export function HistoryTab() {
   );
 
   if (worked.length === 0) {
-    return <Empty title={t("history.empty")} text={t("history.emptyText")} action={logPast} />;
+    return (
+      <>
+        <OutdatedNote of={[heatmap]} className="mb-6" />
+        <Empty title={t("history.empty")} text={t("history.emptyText")} action={logPast} />
+      </>
+    );
   }
 
   const last = worked[0];
@@ -163,6 +169,7 @@ export function HistoryTab() {
   return (
     <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start" data-tone="training">
       <div className="space-y-6 desk:col-span-7">
+        <OutdatedNote of={[heatmap]} />
         <div className="grid grid-cols-3 gap-4">
           <Stat value={week.workouts > 0 ? week.workouts : "–"} label={t("history.weekWorkouts")} />
           <Stat value={week.sets > 0 ? week.sets : "–"} label={t("history.weekSets")} />

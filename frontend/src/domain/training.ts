@@ -183,6 +183,12 @@ export function planDayPayload(entries: PlanEntry[]): PlanDay {
   };
 }
 
+/** The plans as they are after one was saved: at most one of them is active. */
+export const withPlan = (plans: Plan[], saved: Plan): Plan[] => [
+  ...plans.filter((plan) => plan.id !== saved.id).map((plan) => (saved.is_active ? { ...plan, is_active: false } : plan)),
+  saved,
+];
+
 export const todayKey = (date: Date = new Date()): Weekday => WEEKDAYS[(date.getDay() + 6) % 7] ?? "mon";
 
 export const trainingDaysOf = (plan: Pick<Plan, "days">): number => WEEKDAYS.filter((key) => planDayEntries(plan, key).length > 0).length;

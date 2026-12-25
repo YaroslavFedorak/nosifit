@@ -9,7 +9,7 @@ import type { Locale } from "../../lib/bootstrap";
 import { capitalize, dateText, isoDay, longDay, oldestDay, parseDay } from "../../lib/format";
 import { Button, ButtonLink } from "../../ui/Button";
 import { DaySwitcher } from "../../ui/Calendar";
-import { Empty, ErrorNote, Skeleton } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton } from "../../ui/Feedback";
 import { TrainingCalendar } from "./TrainingCalendar";
 import { AddExercises, ExerciseList, WorkoutTotals } from "./WorkoutParts";
 
@@ -108,7 +108,7 @@ export function WorkoutDay({ date }: { date: string }) {
         </div>
       ) : (
         <div className="space-y-10">
-          {day.isError && <ErrorNote outdated busy={day.isFetching} onRetry={() => void day.refetch()} />}
+          <OutdatedNote of={[day]} />
           {/* Keyed by place, not by id: the first save gives the workout an id, and the open picker must live on. */}
           {(sessions.length > 0 ? sessions : [undefined]).map((session, index) => (
             <DayWorkout

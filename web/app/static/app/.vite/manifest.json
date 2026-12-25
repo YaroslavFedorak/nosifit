@@ -21,14 +21,6 @@
       "src/main.tsx"
     ]
   },
-  "_HabitList.js": {
-    "file": "assets/HabitList.js",
-    "name": "HabitList",
-    "imports": [
-      "src/main.tsx",
-      "_Choice.js"
-    ]
-  },
   "_Page.js": {
     "file": "assets/Page.js",
     "name": "Page",
@@ -77,6 +69,14 @@
     "name": "useDebounced",
     "imports": [
       "src/main.tsx"
+    ]
+  },
+  "_useOpening.js": {
+    "file": "assets/useOpening.js",
+    "name": "useOpening",
+    "imports": [
+      "src/main.tsx",
+      "_Choice.js"
     ]
   },
   "_useTitle.js": {
@@ -207,7 +207,7 @@
       "_Calendar.js",
       "src/main.tsx",
       "_Page.js",
-      "_HabitList.js"
+      "_useOpening.js"
     ]
   },
   "src/pages/HowItWorks.tsx": {
@@ -269,7 +269,7 @@
       "src/main.tsx",
       "_Page.js",
       "_check.js",
-      "_HabitList.js",
+      "_useOpening.js",
       "_DotNumber.js"
     ]
   },

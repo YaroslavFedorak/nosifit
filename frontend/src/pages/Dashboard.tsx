@@ -27,10 +27,11 @@ import { useServerText } from "../i18n/server";
 import { bootstrap } from "../lib/bootstrap";
 import { addDays, isoDay, levelFromScore, longDay, num, ratio, splitMinutes, timeRange, weekdayLetter } from "../lib/format";
 import { describeRecommendation } from "../lib/recommendations";
+import { useOpening } from "../lib/useOpening";
 import { Button, ButtonLink, IconButton, buttonClass } from "../ui/Button";
 import { CalendarSheet, type CalendarDay } from "../ui/Calendar";
 import { Bars, Progress, type BarDatum } from "../ui/Chart";
-import { ErrorNote, Skeleton } from "../ui/Feedback";
+import { ErrorNote, OutdatedNote, Skeleton } from "../ui/Feedback";
 import { Group, Section } from "../ui/Layout";
 
 interface Steps {
@@ -303,8 +304,9 @@ export default function Dashboard() {
     [heatmap.data, t],
   );
 
-  const loading = diary.isPending || habits.isPending || session.isPending || snapshot.isPending;
-  const failed = diary.isError && habits.isError && session.isError;
+  const reads = [diary, habits, session];
+  const failed = reads.every((read) => read.isLoadingError);
+  const loading = useOpening([...reads, snapshot].some((read) => read.isPending), failed);
 
   const state = dayState({
     diary: diary.data,
@@ -323,8 +325,9 @@ export default function Dashboard() {
 
   return (
     <Page title={longDay(locale, now)} subtitle={t(`greeting.${greetingFor(now.getHours())}`, { name })}>
+      <OutdatedNote of={[...reads, snapshot]} className="mb-6" />
       {failed ? (
-        <ErrorNote onRetry={() => void diary.refetch()} />
+        <ErrorNote onRetry={() => reads.forEach((read) => void read.refetch())} />
       ) : loading ? (
         <div className="grid grid-cols-1 gap-6 desk:grid-cols-12" aria-busy="true">
           <div className="space-y-4 desk:col-span-7">

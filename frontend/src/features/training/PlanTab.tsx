@@ -11,7 +11,7 @@ import { cn } from "../../lib/cn";
 import { capitalize, clamp, dateText, isoDay, parseDecimal } from "../../lib/format";
 import { Button, IconButton } from "../../ui/Button";
 import { Chips, Tag } from "../../ui/Choice";
-import { Empty, ErrorNote, Skeleton } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, Skeleton } from "../../ui/Feedback";
 import { TextField, controlClass } from "../../ui/Field";
 import { Group, Row, Section } from "../../ui/Layout";
 import { Sheet } from "../../ui/Sheet";
@@ -302,7 +302,7 @@ export function PlanTab() {
   const [day, setDay] = useState<Weekday | null>(null);
   const [sheet, setSheet] = useState<"new" | "generate" | "manage" | null>(null);
 
-  if (plans.isError) return <ErrorNote onRetry={() => void plans.refetch()} />;
+  if (plans.isLoadingError) return <ErrorNote onRetry={() => void plans.refetch()} />;
   if (plans.isPending) return <Skeleton className="h-72" />;
 
   const creators = (
@@ -318,6 +318,7 @@ export function PlanTab() {
 
   return (
     <div data-tone="training" className="max-w-3xl">
+      <OutdatedNote of={[plans]} className="mb-6" />
       {!active ? (
         <div className="space-y-6">
           <section aria-labelledby="plan-empty">

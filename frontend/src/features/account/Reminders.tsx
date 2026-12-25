@@ -6,7 +6,7 @@ import { useT } from "../../i18n";
 import { cn } from "../../lib/cn";
 import { weekdayNames } from "../../lib/format";
 import { Switch } from "../../ui/Choice";
-import { Skeleton } from "../../ui/Feedback";
+import { OutdatedNote, Skeleton } from "../../ui/Feedback";
 import { TextField } from "../../ui/Field";
 import { Section } from "../../ui/Layout";
 
@@ -23,7 +23,7 @@ export function RemindersSection() {
   const names = useMemo(() => weekdayNames(locale), [locale]);
   const data = query.data;
 
-  if (query.isError) return null;
+  if (query.isLoadingError) return null;
   if (!data) return <Skeleton className="h-24" />;
 
   const update = (kind: ReminderKind, patch: Partial<ReminderSettings>) => save.mutate({ kind, settings: { ...data[kind], ...patch } });
@@ -41,6 +41,7 @@ export function RemindersSection() {
   return (
     <Section title={t("reminders.title")} note={t("reminders.note")} tone="nutrition">
       <div className="space-y-3">
+        <OutdatedNote of={[query]} />
         <div className={CARD}>
           <Switch
             checked={weighIn.enabled}
