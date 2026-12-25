@@ -98,5 +98,7 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install pip-audit
-      - run: pip-audit -r requirements.txt
+      # A crash in Pillow's ImageMath, which nothing here uses. No release has the
+      # fix yet: drop the exception with the upgrade to 13.1.0.
+      - run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
       - run: npm audit --audit-level=high
