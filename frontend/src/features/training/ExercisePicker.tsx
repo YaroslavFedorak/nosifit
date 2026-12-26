@@ -11,7 +11,7 @@ import { num } from "../../lib/format";
 import { useDebounced } from "../../lib/useDebounced";
 import { Button, IconButton } from "../../ui/Button";
 import { Chips, type Option } from "../../ui/Choice";
-import { Empty, SkeletonRows } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, SkeletonRows } from "../../ui/Feedback";
 import { controlClass } from "../../ui/Field";
 import { Sheet } from "../../ui/Sheet";
 import { ExerciseBadge } from "./ExerciseBadge";
@@ -149,7 +149,10 @@ export function ExercisePicker({
 
         {!searching && <Chips label={t("exercise.groups")} options={filters} value={filter} onChange={setFilter} />}
 
-        {source.isPending ? (
+        <OutdatedNote of={[source]} />
+        {source.isLoadingError ? (
+          <ErrorNote onRetry={() => void source.refetch()} />
+        ) : source.isPending || (source.isPlaceholderData && options.length === 0) ? (
           <SkeletonRows rows={6} />
         ) : options.length === 0 ? (
           <Empty

@@ -278,7 +278,6 @@ export const recoverySnapshotQuery = () =>
       const data = await api.get<RecoverySnapshot | { snapshot: null }>(`/api/recovery/snapshot/${userId()}`);
       return "date" in data ? data : null;
     },
-    retry: false,
   });
 export const useRecoverySnapshot = () => useQuery(recoverySnapshotQuery());
 

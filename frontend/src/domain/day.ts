@@ -11,6 +11,8 @@ export interface DayState {
   habits: { done: number; total: number };
   /** Today's exercises of the active plan, while no workout is logged yet. */
   planned: PlanEntry[];
+  /** Parts that could not be read. Nobody knows whether they are recorded, so they are neither asked about nor called missing. */
+  unknown: { sleep: boolean; food: boolean; workout: boolean; habits: boolean };
 }
 
 export function dayState(input: {
@@ -21,7 +23,8 @@ export function dayState(input: {
   session: TrainingSession | null | undefined;
   planned: PlanEntry[] | undefined;
 }): DayState {
-  const { diary, water, snapshot, habits = [], session, planned = [] } = input;
+  const { diary, water, snapshot, session, planned = [] } = input;
+  const habits = input.habits ?? [];
   // The newest snapshot may describe an earlier day; only today's counts as last night's sleep.
   const slept = snapshot && snapshot.date === isoDay() && (snapshot.sleep_duration_minutes ?? 0) > 0 ? snapshot : null;
   const meals = (diary?.meals ?? []).filter((meal) => meal.items.length > 0);
@@ -32,7 +35,8 @@ export function dayState(input: {
     water: liters > 0 ? { liters, goal: water?.recommended ?? diary?.waterGoal ?? null } : null,
     workout: session && session.exercises.length > 0 ? { exercises: session.totals.exercises, sets: session.totals.sets } : null,
     habits: { done: habits.filter((habit) => habit.completed).length, total: habits.length },
-    planned: session ? [] : planned,
+    planned: session === null ? planned : [],
+    unknown: { sleep: snapshot === undefined, food: diary === undefined, workout: session === undefined, habits: input.habits === undefined },
   };
 }
 
@@ -50,17 +54,21 @@ const NOON = 12;
 /**
  * The one thing worth doing now, by the time of day and by what is still
  * missing. `fresh` is an account with nothing recorded ever: it gets an
- * introduction instead of a question about its night.
+ * introduction instead of a question about its night. null when the parts that
+ * could not be read leave nothing certain to say.
  */
-export function nextStep(state: DayState, hour: number, fresh: boolean): NextStep {
+export function nextStep(state: DayState, hour: number, fresh: boolean): NextStep | null {
+  const { unknown } = state;
+  const incomplete = Object.values(unknown).some(Boolean);
   const nothingToday = !state.sleep && !state.food && !state.water && !state.workout && state.habits.done === 0;
-  if (fresh && nothingToday) return { kind: "start" };
-  if (!state.sleep && hour < NOON) return { kind: "sleep" };
+  if (fresh && nothingToday && !incomplete) return { kind: "start" };
+  if (!state.sleep && !unknown.sleep && hour < NOON) return { kind: "sleep" };
   const meal = mealForNow(hour);
-  if (meal !== "snack" && !state.food?.meals.includes(meal)) return { kind: "meal", meal };
+  if (meal !== "snack" && !unknown.food && !state.food?.meals.includes(meal)) return { kind: "meal", meal };
   if (state.planned.length > 0) return { kind: "workout", exercises: state.planned.length };
   const left = state.habits.total - state.habits.done;
   if (left > 0 && hour >= EVENING) return { kind: "habits", left };
+  if (incomplete) return null;
   return nothingToday ? { kind: "start" } : { kind: "done" };
 }
 

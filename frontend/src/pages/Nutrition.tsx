@@ -112,7 +112,7 @@ export default function Nutrition() {
                   <div>
                     <p className="font-medium">{t("weight.title")}</p>
                     <p className="figure mt-0.5 text-sm font-normal text-ink-2">
-                      {weight.data?.weight ? `${num(weight.data.weight)} ${t("unit.kg")}` : t("weight.none")}
+                      {weight.data?.weight ? `${num(weight.data.weight)} ${t("unit.kg")}` : weight.isPending ? null : t(weight.data ? "weight.none" : "common.errorTitle")}
                     </p>
                   </div>
                   <Button onClick={() => log.open({ kind: "weight" })}>{weight.data?.weight ? t("weight.update") : t("weight.add")}</Button>
@@ -157,11 +157,12 @@ export default function Nutrition() {
         title={t("cal.title")}
         tone="nutrition"
         days={calendarDays}
-        detail={(picked) => {
+        reads={[heatmap]}
+        detail={(picked, none) => {
           const info = calendarDays.find((item) => item.date === picked);
           return (
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-muted">{info?.note ?? t("cal.none")}</p>
+              <p className="text-sm text-muted">{info?.note ?? none}</p>
               <Button
                 onClick={() => {
                   goTo(picked);

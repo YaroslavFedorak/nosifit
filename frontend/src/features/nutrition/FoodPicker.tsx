@@ -10,7 +10,7 @@ import { clamp, num, parseDecimal } from "../../lib/format";
 import { useDebounced } from "../../lib/useDebounced";
 import { Button, IconButton } from "../../ui/Button";
 import { Chips, type Option } from "../../ui/Choice";
-import { Empty, SkeletonRows } from "../../ui/Feedback";
+import { Empty, ErrorNote, OutdatedNote, SkeletonRows } from "../../ui/Feedback";
 import { Stepper, controlClass } from "../../ui/Field";
 import { Sheet } from "../../ui/Sheet";
 import { BarcodeScanner } from "./BarcodeScanner";
@@ -368,8 +368,11 @@ export function FoodPicker({
 
           {!searching && <Chips label={t("food.shelves")} options={shelves} value={shelf} onChange={setShelf} />}
 
+          <OutdatedNote of={[!searching && shelf === "dishes" ? dishes : products]} />
           {!searching && shelf === "dishes" ? (
-            dishes.isPending ? (
+            dishes.isLoadingError ? (
+              <ErrorNote onRetry={() => void dishes.refetch()} />
+            ) : dishes.isPending ? (
               <SkeletonRows rows={4} />
             ) : (dishes.data ?? []).length === 0 ? (
               <Empty title={t("dish.empty")} text={t("dish.emptyText")} />
@@ -388,7 +391,9 @@ export function FoodPicker({
                 ))}
               </ul>
             )
-          ) : products.isPending ? (
+          ) : products.isLoadingError ? (
+            <ErrorNote onRetry={() => void products.refetch()} />
+          ) : products.isPending || (products.isPlaceholderData && list.length === 0) ? (
             <SkeletonRows rows={6} />
           ) : list.length === 0 ? (
             <>

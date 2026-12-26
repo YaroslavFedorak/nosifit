@@ -68,6 +68,8 @@ client unchanged.
   replacing it would close the open player, sheet or form and lose what was
   typed. A page that waits for several requests shows its skeleton only until it
   has opened (`useOpening`).
+  A part that was not read (`data === undefined`) is unknown, not empty: the
+  page does not ask about it, offer to log it or say that nothing was found.
 - **What stays on the screen can be acted on.** A save that sends a whole list
   puts the answer into the cache itself and does not leave it to the refresh:
   that one may fail, and the next save would undo this one. An action that adds
