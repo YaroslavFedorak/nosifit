@@ -11,9 +11,12 @@ from backend.app.extensions import db
 from backend.app.models import Dish, Meal, MealItem, Product, ProductName, User
 from backend.app.models.nutrition.user_water import UserWater
 from backend.app.models.nutrition.user_weight import UserWeight
+from backend.app.models.saved_request import SavedRequest
+from backend.app.models.sport_activity import SportActivity
 from backend.app.models.training_session import SessionExercise, TrainingSession
 from backend.app.models.user_profile import UserProfile
 from backend.app.services.nutrition import meal_service
+from backend.app.services.training import plan_service
 from backend.app.services.training.session_service import TrainingSessionService
 from backend.app.training.exercises.catalog import load_exercise_catalog
 from backend.app.training.models.exercise import Exercise
@@ -476,3 +479,113 @@ def test_todays_workout_reads_a_plan_with_bare_day_lists(signed_in, user, catalo
     exercises = signed_in.get("/api/training/today-session").get_json()["exercises"]
 
     assert [(item["exercise"]["id"], item["sets"]) for item in exercises] == [(bench.id, 4)]
+
+
+# --- Adding the same thing twice ------------------------------------------------
+
+
+def adding_saves(user):
+    """Every save that adds something: (path, body, how much of it is stored)."""
+    product = own_product(user)
+    meal = Meal(user_id=user.id, date=clock.today() - dt.timedelta(days=1), name="lunch", category="lunch")
+    db.session.add(meal)
+    db.session.commit()
+
+    def today_meals():
+        return Meal.query.filter_by(user_id=user.id, date=clock.today(), category="lunch").count()
+
+    return {
+        "food": (
+            "/api/nutrition/log",
+            {"category": "breakfast", "items": [{"product_id": product.id, "amount": 100, "unit": "g"}]},
+            lambda: MealItem.query.count(),
+        ),
+        "water": ("/api/nutrition/water", {"amount": 0.25}, lambda: sum(row.amount for row in UserWater.query) / 0.25),
+        "copy": ("/api/nutrition/copy-yesterday", {}, today_meals),
+        "sport": ("/api/sports/activities", {"sport": "run", "duration_min": 30}, lambda: SportActivity.query.count()),
+        "plan": ("/api/training/plans", {"name": "Week", "is_active": True, "days": {}}, lambda: TrainingPlan.query.count()),
+    }
+
+
+def stored(count):
+    db.session.rollback()
+    db.session.expire_all()
+    return count()
+
+
+SAVES = ["food", "water", "copy", "sport", "plan"]
+
+
+@pytest.mark.parametrize("save", SAVES)
+def test_a_save_sent_again_under_its_key_is_stored_once(signed_in, user, save):
+    path, body, count = adding_saves(user)[save]
+
+    first = signed_in.post(path, json={**body, "client_key": KEY})
+    again = signed_in.post(path, json={**body, "client_key": KEY})
+
+    assert first.status_code == again.status_code < 300
+    assert again.get_json() == first.get_json()
+    assert stored(count) == 1
+
+
+@pytest.mark.parametrize("save", SAVES)
+def test_another_key_or_no_key_is_another_save(signed_in, user, save):
+    path, body, count = adding_saves(user)[save]
+
+    for key in ({"client_key": KEY}, {"client_key": "a-second-key"}, {}, {}):
+        assert signed_in.post(path, json={**body, **key}).status_code < 300
+
+    assert stored(count) == 4
+
+
+@pytest.mark.parametrize("save", SAVES)
+def test_a_malformed_key_stores_nothing(signed_in, user, save):
+    path, body, count = adding_saves(user)[save]
+
+    assert signed_in.post(path, json={**body, "client_key": "short"}).status_code == 400
+    assert stored(count) == 0
+
+
+@pytest.mark.parametrize("save", SAVES)
+def test_parallel_repeats_are_stored_once(app, signed_in, user, save):
+    path, body, count = adding_saves(user)[save]
+
+    statuses = in_threads(app, signed_in, [lambda client: client.post(path, json={**body, "client_key": KEY})] * 6)
+
+    assert all(status < 300 for status in statuses)
+    assert stored(count) == 1
+
+
+def test_a_failed_save_does_not_use_up_its_key(signed_in, user, monkeypatch):
+    path, body, count = adding_saves(user)["copy"]
+    with monkeypatch.context() as patch:
+        patch.setattr(meal_service, "_copy_meal", lambda meal: 1 / 0)
+        with pytest.raises(ZeroDivisionError):
+            meal_service.copy_yesterday_service(user.id, KEY)
+    db.session.rollback()
+
+    assert signed_in.post(path, json={**body, "client_key": KEY}).status_code == 200
+    assert stored(count) == 1
+
+
+def test_the_last_allowed_plan_can_be_sent_again(signed_in, user, monkeypatch):
+    monkeypatch.setattr(plan_service, "MAX_PLANS_PER_USER", 1)
+    body = {"name": "Week", "client_key": KEY}
+
+    first = signed_in.post("/api/training/plans", json=body)
+    again = signed_in.post("/api/training/plans", json=body)
+    more = signed_in.post("/api/training/plans", json={"name": "Week"})
+
+    assert (first.status_code, again.get_json()["id"]) == (200, first.get_json()["id"])
+    assert (more.status_code, more.get_json()["error"]) == (400, "too_many_plans")
+
+
+def test_old_keys_are_cleared(signed_in, user):
+    path, body, _count = adding_saves(user)["sport"]
+    signed_in.post(path, json={**body, "client_key": KEY})
+    SavedRequest.query.update({"created_at": dt.datetime.utcnow() - dt.timedelta(days=2)})
+    db.session.commit()
+
+    signed_in.post(path, json={**body, "client_key": "a-second-key"})
+
+    assert [row.client_key for row in SavedRequest.query] == ["a-second-key"]

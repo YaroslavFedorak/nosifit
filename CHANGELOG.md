@@ -7,6 +7,14 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.5] - 2026-12-26
+
+### Fixed
+
+- Food, water, a sport session, "Copy yesterday" and a new plan are no longer
+  stored twice when the connection breaks while saving and you try again. After
+  a failed save the screen also shows what has really been stored.
+
 ## [0.20.4] - 2026-12-26
 
 ### Fixed

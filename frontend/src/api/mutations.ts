@@ -3,6 +3,8 @@ import { planDayPayload, savedInDay, savedToday, sessionPayload, withPlan } from
 import { useT } from "../i18n";
 import { api } from "../lib/api";
 import { bootstrap } from "../lib/bootstrap";
+import { isoDay } from "../lib/format";
+import { forgetUnanswered, newKey, saveOnce } from "../lib/saveOnce";
 import { toast } from "../lib/toast";
 import { plansQuery, trainingSessionQuery, trainingSetupQuery } from "./queries";
 import type {
@@ -45,20 +47,35 @@ function useDefaults(...roots: Root[]) {
   };
 }
 
+/** For what is added: a save that failed may have gone through, so the screen shows what the server has now. */
+function useAddDefaults(...roots: Root[]) {
+  const defaults = useDefaults(...roots);
+  return {
+    ...defaults,
+    onError: () => {
+      defaults.onError();
+      void defaults.onSuccess();
+    },
+  };
+}
+
 const locale = (): string => bootstrap.locale;
 
 /* Training */
 
 export function useAddSportActivity() {
   return useMutation({
-    mutationFn: (input: NewSportActivity) => api.post("/api/sports/activities", input),
-    ...useDefaults("training"),
+    mutationFn: (input: NewSportActivity) => saveOnce("sport", input, (key) => api.post("/api/sports/activities", { ...input, client_key: key })),
+    ...useAddDefaults("training"),
   });
 }
 
 export function useDeleteSportActivity() {
   return useMutation({
-    mutationFn: (id: number) => api.del(`/api/sports/activities/${id}`),
+    mutationFn: (id: number) => {
+      forgetUnanswered("sport");
+      return api.del(`/api/sports/activities/${id}`);
+    },
     ...useDefaults("training"),
   });
 }
@@ -147,7 +164,7 @@ const keySlot = ({ date, startedOn }: WorkoutSave): string => date ?? `today ${s
 
 function workoutKey(workout: WorkoutSave): string {
   const slot = keySlot(workout);
-  const key = workoutKeys.get(slot) ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
+  const key = workoutKeys.get(slot) ?? newKey();
   workoutKeys.set(slot, key);
   return key;
 }
@@ -192,7 +209,7 @@ export function useSaveSession(list: "today" | "day") {
 
 export function useSavePlan() {
   const client = useQueryClient();
-  const defaults = useDefaults("training");
+  const defaults = useAddDefaults("training");
   return useMutation({
     mutationFn: (input: { id?: number; name?: string; days?: Partial<Record<Weekday, PlanEntry[]>>; active?: boolean }) => {
       const body = {
@@ -202,7 +219,8 @@ export function useSavePlan() {
           ? { days: Object.fromEntries(Object.entries(input.days).map(([key, entries]) => [key, planDayPayload(entries ?? [])])) }
           : {}),
       };
-      return input.id ? api.put<Plan>(`/api/training/plans/${input.id}`, body) : api.post<Plan>("/api/training/plans", body);
+      if (input.id) return api.put<Plan>(`/api/training/plans/${input.id}`, body);
+      return saveOnce("plan", body, (key) => api.post<Plan>("/api/training/plans", { ...body, client_key: key }));
     },
     ...defaults,
     onSuccess: (saved) => {
@@ -229,7 +247,10 @@ export function useDeletePlan() {
   const client = useQueryClient();
   const defaults = useDefaults("training");
   return useMutation({
-    mutationFn: (id: number) => api.del(`/api/training/plans/${id}`),
+    mutationFn: (id: number) => {
+      forgetUnanswered("plan");
+      return api.del(`/api/training/plans/${id}`);
+    },
     ...defaults,
     onSuccess: (_answer, id) => {
       client.setQueryData(plansQuery().queryKey, (plans) => plans?.filter((plan) => plan.id !== id));
@@ -273,14 +294,18 @@ export interface FoodLine {
 export function useLogFood() {
   return useMutation({
     mutationFn: (input: { category: MealCategory; date?: string; items?: FoodLine[]; dishId?: number }) =>
-      api.post<{ ids: number[] }>("/api/nutrition/log", {
-        category: input.category,
-        locale: locale(),
-        ...(input.date ? { date: input.date } : {}),
-        ...(input.dishId != null ? { dish_id: input.dishId } : {}),
-        ...(input.items ? { items: input.items.map((item) => ({ product_id: item.productId, amount: item.amount, unit: item.unit })) } : {}),
-      }),
-    ...useDefaults("nutrition"),
+      // The day is part of the content even when it is today: after midnight the same food is another entry.
+      saveOnce("food", { ...input, date: input.date ?? isoDay() }, (key) =>
+        api.post<{ ids: number[] }>("/api/nutrition/log", {
+          client_key: key,
+          category: input.category,
+          locale: locale(),
+          ...(input.date ? { date: input.date } : {}),
+          ...(input.dishId != null ? { dish_id: input.dishId } : {}),
+          ...(input.items ? { items: input.items.map((item) => ({ product_id: item.productId, amount: item.amount, unit: item.unit })) } : {}),
+        }),
+      ),
+    ...useAddDefaults("nutrition"),
   });
 }
 
@@ -294,22 +319,26 @@ export function useUpdateEntry() {
 
 export function useDeleteEntry() {
   return useMutation({
-    mutationFn: (id: number) => api.del(`/api/nutrition/entries/${id}`),
+    mutationFn: (id: number) => {
+      forgetUnanswered("food", "copy");
+      return api.del(`/api/nutrition/entries/${id}`);
+    },
     ...useDefaults("nutrition"),
   });
 }
 
 export function useCopyYesterday() {
   return useMutation({
-    mutationFn: () => api.post("/api/nutrition/copy-yesterday"),
-    ...useDefaults("nutrition"),
+    mutationFn: () => saveOnce("copy", isoDay(), (key) => api.post("/api/nutrition/copy-yesterday", { client_key: key })),
+    ...useAddDefaults("nutrition"),
   });
 }
 
 export function useAddWater() {
   return useMutation({
-    mutationFn: ({ liters, date }: { liters: number; date?: string }) => api.post("/api/nutrition/water", { amount: liters, ...(date ? { date } : {}) }),
-    ...useDefaults("nutrition"),
+    mutationFn: ({ liters, date }: { liters: number; date?: string }) =>
+      saveOnce("water", { liters, date: date ?? isoDay() }, (key) => api.post("/api/nutrition/water", { amount: liters, client_key: key, ...(date ? { date } : {}) })),
+    ...useAddDefaults("nutrition"),
   });
 }
 

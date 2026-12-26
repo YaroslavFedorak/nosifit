@@ -3200,7 +3200,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "Add water (liters) to today or, with date, to a past day.",
+        "summary": "Add water (liters) to today or, with date, to a past day. client_key (8 to 64 letters, digits, - or _) names the save: sent again under it, it is not stored twice.",
         "requestBody": {
           "required": false,
           "content": {
@@ -3214,6 +3214,9 @@
                   "date": {
                     "type": "string",
                     "format": "date"
+                  },
+                  "client_key": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -4397,7 +4400,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "Log a session of a sport: date (default today), minutes, and distance for distance sports.",
+        "summary": "Log a session of a sport: date (default today), minutes, and distance for distance sports. client_key (8 to 64 letters, digits, - or _) names the save: sent again under it, it is not stored twice.",
         "requestBody": {
           "required": false,
           "content": {
@@ -4419,6 +4422,9 @@
                     "type": "number"
                   },
                   "note": {
+                    "type": "string"
+                  },
+                  "client_key": {
                     "type": "string"
                   }
                 },
@@ -5815,7 +5821,7 @@
           }
         ],
         "x-auth": "session",
-        "summary": "Create a plan; an active plan deactivates the others.",
+        "summary": "Create a plan; an active plan deactivates the others. client_key (8 to 64 letters, digits, - or _) names the save: sent again under it, it is not stored twice.",
         "requestBody": {
           "required": false,
           "content": {
@@ -5831,6 +5837,9 @@
                   },
                   "days": {
                     "type": "object"
+                  },
+                  "client_key": {
+                    "type": "string"
                   }
                 }
               }

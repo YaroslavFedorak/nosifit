@@ -29,10 +29,9 @@ import datetime as dt
 
 from werkzeug.exceptions import BadRequest, HTTPException
 
-from backend.app.utils.validation import ValidationError, as_db_id, bounded_number
+from backend.app.utils.validation import ValidationError, as_db_id, bounded_number, clean_client_key as _clean_client_key
 from backend.app.services.training.validation import (
     check_set_entries as _check_set_entries,
-    clean_client_key as _clean_client_key,
     clean_exercise_id as _clean_exercise_id,
     clean_fatigue as _clean_fatigue,
     clean_reps as _clean_reps,
@@ -68,7 +67,6 @@ def _error(e):
     return jsonify({"error": "internal_server_error"}), 500
 
 
-MAX_PLANS_PER_USER = 50
 MAX_PLAN_NAME_LENGTH = 100
 MAX_EXERCISES_PER_DAY = 40
 MAX_EXERCISE_PAGE = 1000
@@ -696,16 +694,16 @@ def create_plan():
     try:
         data = _json_body()
 
-        if plan_service.count_plans(current_user.id) >= MAX_PLANS_PER_USER:
-            return jsonify({"error": "too_many_plans"}), 400
-
         plan = plan_service.create_plan(
             current_user.id,
             name=_clean_plan_name(data.get("name"), "Plan"),
             is_active=data.get("is_active") is True,
             days=_plan_days_struct(data.get("days", {})),
+            client_key=_clean_client_key(data.get("client_key")),
         )
         return jsonify(plan.to_dict())
+    except plan_service.PlanConflict as e:
+        return jsonify({"error": e.code}), 400
     except Exception as e:
         return _error(e)
 

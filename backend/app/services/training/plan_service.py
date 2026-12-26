@@ -6,10 +6,13 @@ from sqlalchemy.exc import IntegrityError
 
 from backend.app.extensions import db
 from backend.app.models.training_session import SessionExercise, TrainingSession
+from backend.app.services import saved_requests
 from backend.app.services.training import catalog_service, plan_days
 from backend.app.services.training.session_service import TrainingSessionService
 from backend.app.training.exercises.prescription import session_update_fields
 from backend.app.training.models.training_plan import TrainingPlan
+
+MAX_PLANS_PER_USER = 50
 
 
 class PlanConflict(Exception):
@@ -45,13 +48,25 @@ def _deactivate_plans(user_id) -> None:
     TrainingPlan.query.filter_by(user_id=user_id, is_active=True).update({"is_active": False})
 
 
-def create_plan(user_id, *, name, days, is_active):
+def create_plan(user_id, *, name, days, is_active, client_key=None):
+    earlier = saved_requests.claim(user_id, "plan", client_key)
+    if earlier:
+        plan = plan_for_user(earlier["id"], user_id)
+        if plan is not None:
+            return plan
+
+    if count_plans(user_id) >= MAX_PLANS_PER_USER:
+        db.session.rollback()
+        raise PlanConflict("too_many_plans")
+
     plan = TrainingPlan(user_id=user_id, name=name, is_active=is_active, days=days)
 
     if plan.is_active:
         _deactivate_plans(user_id)
 
     db.session.add(plan)
+    db.session.flush()
+    saved_requests.record(user_id, "plan", client_key, {"id": plan.id})
     db.session.commit()
     return plan
 
