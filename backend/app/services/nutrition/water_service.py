@@ -49,6 +49,7 @@ from backend.app.models.nutrition.user_water import UserWater
 from backend.app.models.nutrition.user_weight import UserWeight
 from backend.app.models.user_profile import UserProfile
 from backend.app.services.nutrition.calories_service import activity_level
+from backend.app.services import saved_requests
 from backend.app.utils import clock
 from backend.app.utils.validation import PROFILE_RANGES
 
@@ -273,10 +274,13 @@ def validate_water_date(target_date):
         )
 
 
-def add_water_service(user_id, amount, target_date=None):
+def add_water_service(user_id, amount, target_date=None, client_key=None):
     """Add (or, negative, subtract) manual water on a day; today by default."""
     target_date = target_date or clock.today()
     validate_water_date(target_date)
+
+    if saved_requests.claim(user_id, "water", client_key) is not None:
+        return UserWater.query.filter_by(user_id=user_id, date=target_date).first()
 
     # One statement: quick taps on "+250 ml" arrive together and must neither
     # collide on the unique key nor overwrite each other's total.

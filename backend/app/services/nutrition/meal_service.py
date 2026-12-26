@@ -5,6 +5,7 @@ from sqlalchemy.orm import selectinload
 from backend.app.extensions import db
 from backend.app.utils import clock
 from backend.app.models import Meal, MealItem
+from backend.app.services import saved_requests
 from backend.app.services.nutrition.calculation_service import sum_known
 from backend.app.services.nutrition.meal_categories import normalize_meal_category
 
@@ -169,7 +170,7 @@ def copy_meal_service(user_id, meal_id):
     return new_meal
 
 
-def copy_yesterday_service(user_id):
+def copy_yesterday_service(user_id, client_key=None):
     """Copy every meal from yesterday to today, all of them or none.
 
     Returns None when yesterday had no meals, otherwise how many meals were
@@ -185,6 +186,9 @@ def copy_yesterday_service(user_id):
 
     if not meals:
         return None
+
+    if saved_requests.claim(user_id, "copy_day", client_key) is not None:
+        return len(meals)
 
     for meal in meals:
         _copy_meal(meal)

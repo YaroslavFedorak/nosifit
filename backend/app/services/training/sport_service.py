@@ -5,9 +5,10 @@ from decimal import Decimal
 
 from backend.app.extensions import db
 from backend.app.models.sport_activity import SportActivity
+from backend.app.services import saved_requests
 from backend.app.utils import clock
 from backend.app.utils.profile_options import SPORTS
-from backend.app.utils.validation import ValidationError
+from backend.app.utils.validation import ValidationError, clean_client_key
 
 # Sports measured by distance as well as time.
 DISTANCE_SPORTS = frozenset({"run", "walk", "cycle", "hike", "ski", "skate", "swim", "row"})
@@ -66,8 +67,18 @@ def _entry(row):
 
 
 def add_activity(user_id, data):
-    row = SportActivity(user_id=user_id, **_clean(data))
+    values = _clean(data)
+    client_key = clean_client_key(data.get("client_key"))
+    earlier = saved_requests.claim(user_id, "sport", client_key)
+    if earlier:
+        row = SportActivity.query.filter_by(id=earlier["id"], user_id=user_id).first()
+        if row is not None:
+            return _entry(row)
+
+    row = SportActivity(user_id=user_id, **values)
     db.session.add(row)
+    db.session.flush()
+    saved_requests.record(user_id, "sport", client_key, {"id": row.id})
     db.session.commit()
     return _entry(row)
 

@@ -20,6 +20,7 @@ PASSWORD_MAX_LENGTH = 128
 
 _EMAIL_RE = re.compile(r"^[^@\s<>\"'(),;:\\\[\]]+@[^@\s<>\"'(),;:\\\[\]]+\.[^@\s<>\"'(),;:\\\[\]]+$")
 _CHOICE_RE = re.compile(r"^[a-z0-9_.\-]+$")
+_CLIENT_KEY_RE = re.compile(r"[A-Za-z0-9_-]{8,64}")
 
 # Physical profile limits (human ranges, generous on both ends).
 PROFILE_RANGES = {
@@ -138,6 +139,15 @@ def bounded_number(value, low, high, *, integer=False, allow_none=True):
             raise ValidationError("A whole number is required")
         return int(number)
     return number
+
+
+def clean_client_key(value):
+    """The name a client gives a save, so that a repeat of it is recognised."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not _CLIENT_KEY_RE.fullmatch(value):
+        raise ValidationError("client_key must be 8 to 64 letters, digits, - or _")
+    return value
 
 
 def finite_number(value):

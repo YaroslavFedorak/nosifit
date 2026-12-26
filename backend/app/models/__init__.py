@@ -5,6 +5,7 @@ from backend.app.models.telegram import TelegramIdentity, TelegramLinkToken
 from backend.app.models.mobile_token import MobileToken
 from backend.app.models.email_outbox import EmailOutbox
 from backend.app.models.activity_event import ActivityEvent
+from backend.app.models.saved_request import SavedRequest
 
 # Nutrition subsystem
 from backend.app.models.nutrition.plan import NutritionPlan

@@ -15,8 +15,6 @@ MAX_LOGGED_RIR = 9
 # Repetitions are free text ("8-12", "8–12", "max"), but never markup.
 REPS_RE = re.compile(r"^[\w\s\-–—/+×.,]{1,16}$")
 
-CLIENT_KEY_RE = re.compile(r"[A-Za-z0-9_-]{8,64}")
-
 
 def clean_reps(value, default=None):
     if value is None or value == "":
@@ -95,14 +93,6 @@ def rir_from_rpe(rpe):
 
 def clean_fatigue(value):
     return bounded_number(value, 0, 10, integer=True)
-
-
-def clean_client_key(value):
-    if value is None:
-        return None
-    if not isinstance(value, str) or not CLIENT_KEY_RE.fullmatch(value):
-        raise ValidationError("client_key must be 8 to 64 letters, digits, - or _")
-    return value
 
 
 def clean_exercise_id(value):

@@ -395,8 +395,9 @@ OPERATIONS = {
         "errors": [400],
     },
     "nutrition_api.api_add_water": {
-        "summary": "Add water (liters) to today or, with date, to a past day.",
-        "request": obj(["amount"], amount=NUM, date=DATE),
+        "summary": "Add water (liters) to today or, with date, to a past day. "
+                   "client_key (8 to 64 letters, digits, - or _) names the save: sent again under it, it is not stored twice.",
+        "request": obj(["amount"], amount=NUM, date=DATE, client_key=STR),
         "response": ref("Water"),
         "errors": [400],
     },
@@ -432,8 +433,9 @@ OPERATIONS = {
         "errors": [400],
     },
     "sports_api.add_activity": {
-        "summary": "Log a session of a sport: date (default today), minutes, and distance for distance sports.",
-        "request": obj(["sport", "duration_min"], sport=STR, date=DATE, duration_min=INT, distance_km=NUM, note=STR),
+        "summary": "Log a session of a sport: date (default today), minutes, and distance for distance sports. "
+                   "client_key (8 to 64 letters, digits, - or _) names the save: sent again under it, it is not stored twice.",
+        "request": obj(["sport", "duration_min"], sport=STR, date=DATE, duration_min=INT, distance_km=NUM, note=STR, client_key=STR),
         "status": 201,
         "response": ref("SportActivity"),
         "errors": [400],
@@ -471,8 +473,9 @@ OPERATIONS = {
     # Training
     "training_api.plans": {"summary": "The user's training plans.", "response": arr(ref("TrainingPlan"))},
     "training_api.create_plan": {
-        "summary": "Create a plan; an active plan deactivates the others.",
-        "request": obj([], name=STR, is_active=BOOL, days=ANY_OBJECT),
+        "summary": "Create a plan; an active plan deactivates the others. "
+                   "client_key (8 to 64 letters, digits, - or _) names the save: sent again under it, it is not stored twice.",
+        "request": obj([], name=STR, is_active=BOOL, days=ANY_OBJECT, client_key=STR),
         "response": ref("TrainingPlan"),
         "errors": [400],
     },

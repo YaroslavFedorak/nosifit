@@ -1,6 +1,6 @@
 {
   "name": "nosi_website",
-  "version": "0.20.2",
+  "version": "0.20.3",
   "description": "NosiFit is a web application for tracking workouts, nutrition, recovery and personal fitness progress.",
   "main": "index.js",
   "scripts": {

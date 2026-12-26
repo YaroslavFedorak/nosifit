@@ -61,7 +61,7 @@ from backend.app.services.nutrition.weight_service import (
 )
 from backend.app.utils import clock
 from backend.app.utils.rate_limit import hit_limit
-from backend.app.utils.validation import PROFILE_RANGES, finite_number
+from backend.app.utils.validation import PROFILE_RANGES, ValidationError, clean_client_key, finite_number
 
 nutrition_api = Blueprint("nutrition_api", __name__, url_prefix="/api/nutrition")
 
@@ -696,7 +696,12 @@ def api_log_food():
 @nutrition_api.post("/copy-yesterday")
 @login_required
 def api_copy_yesterday():
-    copied = copy_yesterday_service(current_user.id)
+    data = request.get_json(silent=True)
+    try:
+        client_key = clean_client_key(data.get("client_key") if isinstance(data, dict) else None)
+    except ValidationError as exc:
+        return _error(str(exc), "invalid_client_key")
+    copied = copy_yesterday_service(current_user.id, client_key)
 
     if copied is None:
         return _error("No meals found yesterday", "nothing_to_copy")
@@ -804,7 +809,12 @@ def api_add_water():
     if error:
         return error
 
-    add_water_service(current_user.id, amount, target)
+    try:
+        client_key = clean_client_key(data.get("client_key"))
+    except ValidationError as exc:
+        return _error(str(exc), "invalid_client_key")
+
+    add_water_service(current_user.id, amount, target, client_key)
     water_data = get_water_data(current_user.id, target)
 
     return jsonify({

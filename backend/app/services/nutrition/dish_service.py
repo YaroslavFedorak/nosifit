@@ -17,7 +17,8 @@ from sqlalchemy.orm import selectinload
 
 from backend.app.extensions import db
 from backend.app.utils import clock
-from backend.app.models import Dish, DishItem, Meal, Product
+from backend.app.models import Dish, DishItem, Meal, MealItem, Product
+from backend.app.services import saved_requests
 from backend.app.services.nutrition.calculation_service import (
     NutritionValidationError,
     calculate_product_nutrition,
@@ -29,7 +30,7 @@ from backend.app.services.nutrition.item_service import add_entries, load_produc
 from backend.app.services.nutrition.meal_categories import normalize_meal_category
 from backend.app.services.nutrition.product_service import get_product_name, normalize_locale
 from backend.app.utils.name_normalization import normalize_name
-from backend.app.utils.validation import MAX_PAGE_OFFSET, as_db_id
+from backend.app.utils.validation import MAX_PAGE_OFFSET, ValidationError, as_db_id, clean_client_key
 
 
 MAX_DISH_NAME_LENGTH = 120
@@ -353,6 +354,20 @@ class LoggedFood:
     entry_ids: list[int]
 
 
+def _logged_earlier(user_id, entry_ids):
+    """What is left in the diary of an earlier save, or None when it was all deleted."""
+    entries = (
+        MealItem.query.join(Meal)
+        .filter(MealItem.id.in_(entry_ids), Meal.user_id == user_id)
+        .order_by(MealItem.id)
+        .all()
+    )
+    if not entries:
+        return None
+    meal = entries[0].meal
+    return LoggedFood(meal=meal, meal_id=meal.id, date=meal.date, entry_ids=[entry.id for entry in entries])
+
+
 def log_food(user_id, data):
     """Add products, or a dish (possibly adjusted), to a meal in one call.
 
@@ -371,6 +386,10 @@ def log_food(user_id, data):
     day = _parse_date(data.get("date"))
     at = _parse_time(data.get("time"))
     locale = normalize_locale(data.get("locale"))
+    try:
+        client_key = clean_client_key(data.get("client_key"))
+    except ValidationError as exc:
+        raise DishServiceError(str(exc), "invalid_client_key")
 
     dish = None
     if data.get("dish_id") is not None:
@@ -394,6 +413,12 @@ def log_food(user_id, data):
     for item in items:
         item["locale"] = locale
 
+    earlier = saved_requests.claim(user_id, "food", client_key)
+    if earlier:
+        logged = _logged_earlier(user_id, earlier["ids"])
+        if logged is not None:
+            return logged
+
     meal = _meal_for(user_id, day, category, at)
     try:
         entries = add_entries(
@@ -414,5 +439,6 @@ def log_food(user_id, data):
         date=meal.date,
         entry_ids=[entry.id for entry in entries],
     )
+    saved_requests.record(user_id, "food", client_key, {"ids": result.entry_ids})
     db.session.commit()
     return result
