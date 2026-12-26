@@ -5,7 +5,7 @@ import type { Habit, HabitCatalogItem } from "../../api/types";
 import { useT } from "../../i18n";
 import { useServerText } from "../../i18n/server";
 import { cn } from "../../lib/cn";
-import { SkeletonRows } from "../../ui/Feedback";
+import { ErrorNote, OutdatedNote, SkeletonRows } from "../../ui/Feedback";
 import { Sheet } from "../../ui/Sheet";
 
 /** Categories in the order a day goes: sleep first, then what is eaten and drunk, then movement and rest. */
@@ -44,10 +44,13 @@ export function HabitCatalogSheet({ mine, onClose }: { mine: Habit[]; onClose: (
 
   return (
     <Sheet open size="tall" tone="recovery" onClose={onClose} title={t("habits.catalog")}>
-      {catalog.isPending ? (
+      {catalog.isLoadingError ? (
+        <ErrorNote onRetry={() => void catalog.refetch()} />
+      ) : catalog.isPending ? (
         <SkeletonRows rows={6} />
       ) : (
         <div data-tone="recovery" className="space-y-5">
+          <OutdatedNote of={[catalog]} />
           <p className="text-sm text-muted">{t("habits.catalogHint")}</p>
           {byCategory(available).map(([category, habits]) => (
             <section key={category} aria-label={text.habitCategory(category)}>

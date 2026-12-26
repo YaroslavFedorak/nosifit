@@ -204,7 +204,13 @@ export default function Recovery() {
         <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
           <div className="contents desk:col-span-5 desk:col-start-8 desk:row-start-1 desk:block desk:space-y-8">
             <div className="order-1">
-              <SleepBlock snapshot={snapshot.data ?? null} />
+              {snapshot.data !== undefined ? (
+                <SleepBlock snapshot={snapshot.data} />
+              ) : snapshot.isPending ? (
+                <Skeleton className="h-40" />
+              ) : (
+                <ErrorNote onRetry={() => void snapshot.refetch()} />
+              )}
             </div>
             <div className="order-3 space-y-8 empty:hidden">
               {snapshot.data && <StateBlock snapshot={snapshot.data} />}
@@ -252,7 +258,7 @@ export default function Recovery() {
       )}
 
       {catalog && <HabitCatalogSheet mine={list} onClose={() => setCatalog(false)} />}
-      <CalendarSheet open={calendar} onClose={() => setCalendar(false)} title={t("cal.title")} tone="recovery" days={calendarDays} />
+      <CalendarSheet open={calendar} onClose={() => setCalendar(false)} title={t("cal.title")} tone="recovery" days={calendarDays} reads={[heatmap]} />
     </Page>
   );
 }

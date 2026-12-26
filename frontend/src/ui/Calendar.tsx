@@ -5,6 +5,7 @@ import { useT } from "../i18n";
 import { cn } from "../lib/cn";
 import { addDays, capitalize, dateText, isoDay, longDay, parseDay } from "../lib/format";
 import { IconButton } from "./Button";
+import { ErrorNote } from "./Feedback";
 import { Sheet } from "./Sheet";
 
 export interface CalendarDay {
@@ -58,6 +59,7 @@ export function CalendarSheet({
   title,
   tone,
   days,
+  reads,
   from,
   detail,
 }: {
@@ -66,9 +68,12 @@ export function CalendarSheet({
   title: string;
   tone?: Tone;
   days: CalendarDay[];
+  /** The requests the days were read from. Until they have answered, a day without a record is not called empty. */
+  reads: Array<{ isLoadingError: boolean; isLoading: boolean; refetch: () => unknown }>;
   /** The months go back at least to this day, whether or not it has a record. */
   from?: string;
-  detail?: (date: string) => ReactNode;
+  /** `none` is what to say about a day without a record. */
+  detail?: (date: string, none: string | null) => ReactNode;
 }) {
   const { t, locale } = useT();
   const today = isoDay();
@@ -95,10 +100,13 @@ export function CalendarSheet({
   const weekdays = Array.from({ length: 7 }, (_, index) => capitalize(dateText(locale, new Date(2024, 0, 1 + index), { weekday: "short" })));
   const move = (delta: number) => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1));
   const picked = byDate.get(selected);
+  const failed = reads.filter((read) => read.isLoadingError);
+  const none = failed.length > 0 || reads.some((read) => read.isLoading) ? null : t("cal.none");
 
   return (
     <Sheet open={open} tone={tone} onClose={onClose} title={title}>
       <div data-tone={tone} className="space-y-4">
+        {failed.length > 0 && <ErrorNote onRetry={() => failed.forEach((read) => void read.refetch())} />}
         <div className="flex items-center justify-between">
           <IconButton label={t("cal.prev")} disabled={cursor <= earliest} onClick={() => move(-1)}>
             <ChevronLeft size={20} />
@@ -143,7 +151,7 @@ export function CalendarSheet({
 
         <div aria-live="polite" className="border-t border-rule pt-3">
           <p className="font-medium">{longDay(locale, parseDay(selected))}</p>
-          {detail ? <div className="mt-2">{detail(selected)}</div> : <p className="mt-0.5 text-sm text-muted">{picked?.note ?? t("cal.none")}</p>}
+          {detail ? <div className="mt-2">{detail(selected, none)}</div> : <p className="mt-0.5 text-sm text-muted">{picked?.note ?? none}</p>}
         </div>
       </div>
     </Sheet>

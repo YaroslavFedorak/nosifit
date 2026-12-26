@@ -7,6 +7,14 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.6] - 2026-12-26
+
+### Fixed
+
+- When the night, a product or exercise search, the list of habits or a
+  calendar fails to load, the page says so and offers to try again. It used to
+  ask about sleep that was already logged, or say that nothing was found.
+
 ## [0.20.5] - 2026-12-26
 
 ### Fixed

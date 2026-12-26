@@ -35,6 +35,8 @@ import { ErrorNote, OutdatedNote, Skeleton } from "../ui/Feedback";
 import { Group, Section } from "../ui/Layout";
 
 interface Steps {
+  /** False while today's steps are not read: they may be recorded already. */
+  known: boolean;
   today: number | null;
   goal: number | null;
 }
@@ -214,28 +216,28 @@ function MoreToLog({ state, weight, steps }: { state: DayState; weight: number |
   const log = useLog();
   const chip = buttonClass({ variant: "secondary" });
   const offers: ReactNode[] = [];
-  if (!state.food) {
+  if (!state.food && !state.unknown.food) {
     offers.push(
       <button key="food" type="button" className={chip} onClick={() => log.open({ kind: "food", category: mealForNow() })}>
         <UtensilsCrossed size={16} aria-hidden="true" /> {t("log.food")}
       </button>,
     );
   }
-  if (!state.sleep) {
+  if (!state.sleep && !state.unknown.sleep) {
     offers.push(
       <button key="sleep" type="button" className={chip} onClick={() => log.open({ kind: "sleep" })}>
         <Moon size={16} aria-hidden="true" /> {t("sleep.short")}
       </button>,
     );
   }
-  if (!state.workout && state.planned.length === 0) {
+  if (!state.workout && !state.unknown.workout && state.planned.length === 0) {
     offers.push(
       <Link key="workout" to="/training?sheet=exercise" className={chip}>
         <Dumbbell size={16} aria-hidden="true" /> {t("log.workout")}
       </Link>,
     );
   }
-  if (steps.today == null) {
+  if (steps.known && steps.today == null) {
     offers.push(
       <button key="steps" type="button" className={chip} onClick={() => log.open({ kind: "steps" })}>
         <Footprints size={16} aria-hidden="true" /> {t("steps.title")}
@@ -269,6 +271,7 @@ export default function Dashboard() {
   const todayKey = isoDay(now);
   const stepsWeek = useSteps(isoDay(addDays(now, -(WEEK - 1))), todayKey);
   const steps: Steps = {
+    known: stepsWeek.data !== undefined,
     today: stepsWeek.data?.days.find((day) => day.date === todayKey)?.steps ?? null,
     goal: stepsWeek.data?.goal ?? null,
   };
@@ -306,7 +309,9 @@ export default function Dashboard() {
 
   const reads = [diary, habits, session];
   const failed = reads.every((read) => read.isLoadingError);
-  const loading = useOpening([...reads, snapshot].some((read) => read.isPending), failed);
+  const waiting = [...reads, snapshot].some((read) => read.isPending);
+  const loading = useOpening(waiting, failed);
+  const missing = [...reads, snapshot, stepsWeek].filter((read) => read.isLoadingError);
 
   const state = dayState({
     diary: diary.data,
@@ -317,7 +322,7 @@ export default function Dashboard() {
     planned: planToday.data?.plan.length ? planToday.data.exercises : [],
   });
   // An account with nothing on record yet: no history, no habits picked, nothing today.
-  const fresh = !heatmap.isPending && (heatmap.data ?? []).every((day) => !day.daily_score) && state.habits.total === 0;
+  const fresh = heatmap.data !== undefined && heatmap.data.every((day) => !day.daily_score) && !state.unknown.habits && state.habits.total === 0;
   const step = nextStep(state, now.getHours(), fresh);
   const list = habits.data ?? [];
   const tip = recommendation.data?.daily ? describeRecommendation(recommendation.data.daily, text) : null;
@@ -339,10 +344,15 @@ export default function Dashboard() {
       ) : (
         <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start">
           <div className="space-y-8 desk:col-span-7">
-            <NextStepBlock step={step} fresh={fresh} />
+            {step && <NextStepBlock step={step} fresh={fresh} />}
 
             <Section title={t("today.title")}>
               <TodayLog state={state} steps={steps} />
+              {missing.length > 0 ? (
+                <ErrorNote className="mt-3" onRetry={() => missing.forEach((read) => void read.refetch())} />
+              ) : waiting ? (
+                <Skeleton className="mt-3 h-12" />
+              ) : null}
               <div className="mt-3">
                 <MoreToLog state={state} weight={weight.data?.weight ?? null} steps={steps} />
               </div>
@@ -412,7 +422,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <CalendarSheet open={calendar} onClose={() => setCalendar(false)} title={t("cal.title")} days={calendarDays} />
+      <CalendarSheet open={calendar} onClose={() => setCalendar(false)} title={t("cal.title")} days={calendarDays} reads={[heatmap]} />
     </Page>
   );
 }

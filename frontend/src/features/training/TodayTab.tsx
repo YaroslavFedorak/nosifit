@@ -106,6 +106,7 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
   const plans = usePlans();
   const active = (plans.data ?? []).find((plan) => plan.is_active) ?? null;
   const week = usePlanWeek(active?.id);
+  const unreadPlan = [plans, week].filter((read) => read.isLoadingError);
   const complete = useCompletePlanDay();
   const [picking, setPicking] = useState(openPicker);
 
@@ -134,6 +135,8 @@ export function TodayTab({ openPicker }: { openPicker: boolean }) {
     <div className="grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-8 desk:grid-cols-12 desk:items-start" data-tone="training">
       <div className="space-y-6 desk:col-span-7">
         {workout.outdated && <ErrorNote outdated busy={workout.retrying} onRetry={workout.retry} />}
+        {/* Without the plan, a day that has one looks like a free day. */}
+        {unreadPlan.length > 0 && <ErrorNote onRetry={() => unreadPlan.forEach((read) => void read.refetch())} />}
         {exercises.length > 0 ? (
           <>
             <WorkoutTotals exercises={exercises} />
