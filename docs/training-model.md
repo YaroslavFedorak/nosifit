@@ -112,11 +112,13 @@ names, or adds one; `date` is its day, today when left out.
 
 Readiness, weekly sets, records and the daily score are calculated from the
 stored sessions, so they follow at once. The saved recovery days
-(`recovery_daily_snapshots`) do not: for the changed day and the seven after it,
-the look-back of `training_score`, that score is calculated again and
-`recovery_score` moves by as much as its weighted base does. The sleep debt was
-not stored and cannot be worked out again for a past day, so it stays inside the
-score as it was.
+(`recovery_daily_snapshots`) do not: after a workout is saved or deleted this
+way or marked as done in the plan, today's too, `training_score` is calculated
+again for its day and the seven after it, the look-back of that score. Today's
+`recovery_score` is then worked out in full, as after a habit or a night. That
+of a past day moves by as much as its weighted base does: the sleep debt was not
+stored and cannot be worked out again, so it stays inside the score as it was. A
+workout alone does not start a recovery day.
 
 ## Repeated saves
 

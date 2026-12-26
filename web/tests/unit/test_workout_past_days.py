@@ -8,8 +8,10 @@ from werkzeug.security import generate_password_hash
 from backend.app.extensions import db
 from backend.app.models import User
 from backend.app.models.recovery.daily_recovery_snapshot import DailyRecoverySnapshot
+from backend.app.models.recovery.sleep_entry import SleepEntry
 from backend.app.models.training_session import SessionExercise, TrainingSession
 from backend.app.services.dashboard import aggregator
+from backend.app.services.recovery.snapshot_service import SnapshotService
 from backend.app.services.training import plan_service
 from backend.app.services.training.model import TrainingModelService
 from backend.app.training.exercises.catalog import load_exercise_catalog
@@ -435,6 +437,59 @@ def test_a_past_workout_reaches_todays_saved_recovery(signed_in, user, catalog):
     save(signed_in, [sets(catalog, "bench-press", *[(10, 60)] * 6)], date=day(1).isoformat())
 
     assert recovery(user)[0].training_score < 100
+
+
+def night(user, ago, hours):
+    woke = dt.datetime.combine(day(ago), dt.time(7), tzinfo=clock.app_timezone())
+    db.session.add(SleepEntry(
+        user_id=user.id, sleep_start=woke - hours * HOUR, sleep_end=woke, duration_minutes=hours * 60
+    ))
+    db.session.commit()
+
+
+def todays(user):
+    row = recovery(user)[0]
+    return row.training_score, row.recovery_score
+
+
+def made_anew(user):
+    """Today's scores as a ticked habit or a logged night leaves them."""
+    SnapshotService().generate_snapshot(user.id)
+    return todays(user)
+
+
+def test_todays_saved_recovery_follows_todays_workout(signed_in, user, catalog):
+    night(user, 0, hours=7)
+    rested = made_anew(user)
+    heavy = [sets(catalog, slug, *[(10, 60)] * 5) for slug in ("bench-press", "squat", "lat-pulldown")]
+
+    saved = save(signed_in, heavy)
+    tired = todays(user)
+    assert tired == made_anew(user)
+
+    save(signed_in, [sets(catalog, "bench-press", *[(10, 60)] * 2)], session_id=saved["id"])
+    corrected = todays(user)
+    assert corrected == made_anew(user)
+    assert all(low < middle < high for low, middle, high in zip(tired, corrected, rested))
+
+    save(signed_in, [], session_id=saved["id"])
+    assert todays(user) == rested
+
+
+def test_todays_score_takes_off_the_sleep_debt_of_the_moment(signed_in, user, catalog):
+    night(user, 0, hours=8)
+    made_anew(user)
+    night(user, 1, hours=4)  # filled in later, which leaves today's saved score as it was
+
+    save(signed_in, [sets(catalog, "bench-press", *[(10, 60)] * 5)])
+
+    assert todays(user) == made_anew(user)
+
+
+def test_a_workout_alone_does_not_start_a_recovery_day(signed_in, user, catalog):
+    save(signed_in, [sets(catalog, "bench-press", (10, 60))])
+
+    assert recovery(user) == {}
 
 
 def test_a_recovery_score_stays_between_0_and_100(signed_in, user, catalog):

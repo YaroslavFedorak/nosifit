@@ -12,6 +12,7 @@ from werkzeug.security import generate_password_hash
 
 from backend.app.extensions import db
 from backend.app.models.injury import Injury
+from backend.app.models.recovery.daily_recovery_snapshot import DailyRecoverySnapshot
 from backend.app.models.training_session import SessionExercise, TrainingSession
 from backend.app.models.user import User
 from backend.app.models.user_injury import UserInjury
@@ -358,6 +359,26 @@ def test_rest_days_and_future_days_cannot_be_completed_past_days_count_for_their
     session = db.session.get(TrainingSession, past.get_json()["session_id"])
     assert session.finished_at.date() == dt.date(2026, 10, 12)  # counts on Monday, not on the day it was ticked
     assert signed_in.post(f"/api/training/plans/{plan['id']}/days/nope/complete").status_code == 404
+
+
+@pytest.mark.parametrize("done, reached", [("wed", ["wed"]), ("mon", ["mon", "tue", "wed"])])
+def test_a_completed_day_reaches_the_saved_recovery(signed_in, user, library, today, done, reached):
+    monday = plan_service.week_start(today)
+    dates = {key: monday + dt.timedelta(days=index) for index, key in enumerate(("mon", "tue", "wed"))}
+    db.session.add_all(
+        DailyRecoverySnapshot(
+            user_id=user.id, date=date, sleep_score=0, habit_score=0, energy_score=0, training_score=100, recovery_score=25
+        )
+        for date in dates.values()
+    )
+    db.session.commit()
+    plan = make_plan(signed_in, [entry(library["bench-press"], sets=5)])
+
+    assert signed_in.post(f"/api/training/plans/{plan['id']}/days/{done}/complete").status_code == 200
+
+    db.session.expire_all()
+    lower = {row.date for row in DailyRecoverySnapshot.query if row.training_score < 100 and row.recovery_score < 25}
+    assert [key for key, date in dates.items() if date in lower] == reached
 
 
 def test_the_unique_index_stops_a_second_session_for_one_plan_date(signed_in, library, today):
