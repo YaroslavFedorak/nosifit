@@ -7,6 +7,15 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.4] - 2026-12-26
+
+### Fixed
+
+- The recovery score takes today's workout into account right away. It used to
+  change only with the next habit or night, so a hard workout logged last left
+  it as high as before. The same goes for a planned workout marked as done,
+  today's or one from earlier in the week.
+
 ## [0.20.2] - 2026-12-25
 
 ### Fixed

@@ -845,6 +845,7 @@ def complete_plan_day(plan_id, day):
             session, created = plan_service.complete_day(plan, day, day_date, performed_at)
         except plan_service.PlanConflict as conflict:
             return jsonify({"error": conflict.code}), 409
+        SnapshotService().refresh_training_scores(current_user.id, day_date)
         return jsonify(
             {
                 "status": "ok",
@@ -996,8 +997,7 @@ def complete_session():
             # never creates one.
             if saved is not None:
                 TrainingSessionService.delete_session(saved)
-                if past:
-                    SnapshotService().refresh_training_scores(current_user.id, day)
+                SnapshotService().refresh_training_scores(current_user.id, day)
             return jsonify(_empty_session_payload(deleted=saved is not None))
         if saved is None and not clock.can_be_logged(day):
             raise ValidationError("date out of range")
@@ -1012,8 +1012,7 @@ def complete_session():
             client_key=client_key,
         )
         payload = _completed_session_payload(session, summary)
-        if past:
-            SnapshotService().refresh_training_scores(current_user.id, day)
+        SnapshotService().refresh_training_scores(current_user.id, day)
         return jsonify(payload)
 
     except Exception as e:
