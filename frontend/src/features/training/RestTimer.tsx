@@ -23,10 +23,9 @@ function savedRest(): number {
  * it stays right while the phone is locked. A changed length is kept for the
  * next pause.
  */
-export function RestTimer({ onDone }: { onDone: () => void }) {
+export function RestTimer({ startedAt, onDone }: { startedAt: number; onDone: () => void }) {
   const { t } = useT();
   const [length, setLength] = useState(savedRest);
-  const [startedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
   const left = Math.ceil((startedAt + length * 1000 - now) / 1000);
   const over = left <= 0;
