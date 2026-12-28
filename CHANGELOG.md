@@ -7,7 +7,12 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.20.7] - 2026-12-28
+## [0.21.0] - 2026-12-28
+
+### Added
+
+- A confirmed set can be corrected right in the workout player: tap it, change
+  the repetitions or the weight and save. Before, the player had to be closed.
 
 ### Changed
 

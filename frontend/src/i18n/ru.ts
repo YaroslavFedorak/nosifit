@@ -453,6 +453,8 @@ export const ru: Record<TKey, string> & Record<string, string> = {
   "player.set": "Подход {n} из {total}",
   "player.perSide": "на каждую сторону",
   "player.confirm": "Подход выполнен",
+  "player.fix": "исправить",
+  "player.fixing": "Исправление подхода {n}",
   "player.allDone": "Все подходы этого упражнения выполнены.",
   "player.nextExercise": "Следующее упражнение",
   "player.oneMore": "Ещё один подход",

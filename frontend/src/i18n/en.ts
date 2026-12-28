@@ -437,6 +437,8 @@ export const en = {
   "player.set": "Set {n} of {total}",
   "player.perSide": "each side",
   "player.confirm": "Set done",
+  "player.fix": "correct it",
+  "player.fixing": "Correcting set {n}",
   "player.allDone": "Every set of this exercise is done.",
   "player.nextExercise": "Next exercise",
   "player.oneMore": "One more set",

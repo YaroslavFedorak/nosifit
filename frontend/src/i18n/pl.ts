@@ -453,6 +453,8 @@ export const pl: Record<TKey, string> & Record<string, string> = {
   "player.set": "Seria {n} z {total}",
   "player.perSide": "na każdą stronę",
   "player.confirm": "Seria wykonana",
+  "player.fix": "popraw",
+  "player.fixing": "Poprawianie serii {n}",
   "player.allDone": "Wszystkie serie tego ćwiczenia są wykonane.",
   "player.nextExercise": "Następne ćwiczenie",
   "player.oneMore": "Jeszcze jedna seria",

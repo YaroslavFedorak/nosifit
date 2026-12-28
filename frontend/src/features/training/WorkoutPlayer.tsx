@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Pencil, Play, Plus, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useExerciseHistory } from "../../api/queries";
 import type { ExerciseOption, LoggedExercise, SetEntry } from "../../api/types";
 import { beats, entriesOf, exerciseFromOption, isTimed, totalSets, totalVolume, withEntries } from "../../domain/training";
@@ -100,7 +100,10 @@ export function WorkoutPlayer({
   const item = items[index];
   const entries = item ? entriesOf(item.exercise) : [];
   const timed = item ? isTimed(item.exercise) : false;
-  const current: SetEntry | undefined = item ? entries[item.done] : undefined;
+  // The confirmed set being corrected; otherwise the fields hold the next set to do.
+  const [fixing, setFixing] = useState<number | null>(null);
+  const position = fixing ?? item?.done ?? 0;
+  const current: SetEntry | undefined = entries[position];
   const history = useExerciseHistory(item?.exercise.id).data;
   const last = history?.days.find((day) => !day.is_today && day.date !== savedOn);
   const record = history?.previous_best;
@@ -110,7 +113,7 @@ export function WorkoutPlayer({
   const [load, setLoad] = useState("");
 
   // The fields follow the set in hand: its planned values, ready to be corrected.
-  const setKey = `${index}:${item?.done ?? 0}:${entries.length}`;
+  const setKey = `${index}:${position}:${entries.length}`;
   useEffect(() => {
     if (!current) return;
     setAmount(num(timed ? (current.duration_sec ?? 30) : (current.reps ?? 10), 0));
@@ -118,18 +121,54 @@ export function WorkoutPlayer({
     // The key names the set; repeating last time's sets keeps the key but changes the values.
   }, [setKey, item?.exercise.set_entries]);
 
+  // The list of sets is below the fields: a tap on it has to lead back up to them.
+  const fields = useRef<HTMLDivElement>(null);
+  const showFields = () => {
+    fields.current?.focus({ preventScroll: true });
+    fields.current?.scrollIntoView({ block: "nearest" });
+  };
+  useEffect(() => {
+    if (fixing !== null) showFields();
+  }, [fixing]);
+
   const done = confirmed(items);
 
-  const confirm = async () => {
-    if (!item || !current) return;
+  const goTo = (next: number) => {
+    setFixing(null);
+    setIndex(next);
+  };
+
+  /** The sets with the one in hand as typed. */
+  const typedEntries = (): { entry: SetEntry; next: SetEntry[] } | null => {
+    if (!item || !current) return null;
     const weight = clamp(parseDecimal(load) ?? 0, 0, 2000);
     const entry: SetEntry = timed
-      ? { duration_sec: Math.round(clamp(parseDecimal(amount) ?? 30, 1, 3600)), load: weight }
-      : { reps: Math.round(clamp(parseDecimal(amount) ?? 10, 1, 100)), load: weight };
-    // A corrected weight carries over to the later sets that shared the old one.
-    const nextEntries = entries.map((existing, position) =>
-      position === item.done ? entry : position > item.done && (existing.load ?? 0) === (current.load ?? 0) ? { ...existing, load: weight } : existing,
+      ? { duration_sec: Math.round(clamp(parseDecimal(amount) ?? current.duration_sec ?? 30, 1, 3600)), load: weight }
+      : { reps: Math.round(clamp(parseDecimal(amount) ?? current.reps ?? 10, 1, 100)), load: weight };
+    // A corrected weight carries over to the sets still to do that shared the old one.
+    const next = entries.map((existing, place) =>
+      place === position ? entry : place >= item.done && (existing.load ?? 0) === (current.load ?? 0) ? { ...existing, load: weight } : existing,
     );
+    return { entry, next };
+  };
+
+  const saveFix = async () => {
+    const typed = typedEntries();
+    if (!typed) return;
+    const next = items.map((existing, place) => (place === index ? { ...existing, exercise: withEntries(existing.exercise, typed.next) } : existing));
+    try {
+      await persist(confirmed(next));
+      setItems(next);
+      setFixing(null);
+    } catch {
+      // The save failed and said so: what was typed stays, to be sent again.
+    }
+  };
+
+  const confirm = async () => {
+    const typed = typedEntries();
+    if (!item || !typed) return;
+    const { entry, next: nextEntries } = typed;
     const next = items.map((existing, position) =>
       position === index ? { exercise: withEntries(existing.exercise, nextEntries), done: existing.done + 1 } : existing,
     );
@@ -162,7 +201,7 @@ export function WorkoutPlayer({
 
   const addExercise = (option: ExerciseOption) => {
     setItems((list) => [...list, { exercise: exerciseFromOption(option), done: 0 }]);
-    setIndex(items.length);
+    goTo(items.length);
     setPicking(false);
   };
 
@@ -213,13 +252,13 @@ export function WorkoutPlayer({
       title={t("player.title")}
       footer={
         <div className="flex items-center gap-2">
-          <IconButton tonal label={t("player.prev")} disabled={index === 0} onClick={() => setIndex(index - 1)}>
+          <IconButton tonal label={t("player.prev")} disabled={index === 0 || (fixing !== null && busy)} onClick={() => goTo(index - 1)}>
             <ChevronLeft size={20} />
           </IconButton>
-          <IconButton tonal label={t("player.next")} disabled={isLast} onClick={() => setIndex(index + 1)}>
+          <IconButton tonal label={t("player.next")} disabled={isLast || (fixing !== null && busy)} onClick={() => goTo(index + 1)}>
             <ChevronRight size={20} />
           </IconButton>
-          <IconButton tonal label={t("exercise.add")} onClick={() => setPicking(true)}>
+          <IconButton tonal label={t("exercise.add")} disabled={fixing !== null && busy} onClick={() => setPicking(true)}>
             <Plus size={20} />
           </IconButton>
           <Button className="ml-auto" onClick={() => setFinished(true)}>
@@ -268,9 +307,9 @@ export function WorkoutPlayer({
         {restingSince !== null && <RestTimer key={restingSince} startedAt={restingSince} onDone={() => setRestingSince(null)} />}
 
         {current ? (
-          <>
+          <div ref={fields} tabIndex={-1} className="flex flex-col gap-4 outline-none">
             <p className="text-ink-2" aria-live="polite">
-              {t("player.set", { n: item.done + 1, total: entries.length })}
+              {fixing !== null ? t("player.fixing", { n: fixing + 1 }) : t("player.set", { n: item.done + 1, total: entries.length })}
               {item.exercise.per_side ? `, ${t("player.perSide")}` : ""}
             </p>
             <div className={cn("grid gap-3", item.exercise.accepts_load !== false && "grid-cols-2")}>
@@ -286,11 +325,22 @@ export function WorkoutPlayer({
                 <Stepper label={t("set.load")} value={load} onChange={setLoad} step={2.5} min={0} max={2000} decimals={1} />
               )}
             </div>
-            {timed && <Countdown seconds={Math.round(clamp(parseDecimal(amount) ?? 30, 1, 3600))} />}
-            <Button variant="primary" size="lg" block busy={busy} onClick={() => void confirm()}>
-              {t("player.confirm")}
-            </Button>
-          </>
+            {timed && fixing === null && <Countdown seconds={Math.round(clamp(parseDecimal(amount) ?? 30, 1, 3600))} />}
+            {fixing !== null ? (
+              <div className="flex gap-2">
+                <Button size="lg" disabled={busy} onClick={() => setFixing(null)}>
+                  {t("common.cancel")}
+                </Button>
+                <Button variant="primary" size="lg" className="flex-1" busy={busy} onClick={() => void saveFix()}>
+                  {t("common.save")}
+                </Button>
+              </div>
+            ) : (
+              <Button variant="primary" size="lg" block busy={busy} onClick={() => void confirm()}>
+                {t("player.confirm")}
+              </Button>
+            )}
+          </div>
         ) : (
           <div className="space-y-3">
             <p className="text-ink-2" aria-live="polite">
@@ -302,7 +352,7 @@ export function WorkoutPlayer({
                   {t("player.finish")}
                 </Button>
               ) : (
-                <Button variant="primary" size="lg" icon={<ChevronRight size={18} aria-hidden="true" />} onClick={() => setIndex(index + 1)}>
+                <Button variant="primary" size="lg" icon={<ChevronRight size={18} aria-hidden="true" />} onClick={() => goTo(index + 1)}>
                   {t("player.nextExercise")}
                 </Button>
               )}
@@ -314,14 +364,35 @@ export function WorkoutPlayer({
         )}
 
         <ul className="mt-auto divide-y divide-rule border-t border-rule">
-          {entries.map((entry, position) => (
-            <li key={position} className="flex min-h-11 items-center gap-3 py-2">
-              <Tick checked={position < item.done} />
-              <span className={cn("figure flex-1 text-sm font-normal", position < item.done ? "text-muted" : position === item.done ? "text-ink" : "text-ink-2")}>
-                {t("set.n", { n: position + 1 })}: {setLabel(entry, timed, t)}
-              </span>
-            </li>
-          ))}
+          {entries.map((entry, place) => {
+            const line = (
+              <>
+                <Tick checked={place < item.done} />
+                <span className={cn("figure flex-1 text-sm font-normal", place === position ? "text-ink" : place < item.done ? "text-muted" : "text-ink-2")}>
+                  {t("set.n", { n: place + 1 })}: {setLabel(entry, timed, t)}
+                </span>
+              </>
+            );
+            return (
+              <li key={place}>
+                {place < item.done ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={fixing === place}
+                    onClick={() => (fixing === place ? showFields() : setFixing(place))}
+                    className="flex min-h-11 w-full items-center gap-3 py-2 text-left transition-colors duration-150 hover:bg-paper-3"
+                  >
+                    {line}
+                    <span className="visually-hidden">, {t("player.fix")}</span>
+                    <Pencil size={16} className="shrink-0 text-muted" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <div className="flex min-h-11 items-center gap-3 py-2">{line}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </Sheet>
