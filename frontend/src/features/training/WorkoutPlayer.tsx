@@ -104,8 +104,8 @@ export function WorkoutPlayer({
   const history = useExerciseHistory(item?.exercise.id).data;
   const last = history?.days.find((day) => !day.is_today && day.date !== savedOn);
   const record = history?.previous_best;
-  // Counts the pauses, so each confirmed set starts a fresh one; 0 = none running.
-  const [rest, setRest] = useState(0);
+  // When the pause in hand began. Kept here, because the exercise picker takes the timer off the screen.
+  const [restingSince, setRestingSince] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
   const [load, setLoad] = useState("");
 
@@ -136,7 +136,7 @@ export function WorkoutPlayer({
     setItems(next);
     try {
       await persist(confirmed(next));
-      setRest((count) => count + 1);
+      setRestingSince(Date.now());
       const toBeat = record && entries.slice(0, item.done).reduce((best, done) => (beats(done, best) ? done : best), record);
       if (toBeat && beats(entry, toBeat)) toast(t("player.record", { set: setLabel(entry, timed, t) }));
     } catch {
@@ -265,7 +265,7 @@ export function WorkoutPlayer({
           </div>
         )}
 
-        {rest > 0 && <RestTimer key={rest} onDone={() => setRest(0)} />}
+        {restingSince !== null && <RestTimer key={restingSince} startedAt={restingSince} onDone={() => setRestingSince(null)} />}
 
         {current ? (
           <>

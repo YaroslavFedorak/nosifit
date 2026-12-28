@@ -15,6 +15,11 @@ public launch. The format follows [Keep a Changelog](https://keepachangelog.com/
   timer and the next set are in view without unlocking the phone. In a browser
   that cannot keep it on, and with a battery saver, it dims as before.
 
+### Fixed
+
+- The rest timer goes on counting when an exercise is added during the pause.
+  It used to start over.
+
 ## [0.20.6] - 2026-12-26
 
 ### Fixed
