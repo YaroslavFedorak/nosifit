@@ -8,6 +8,7 @@ import { useServerText } from "../../i18n/server";
 import { cn } from "../../lib/cn";
 import { clamp, clock, num, parseDay, parseDecimal, shortDay } from "../../lib/format";
 import { toast } from "../../lib/toast";
+import { useScreenAwake } from "../../lib/useScreenAwake";
 import { Button, IconButton } from "../../ui/Button";
 import { Tick } from "../../ui/Choice";
 import { Stepper } from "../../ui/Field";
@@ -94,6 +95,7 @@ export function WorkoutPlayer({
   const [index, setIndex] = useState(() => Math.max(0, initial.findIndex((item) => item.done < entriesOf(item.exercise).length)));
   const [finished, setFinished] = useState(false);
   const [picking, setPicking] = useState(initial.length === 0);
+  useScreenAwake(!finished);
 
   const item = items[index];
   const entries = item ? entriesOf(item.exercise) : [];

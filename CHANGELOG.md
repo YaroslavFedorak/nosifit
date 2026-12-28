@@ -7,6 +7,14 @@ it is chosen is in [docs/versioning.md](docs/versioning.md).
 While the version starts with 0 the product is in beta; 1.0.0 will be the
 public launch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.20.7] - 2026-12-28
+
+### Changed
+
+- The phone's screen stays on while the workout player is open, so the rest
+  timer and the next set are in view without unlocking the phone. In a browser
+  that cannot keep it on, and with a battery saver, it dims as before.
+
 ## [0.20.6] - 2026-12-26
 
 ### Fixed
